@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="sportify.client/sportify.client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="Sportify.Server/Sportify.Server.csproj" />
+</Solution>
