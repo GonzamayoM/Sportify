@@ -10,6 +10,7 @@ public class Usuario {
     public string Planilla { get; set; } = "";
     public string Token { get; set; } = "";
     public string Contrasenia { get; set; } = "";
+    public string ContraseniaHash { get; set; } = "";
     public bool Eliminado { get; set; }
     
     public DateTime Nacimiento { get; set; }
