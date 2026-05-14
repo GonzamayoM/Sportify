@@ -86,7 +86,8 @@ namespace Sportify.Controllers
                 return BadRequest(new { message = "Error al crear el usuario." });
             }
             
-            return Creayed(nameof(Register), new { message = "Usuario registrado exitosamente." });
+            await _emailService.mandarMensajeBienvenida(newUser.Email, newUser.NombreCompleto); // Mando el mail de bienvenida.
+            return Created(nameof(Register), new { message = "Usuario registrado exitosamente." });
         }
     }
 }
