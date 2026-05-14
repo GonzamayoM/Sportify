@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
+using Sportify.Server.Models;
+using Sportify.Server.Services;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +11,11 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<SportifyDB>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
+builder.Services.AddIdentity<Sportify.Server.Models.Usuario, Microsoft.AspNetCore.Identity.IdentityRole>()
+    .AddEntityFrameworkStores<SportifyDB>()
+    .AddDefaultTokenProviders();
+
+builder.Services.AddScoped<Sportify.Server.Services.EmailService>();
 
 builder.Services.AddCors(options =>
 {

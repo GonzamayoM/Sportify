@@ -3,7 +3,7 @@ using MimeKit;
 
 public class EmailService
 {
-    private readonly IConfigutation _configuration; // Guarda la config de mi appsettings.json para poder leer el email, contra, etc.
+    private readonly IConfiguration _configuration; // Guarda la config de mi appsettings.json para poder leer el email, contra, etc.
 
     public EmailService(IConfiguration configuration)
     {

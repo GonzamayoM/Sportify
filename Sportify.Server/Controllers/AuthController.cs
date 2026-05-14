@@ -7,6 +7,7 @@ using System.Security.Claims;
 using System.Text;
 using Sportify.Server.Enums;
 using Sportify.Server.Context;
+using Sportify.Server.ViewModel.Authentication;
 
 
 namespace Sportify.Controllers
@@ -14,20 +15,21 @@ namespace Sportify.Controllers
     [Route("api/[controller]")]
     [ApiController]
 
-    public class AuthController() : ControllerBase
+    public class AuthController : ControllerBase
     {
         // Herramientas que el controller va a usar.
         private readonly UserManager<Usuario> _userManager; // Maneja usuarios (crear, eliminar, buscar, etc.)
-        private readonly RoleManager<Rol> _roleManager; // Maneja roles.
-        private readonly Context _context; // Conexión a la base de datos.
-                                           //private readonly IConfiguration _configuration;
+        private readonly RoleManager<IdentityRole> _roleManager; // Maneja roles.
+        private readonly SportifyDB _context; // Conexión a la base de datos.
+        private readonly EmailService _emailService;
 
         // Constructor del controller, se inyectan las herramientas. (Basicamente dice que cuando se cree el controller, necesita estas cosas para funcionar.)
-        public AuthController(UserManager<Usuario> userManager, RoleManager<Rol> roleManager, Context context)
+        public AuthController(UserManager<Usuario> userManager, RoleManager<IdentityRole> roleManager, SportifyDB context, EmailService emailService)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _context = context;
+            _emailService = emailService;
         }
 
         [HttpPost("register-user")]
@@ -42,12 +44,12 @@ namespace Sportify.Controllers
             }
 
             // Valido la extensión de la planilla.
-            var allowedExtensions = new[] { ".pdf", ".jpg", ".png" };
+            /*var allowedExtensions = new[] { ".pdf", ".jpg", ".png" };
             var extension = Path.GetExtension(request.Planilla.FileName).ToLower();
             if (!allowedExtensions.Contains(extension))
             {
                 return BadRequest(new { message = "Formato de archivo no permitido. Solo se permiten PDF, JPG y PNG." });
-            }
+            }*/
 
             // Valido que la primera contraseña coincida con la contraseña confirmada.
             if (request.Contrasenia != request.ContraseniaConfirmada)
@@ -73,10 +75,10 @@ namespace Sportify.Controllers
             {
                 Email = request.Email,
                 NombreCompleto = request.NombreCompleto,
-                Planilla = request.Planilla,
+                //Planilla = request.Planilla.FileName,
                 Nacimiento = request.Nacimiento,
                 Genero = request.genero,
-                Rol = Rol.Usuario
+                Rol = Rol.usuario
             };
 
             var result = await _userManager.CreateAsync(newUser, request.Contrasenia);

@@ -8,7 +8,7 @@ public class Usuario {
     public int Id { get; set; }
     public string Email { get; set; } = "";
     public string NombreCompleto { get; set; } = "";
-    public IFormFIle Planilla { get; set; } = "";
+    public string Planilla { get; set; } = ""; // String con la ruta del archivo.
     public string Token { get; set; } = "";
     public string Contrasenia { get; set; } = "";
     //public string ContraseniaHash { get; set; } = "";

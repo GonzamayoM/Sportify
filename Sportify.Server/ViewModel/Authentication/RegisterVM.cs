@@ -12,7 +12,7 @@ namespace Sportify.Server.ViewModel.Authentication
         [Required(ErrorMessage = "El nombre completo es obligatorio.")]
         public string NombreCompleto { get; set; }
 
-        [Required(ErrorMessage = "La planilla es obligatoria.")]
+       // [Required(ErrorMessage = "La planilla es obligatoria.")]
         public IFormFile Planilla { get; set; }
 
         [Required(ErrorMessage = "La contraseña es obligatoria.")]
@@ -24,5 +24,7 @@ namespace Sportify.Server.ViewModel.Authentication
         [Required(ErrorMessage = "El género es obligatorio.")]
         public Genero genero { get; set; }
 
+        [Required(ErrorMessage = "La fecha de nacimiento es obligatoria.")]
+        public DateTime Nacimiento { get; set; }
     }
 }
