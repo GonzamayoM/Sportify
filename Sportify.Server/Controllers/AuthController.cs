@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using System.ComponentModel;
 using System.Security.Claims;
 using System.Text;
+using Sportify.Server.Enums;
+using Sportify.Server.Context;
 
 namespace Sportify.Controllers
 {
@@ -13,46 +15,18 @@ namespace Sportify.Controllers
 
     public class AuthController() : ControllerBase
     {
+        // Herramientas que el controller va a usar.
+        private readonly UserManager<Usuario> _userManager; // Maneja usuarios (crear, eliminar, buscar, etc.)
+        private readonly RoleManager<Rol> _roleManager; // Maneja roles.
+        private readonly Context _context; // Conexión a la base de datos.
+                                           //private readonly IConfiguration _configuration;
 
-        public static Usuario user = new();
-
-        [HttpPost("register")]
-        public ActionResult<Usuario> Register(Usuario request)
+        // Constructor del controller, se inyectan las herramientas. (Basicamente dice que cuando se cree el controller, necesita estas cosas para funcionar.)
+        public AuthController(UserManager<Usuario> userManager, RoleManager<Rol> roleManager, Context context)
         {
-            // Retorna al usuario completo con la contraseña hasheada.
-            var hashedPassword = new PasswordHasher<Usuario>()
-                .HashPassword(user, request.Contrasenia);
-
-            user.Email = request.Email;
-            user.ContraseniaHash = hashedPassword;
-
-            return Ok(user);
+            _userManager = userManager;
+            _roleManager = roleManager;
+            _context = context;
         }
-
-        [HttpPost("login")]
-        public ActionResult<string> Login(Usuario request) // Retorna un string -> Json web token.
-        {
-            if ((user.Email != request.Email) ||
-             new PasswordHasher<Usuario>().verifyHashesPassword(user, user.ContraseniaHash, request.Contrasenia) == PasswordVerificationResult.Failed)
-            {
-                return BadRequest("El usuario o la contraseña son incorrectos");
-            }
-
-            string token = "success";
-            return Ok(token);
-        }
-
-        private string CreateToken(Usuario user)
-        {
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.Name, user.Email)
-            };
-
-            var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(configutation.GetValue<string>("AppSettings:Token")!)
-            );
-        }
-
     }
 }
