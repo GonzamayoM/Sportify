@@ -1,19 +1,61 @@
-public class ClaseController
-{
 
-    public void CrearClase(ClaseCronograma claseCronograma)
+using Sportify.Server.Context;
+using Sportify.Server.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Sportify.Server.Controllers;
+
+[ApiController]
+[Route("[controller]")]
+public class ClaseController : ControllerBase
+{
+    private readonly ClassRepo _classRepo;
+
+    // Inyecta los servicios en el constructor (segun gonza)
+    public ClaseController( ClassRepo classRepo)
     {
-     CrearClase crearClase = new CrearClase(new SportifyDB());
-    crearClase.CrearClaseCronograma(claseCronograma);
+        _classRepo = classRepo;
     }
-    public void EliminarClase(int id)
+
+    [HttpPost("crear")]
+    public IActionResult CrearClase([FromBody] ClaseCronograma claseCronograma)
     {
-        EliminarClase eliminarClase = new EliminarClase(new SportifyDB());
-        eliminarClase.EliminarClaseReal(id);
+         var clases= _classRepo.ClasesActivas();
+        var claseincompatibles = clases.FirstOrDefault(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora && c.UsuarioId == claseCronograma.UsuarioId);
+        if (claseincompatibles != null)
+        {
+            return BadRequest("El profesor ya tiene una clase asignada en ese horario");
+        }
+         _classRepo.AgregarClase(claseCronograma);
+        return Ok();
     }
-    public void EditarClase(ClaseCronograma claseCronograma)
+
+    [HttpDelete("eliminar/{id}")]
+    public IActionResult EliminarClase(int id)
     {
-        EditarClase editarClase = new EditarClase(new SportifyDB());
-        editarClase.EditarClaseReal(claseCronograma);
-    } 
+        ClaseCronograma clase = _classRepo.ObtenerClasePorId(id);
+        if (clase == null)
+        {
+            return NotFound("No se encontró la clase a eliminar.");
+        }
+        _classRepo.EliminarClase(id);
+        return Ok();
+    }
+
+    [HttpPut("editar")]
+    public IActionResult EditarClase([FromBody] ClaseCronograma claseCronograma)
+    {
+        _classRepo.EditarClaseReal(claseCronograma);
+        return Ok();
+    }
+    public IActionResult CancelarClase(int id)
+    {
+           var clase= _classRepo.ObtenerClaseRealPorId(id);
+           if (clase == null)           {
+               return NotFound("No se encontró la clase a cancelar.");
+           }
+         _classRepo.CancelarClaseReal(clase);
+        return Ok();
+    }
+
 }
