@@ -1,36 +1,40 @@
 using MailKit.Net.Smtp;
 using MimeKit;
 
-public class EmailService
+namespace Sportify.Server.Services
 {
-    private readonly IConfiguration _configuration; // Guarda la config de mi appsettings.json para poder leer el email, contra, etc.
-
-    public EmailService(IConfiguration configuration)
+    public class EmailService
     {
-        _configuration = configuration;
-    }
+        private readonly IConfiguration _configuration; // Guarda la config de mi appsettings.json para poder leer el email, contra, etc.
 
-    public async Task mandarMensajeBienvenida(string toEmail, string NombreCompleto)
-    {
-        var email = new MimeMessage();
-        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:Email"])); // El email del que se va a mandar el mensaje, lo lee del appsettings.json.
-        email.To.Add(MailboxAddress.Parse(toEmail)); // El email al que se le va a mandar el mensaje, lo recibe como parámetro.
-        email.Subject = "Bienvenido a Sportify!"; // El asunto del mensaje.
-
-        email.Body = new TextPart(MimeKit.Text.TextFormat.Html) // El cuerpo del mensaje, se puede escribir en HTML.
+        public EmailService(IConfiguration configuration)
         {
-            Text = $"<h1>Hola {NombreCompleto}, bienvenido a Sportify!</h1><p>Gracias por registrarte en nuestra plataforma. Estamos emocionados de tenerte con nosotros.</p>"
-        };
+            _configuration = configuration;
+        }
 
-        using var smtp = new SmtpClient();
-        await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, false); // El 587 es el puerto estándar para envío de mails.
+        public async Task mandarMensajeBienvenida(string toEmail, string NombreCompleto)
+        {
+            var email = new MimeMessage();
+            email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:Email"])); // El email del que se va a mandar el mensaje, lo lee del appsettings.json.
+            email.To.Add(MailboxAddress.Parse(toEmail)); // El email al que se le va a mandar el mensaje, lo recibe como parámetro.
+            email.Subject = "Bienvenido a Sportify!"; // El asunto del mensaje.
 
-        await smtp.AuthenticateAsync(
-            _configuration["EmailSettings:SenderEmail"],
-            _configuration["EmailSettings:SenderPassword"]
-        ); // Se autentica con uestro email y contra para poder mandar el mail.
+            email.Body = new TextPart(MimeKit.Text.TextFormat.Html) // El cuerpo del mensaje, se puede escribir en HTML.
+            {
+                Text = $"<h1>Hola {NombreCompleto}, bienvenido a Sportify!</h1><p>Gracias por registrarte en nuestra plataforma. Estamos emocionados de tenerte con nosotros.</p>"
+            };
 
-        await smtp.SendAsync(email); // Manda el mail
-        await smtp.DisconnectAsync(true); // Cierra la conexión.
+            using var smtp = new SmtpClient();
+            await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, false); // El 587 es el puerto estándar para envío de mails.
+
+            await smtp.AuthenticateAsync(
+                _configuration["EmailSettings:SenderEmail"],
+                _configuration["EmailSettings:SenderPassword"]
+            ); // Se autentica con uestro email y contra para poder mandar el mail.
+
+            await smtp.SendAsync(email); // Manda el mail
+            await smtp.DisconnectAsync(true); // Cierra la conexión.
+        }
+
     }
 }

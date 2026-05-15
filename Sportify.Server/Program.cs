@@ -3,6 +3,7 @@ using Sportify.Server.Context;
 using Sportify.Server.Models;
 using Sportify.Server.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 

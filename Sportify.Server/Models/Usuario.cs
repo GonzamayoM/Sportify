@@ -1,9 +1,10 @@
 using Sportify.Server.Enums;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 
 namespace Sportify.Server.Models;
 
-public class Usuario {
+public class Usuario : IdentityUser {
 
     public int Id { get; set; }
     public string Email { get; set; } = "";
