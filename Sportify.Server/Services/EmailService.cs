@@ -15,7 +15,7 @@ namespace Sportify.Server.Services
         public async Task mandarMensajeBienvenida(string toEmail, string NombreCompleto)
         {
             var email = new MimeMessage();
-            email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:Email"])); // El email del que se va a mandar el mensaje, lo lee del appsettings.json.
+            email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); // El email del que se va a mandar el mensaje, lo lee del appsettings.json.
             email.To.Add(MailboxAddress.Parse(toEmail)); // El email al que se le va a mandar el mensaje, lo recibe como parámetro.
             email.Subject = "Bienvenido a Sportify!"; // El asunto del mensaje.
 

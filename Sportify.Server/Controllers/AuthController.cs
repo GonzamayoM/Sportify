@@ -47,12 +47,12 @@ namespace Sportify.Controllers
             }
 
             // Valido la extensión de la planilla.
-            /*var allowedExtensions = new[] { ".pdf", ".jpg", ".png" };
+            var allowedExtensions = new[] { ".pdf", ".jpg", ".png" };
             var extension = Path.GetExtension(request.Planilla.FileName).ToLower();
             if (!allowedExtensions.Contains(extension))
             {
                 return BadRequest(new { message = "Formato de archivo no permitido. Solo se permiten PDF, JPG y PNG." });
-            }*/
+            }
 
             // Valido que la primera contraseña coincida con la contraseña confirmada.
             if (request.Contrasenia != request.ContraseniaConfirmada)
@@ -76,9 +76,10 @@ namespace Sportify.Controllers
 
             Usuario newUser = new Usuario
             {
+                UserName = request.Email,
                 Email = request.Email,
                 NombreCompleto = request.NombreCompleto,
-                //Planilla = request.Planilla.FileName,
+                Planilla = request.Planilla.FileName,
                 Nacimiento = request.Nacimiento,
                 Genero = request.genero,
                 Rol = Rol.usuario
@@ -93,10 +94,19 @@ namespace Sportify.Controllers
 
             if (!result.Succeeded) // Si algo salió mal retorno error.
             {
-                return BadRequest(new { message = "Error al crear el usuario." });
+                return BadRequest(new { message = result});
             }
 
-            await _emailService.mandarMensajeBienvenida(newUser.Email, newUser.NombreCompleto); // Mando el mail de bienvenida.
+            try // Manejo el error del mail aparte.
+            {
+                await _emailService.mandarMensajeBienvenida(newUser.Email, newUser.NombreCompleto); // Mando el mail de bienvenida.
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
+            }
+
+            
             return Created(nameof(Register), new { message = "Usuario registrado exitosamente." });
         }
     }
