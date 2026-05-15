@@ -10,9 +10,6 @@ using Sportify.Server.Context;
 using Sportify.Server.ViewModel.Authentication;
 using Sportify.Server.Services;
 
-
-// Things to do!!!!! -> ver lo de UserManager (entenderlo y hacer mi equivalente), crear consultas (para dsp llamarlas de ahí) en el repo. 
-
 namespace Sportify.Controllers
 {
     [Route("api/[controller]")]
@@ -61,7 +58,7 @@ namespace Sportify.Controllers
             }
 
             // Valido que la contraseña tenga como mínimo 6 caracteres.
-            if (request.Contrasenia.Length < 6)
+            if (request.Contrasenia.Length <= 6)
             {
                 return BadRequest(new { message = "La contraseña debe tener al menos 6 caracteres." });
             }
@@ -69,7 +66,7 @@ namespace Sportify.Controllers
             // Valido que la edad corresponda a una persona mayor de 12 años.
             var today = DateTime.Today;
             var age = today.Year - request.Nacimiento.Year;
-            if (age < 12)
+            if (age < 12) // Arreglar! Para tener en cuenta mes y día.
             {
                 return BadRequest(new { message = "Debes tener al menos 12 años para registrarte." });
             }
