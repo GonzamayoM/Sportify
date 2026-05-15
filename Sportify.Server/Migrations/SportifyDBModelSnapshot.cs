@@ -212,6 +212,41 @@ namespace Sportify.Server.Migrations
                     b.ToTable("Membresias");
                 });
 
+            modelBuilder.Entity("Sportify.Server.Models.RefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateAdded")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("DateExpire")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("JwtId")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("isRevoked")
+                        .HasColumnType("tinyint(1)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("Sportify.Server.Models.Resenia", b =>
                 {
                     b.Property<int>("Id")
@@ -408,6 +443,17 @@ namespace Sportify.Server.Migrations
                         .IsRequired();
 
                     b.Navigation("ClaseCronograma");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Sportify.Server.Models.RefreshToken", b =>
+                {
+                    b.HasOne("Sportify.Server.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Usuario");
                 });

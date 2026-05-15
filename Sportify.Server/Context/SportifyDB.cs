@@ -3,7 +3,8 @@ using Sportify.Server.Models;
 
 namespace Sportify.Server.Context;
 
-public class SportifyDB : DbContext{
+public class SportifyDB : DbContext
+{
 
     public SportifyDB(DbContextOptions<SportifyDB> options) : base(options) { }
 
@@ -15,5 +16,6 @@ public class SportifyDB : DbContext{
     public DbSet<Membresia> Membresias { get; set; }
     public DbSet<ClaseHistorial> ClaseHistorial { get; set; }
     public DbSet<Acreditacion> Acreditaciones { get; set; }
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
 
 }

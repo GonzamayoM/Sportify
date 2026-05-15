@@ -1,5 +1,6 @@
 using MailKit.Net.Smtp;
 using MimeKit;
+using MailKit.Security;
 
 namespace Sportify.Server.Services
 {
@@ -23,16 +24,31 @@ namespace Sportify.Server.Services
             {
                 Text = $"<h1>Hola {NombreCompleto}, bienvenido a Sportify!</h1><p>Gracias por registrarte en nuestra plataforma. Estamos emocionados de tenerte con nosotros.</p>"
             };
+            //agregar logo.
 
             using var smtp = new SmtpClient();
-            await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, false); // El 587 es el puerto estándar para envío de mails.
+
+            Console.WriteLine("Conectando..."); 
+             
+            await smtp.ConnectAsync(
+                _configuration["EmailSettings:SmtpHost"],
+                587,
+                MailKit.Security.SecureSocketOptions.StartTls
+            ); // El 587 es el puerto estándar para envío de mails.
+
+            Console.WriteLine("Conectado");
 
             await smtp.AuthenticateAsync(
                 _configuration["EmailSettings:SenderEmail"],
                 _configuration["EmailSettings:SenderPassword"]
             ); // Se autentica con uestro email y contra para poder mandar el mail.
 
+            Console.WriteLine("Autenticado");
+
             await smtp.SendAsync(email); // Manda el mail
+
+            Console.WriteLine("Mail enviado");
+
             await smtp.DisconnectAsync(true); // Cierra la conexión.
         }
 
