@@ -4,6 +4,9 @@ using Sportify.Server.Models;
 using Sportify.Server.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +15,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<SportifyDB>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
-builder.Services.AddIdentity<Sportify.Server.Models.Usuario, Microsoft.AspNetCore.Identity.IdentityRole>(options =>
+builder.Services.AddIdentity<Sportify.Server.Models.Usuario, Microsoft.AspNetCore.Identity.IdentityRole<int>>(options =>
 {
     options.Password.RequiredLength = 6;
 

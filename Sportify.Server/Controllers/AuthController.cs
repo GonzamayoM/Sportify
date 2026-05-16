@@ -9,6 +9,10 @@ using Sportify.Server.Enums;
 using Sportify.Server.Context;
 using Sportify.Server.ViewModel.Authentication;
 using Sportify.Server.Services;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
 
 namespace Sportify.Controllers
 {
@@ -19,17 +23,19 @@ namespace Sportify.Controllers
     {
         // Herramientas que el controller va a usar.
         private readonly UserManager<Usuario> _userManager; // Maneja usuarios (crear, eliminar, buscar, etc.). Es una funcionalidad integrada (built-in) de Microsoft.AspNetCore.Identity, que es un sistema de autenticación y autorización. Es una clase genérica, por eso se le pasa el tipo Usuario, que es la clase que representa a los usuarios en nuestra aplicación.
-        private readonly RoleManager<IdentityRole> _roleManager; // Maneja roles.
+        private readonly RoleManager<IdentityRole<int>> _roleManager; // Maneja roles.
         private readonly SportifyDB _context; // Conexión a la base de datos.
         private readonly EmailService _emailService;
+        private readonly IConfiguration _configuration;
 
         // Constructor del controller, se inyectan las herramientas. (Basicamente dice que cuando se cree el controller, necesita estas cosas para funcionar.)
-        public AuthController(UserManager<Usuario> userManager, RoleManager<IdentityRole> roleManager, SportifyDB context, EmailService emailService)
+        public AuthController(UserManager<Usuario> userManager, RoleManager<IdentityRole<int>> roleManager, SportifyDB context, EmailService emailService, IConfiguration configuration)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _context = context;
             _emailService = emailService;
+            _configuration = configuration;
         }
 
         [HttpPost("register-user")]
@@ -113,14 +119,14 @@ namespace Sportify.Controllers
         }
 
         [HttpPost("login-user")]
-        public async Task<IActionReult> Login([FromBody] LoginVM request)
+        public async Task<IActionResult> Login([FromBody] LoginVM request)
         {
             if (!ModelState.IsValid) // Si el modelo no es válido (ejemplo: falta el email o la contra), retorno error.
             {
                 return BadRequest(new { message = "Por favor, completa todos los campos requeridos." });
             }
 
-            var user = await _userManager.FindByEmailAsync(request.Email);
+            /*var user = await _userManager.FindByEmailAsync(request.Email);
 
             if (user != null && await _userManager.CheckPasswordAsync(user, request.Contrasenia)) // Si el usuario existe y la contraseña es correcta.
             {
@@ -130,7 +136,20 @@ namespace Sportify.Controllers
             }
 
             // Si el usuario no existe o la contra es incorrecta:
-            return Unauthorized();
+            return Unauthorized();*/
+
+            var user = await _userManager.FindByEmailAsync(request.Email);
+
+            if (user == null)
+                return BadRequest(new { message = "Usuario no encontrado" });
+
+            var passwordCheck = await _userManager.CheckPasswordAsync(user, request.Contrasenia);
+
+            if (!passwordCheck)
+                return BadRequest(new { message = "Contraseña incorrecta" });
+
+            var tokenValue = await GenerateJwtToken(user);
+            return Ok(tokenValue);
         }
 
         private async Task<AuthResultVm> GenerateJwtToken(Usuario user)
@@ -156,7 +175,7 @@ namespace Sportify.Controllers
                 signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256) // Es decirle al token "firmate con esta clave, usando este algotitmo".
             );
 
-            var jwtToken = new JwtSecurtiTokenHandler().WriteToken(token); // Es el token en formato string, listo para ser enviado al cliente.
+            var jwtToken = new JwtSecurityTokenHandler().WriteToken(token); // Es el token en formato string, listo para ser enviado al cliente.
 
             var refreshToken = new RefreshToken()
             {
@@ -168,7 +187,7 @@ namespace Sportify.Controllers
             };
 
             // Guardarlo en la bd; se guarda el refresh token en la bd para poder validarlo dsp cuando el JWT expire.
-            await _contect.RefreshTokens.AddAsync(refreshToken);
+            await _context.RefreshTokens.AddAsync(refreshToken);
             await _context.SaveChangesAsync();
 
             // Armo la respuesta que se va a enviar al cliente, que incluye el JWT, el refresh token y la fecha de expiración del JWT.
@@ -180,6 +199,14 @@ namespace Sportify.Controllers
             };
 
             return response;
+        }
+
+        private string GenerateRefreshToken()
+        {
+            var randomNumber = new byte[64];
+            using var rng = RandomNumberGenerator.Create();
+            rng.GetBytes(randomNumber);
+            return Convert.ToBase64String(randomNumber);
         }
     }
 }
