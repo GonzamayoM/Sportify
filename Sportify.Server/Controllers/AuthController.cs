@@ -91,20 +91,69 @@ namespace Sportify.Controllers
 
             if (!result.Succeeded) // Si algo salió mal retorno error.
             {
-                return BadRequest(new { message = result});
+                return BadRequest(new { message = result });
             }
 
             try // Manejo el error del mail aparte.
             {
                 await _emailService.mandarMensajeBienvenida(newUser.Email, newUser.NombreCompleto); // Mando el mail de bienvenida.
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
             }
 
-            
+
             return Created(nameof(Register), new { message = "Usuario registrado exitosamente." });
+        }
+
+        private async Task<AuthResultVm> GenerateJwtToken(Usuario user)
+        {
+            // Armo una lista con los datos del usuario que van a viajar dentro del token.
+            var authClaims = new List<Claim>()
+            {
+                new Claim(ClaimTypes.Name, user.Email),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Role, user.Rol.ToString()),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            };
+
+            // Se lee la clave secreta del appsettings.json y se convierte a bytes para poder usarla para firmar el token. Es importante que esta clave sea lo suficientemente larga y segura, porque es la que protege la integridad del token. Si alguien tiene esta clave, puede generar tokens válidos sin necesidad de autenticarse.
+            var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]));
+
+            // Crear el token, construyo el JWT con toda la info. (quién lo emite, para quién es, cuándo expira, los claims y cómo está firmado).
+            var token = new JwtSecurityToken(
+                issuer: _configuration["JWT:Issuer"], // Quién emitió el token (Ejemplo: "Issuer":"Sportify.Server" en el appsettings.json).
+                audience: _configuration["JWT:Audience"], // A quién está destinado el token, osea, mi cliente (la app frontend) (Ejemplo: "Audience":"Sportify.Client" en el appsettings.json).
+                expires: DateTime.Now.AddMinutes(1), // Para testing, después se cambia.
+                claims: authClaims,
+                signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256) // Es decirle al token "firmate con esta clave, usando este algotitmo".
+            );
+
+            var jwtToken = new JwtSecurtiTokenHandler().WriteToken(token); // Es el token en formato string, listo para ser enviado al cliente.
+
+            var refreshToken = new RefreshToken()
+            {
+                JwtId = token.Id, // El Id del JWT al que corresponde este refresh token, para poder invalidar el refresh token si el JWT es invalidado.
+                UserId = user.Id, // El Id del usuario al que pertenece este refresh token, para poder linkearlo con el usuario.
+                Token = GenerateRefreshToken(), // El refresh token en sí, que es un string aleatorio.
+                DateAdded = DateTime.Now,
+                DateExpire = DateTime.Now.AddMonths(6) // Para testing, después se cambia.
+            };
+
+            // Guardarlo en la bd; se guarda el refresh token en la bd para poder validarlo dsp cuando el JWT expire.
+            await _contect.RefreshTokens.AddAsync(refreshToken);
+            await _context.SaveChangesAsync();
+
+            // Armo la respuesta que se va a enviar al cliente, que incluye el JWT, el refresh token y la fecha de expiración del JWT.
+            var response = new AuthResultVm()
+            {
+                Token = jwtToken,
+                RefreshToken = refreshToken.Token,
+                ExpiresAt = token.ValidTo
+            };
+
+            return response;
         }
     }
 }

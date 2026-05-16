@@ -26,6 +26,28 @@ builder.Services.AddIdentity<Sportify.Server.Models.Usuario, Microsoft.AspNetCor
     .AddEntityFrameworkStores<SportifyDB>()
     .AddDefaultTokenProviders();
 
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["JWT:Issuer"],
+        ValidAudience = builder.Configuration["JWT:Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(builder.Configuration["JWT:Secret"])
+        )
+    };
+});
+
 builder.Services.AddScoped<Sportify.Server.Services.EmailService>();
 
 builder.Services.AddCors(options =>
@@ -60,6 +82,9 @@ app.MapControllers();
 
 // Si no encuentra un endpoint, es redirigido a esta pagina, ver a futuro
 app.MapFallbackToFile("/index.html");
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.Run();
 
