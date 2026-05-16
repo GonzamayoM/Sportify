@@ -11,16 +11,16 @@ public class ClassRepo
     {
         _context = context;
     }
-    public List<ClaseCronograma> ClasesActivas()
+    public List<ClaseCronograma> ClasesCronogramaActivas()
     {
         var clases = _context.ClaseCronogramas.Where(c => !c.Eliminado).ToList();
             return clases;
     }
-    public ClaseCronograma ObtenerClasePorId(int id)
+    public ClaseCronograma ObtenerClaseCronogramaPorId(int id)
     {
         return _context.ClaseCronogramas.FirstOrDefault(c => c.Id == id && !c.Eliminado);
     }
-    public void EliminarClase(int id)
+    public void EliminarClaseCronograma(int id)
     {
         var clase = _context.ClaseCronogramas.Find(id);
         if (clase != null)
@@ -38,12 +38,12 @@ public class ClassRepo
         }
 
     }
-    public void AgregarClase(ClaseCronograma claseCronograma)
+    public void AgregarClaseCronograma(ClaseCronograma claseCronograma)
     {
         _context.ClaseCronogramas.Add(claseCronograma);
         _context.SaveChanges();
     }
-    public void EditarClaseReal(ClaseCronograma claseCronograma)
+    public void EditarClaseCronograma(ClaseCronograma claseCronograma)
     {
         var clase = _context.ClaseCronogramas.Find(claseCronograma.Id);
         if (clase != null)
@@ -51,6 +51,10 @@ public class ClassRepo
             clase.Dia = claseCronograma.Dia;
             clase.Hora = claseCronograma.Hora;
             clase.UsuarioId = claseCronograma.UsuarioId;
+            clase.NombreActividad = claseCronograma.NombreActividad;
+            clase.Descripcion = claseCronograma.Descripcion;
+            clase.Precio = claseCronograma.Precio;
+            clase.Cupo = claseCronograma.Cupo;
             _context.SaveChanges();
         }
     }
@@ -67,4 +71,25 @@ public class ClassRepo
     {
         return _context.ClaseReales.FirstOrDefault(c => c.Id == id && !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0);
     }
+    public void EditarClaseReal(ClaseReal claseReal)
+    {
+        var clase = _context.ClaseReales.Find(claseReal.Id);
+        if (clase != null)
+        {
+            clase.Dia = claseReal.Dia;
+            clase.Hora = claseReal.Hora;
+            clase.UsuarioId = claseReal.UsuarioId;
+            clase.NombreActividad = claseReal.NombreActividad;
+            clase.Descripcion = claseReal.Descripcion;
+            clase.Precio = claseReal.Precio;
+            clase.Fecha = claseReal.Fecha;
+            _context.SaveChanges();
+        }
+    }
+    public List<ClaseReal> ClasesRealesActivas()
+    {
+        var clases = _context.ClaseReales.Where(c => !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0).ToList();
+            return clases;
+    }
+
 }

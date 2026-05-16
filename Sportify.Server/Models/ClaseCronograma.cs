@@ -19,4 +19,16 @@ public class ClaseCronograma{
     [ForeignKey(nameof(UsuarioId))]
     public Usuario? Usuario { get; set; }
 
-}
+    public ClaseCronograma(int cupo, string descripcion, string nombreActividad, double precio, TimeOnly hora, Dia dia, int usuarioId)
+    {
+        Cupo = cupo;
+        Descripcion = descripcion;
+        NombreActividad = nombreActividad;
+        Precio = precio;
+        Hora = hora;
+        Dia = dia;
+        UsuarioId = usuarioId;
+    }
+    
+        
+    }
