@@ -35,6 +35,11 @@ namespace Sportify.Controllers
         [HttpPost("register-user")]
         public async Task<IActionResult> Register([FromForm] RegisterVM request)
         {
+            if (!ModelState.IsValid) // Si el modelo no es válido (ejemplo: falta algún campo), retorno error.
+            {
+                return BadRequest(new { message = "Por favor, completa todos los campos requeridos." });
+            }
+
             // Valido que el mail no se encuentre repetido.
             var userExists = await _userManager.FindByEmailAsync(request.Email);
 
@@ -105,6 +110,27 @@ namespace Sportify.Controllers
 
 
             return Created(nameof(Register), new { message = "Usuario registrado exitosamente." });
+        }
+
+        [HttpPost("login-user")]
+        public async Task<IActionReult> Login([FromBody] LoginVM request)
+        {
+            if (!ModelState.IsValid) // Si el modelo no es válido (ejemplo: falta el email o la contra), retorno error.
+            {
+                return BadRequest(new { message = "Por favor, completa todos los campos requeridos." });
+            }
+
+            var user = await _userManager.FindByEmailAsync(request.Email);
+
+            if (user != null && await _userManager.CheckPasswordAsync(user, request.Contrasenia)) // Si el usuario existe y la contraseña es correcta.
+            {
+                var tokenValue = await GenerateJwtToken(user); // Genero el JWT y el refresh token.
+
+                return Ok(tokenValue); // Retorno el JWT, el refresh token y la fecha de expiración del JWT al cliente.
+            }
+
+            // Si el usuario no existe o la contra es incorrecta:
+            return Unauthorized();
         }
 
         private async Task<AuthResultVm> GenerateJwtToken(Usuario user)
