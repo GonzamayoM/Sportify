@@ -1,6 +1,7 @@
 using MailKit.Net.Smtp;
 using MimeKit;
 using MailKit.Security;
+using MimeKit.Utils;
 
 namespace Sportify.Server.Services
 {
@@ -20,11 +21,19 @@ namespace Sportify.Server.Services
             email.To.Add(MailboxAddress.Parse(toEmail)); // El email al que se le va a mandar el mensaje, lo recibe como parámetro.
             email.Subject = "Bienvenido a Sportify!"; // El asunto del mensaje.
 
-            email.Body = new TextPart(MimeKit.Text.TextFormat.Html) // El cuerpo del mensaje, se puede escribir en HTML.
-            {
-                Text = $"<h1>Hola {NombreCompleto}, bienvenido a Sportify!</h1><p>Gracias por registrarte en nuestra plataforma. Estamos emocionados de tenerte con nosotros.</p>"
-            };
-            //agregar logo.
+            var bodyBuilder = new BodyBuilder();
+            var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+            var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+            image.ContentId = MimeUtils.GenerateMessageId();
+
+            
+            bodyBuilder.HtmlBody = $@"
+                <h1>Hola {NombreCompleto}, te damos la bienvenida a Sportify!</h1>
+                <p>Gracias por registrarte en nuestra plataforma. Estamos emocionados de tenerte con nosotros.</p>
+                <img src=""cid:{image.ContentId}"" alt='Sportify Logo' width='200' />
+            ";
+
+            email.Body = bodyBuilder.ToMessageBody();
 
             using var smtp = new SmtpClient();
 
