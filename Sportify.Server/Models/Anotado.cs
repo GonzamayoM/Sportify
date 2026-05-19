@@ -6,6 +6,7 @@ public class Anotado{
 
     public int Id { get; set; }
     public bool Confirmado { get; set; }
+    public bool Seniado { get; set; }
     
     public int UsuarioId { get; set; }
     
