@@ -96,7 +96,43 @@ public class TurnoController : ControllerBase
             return StatusCode(500, e.Message);
         }
     }
+    
+    /*[Authorize(Roles = "usuario")]*/
+    [HttpDelete("lista-espera/{idClaseReal}")]
+    public async Task<IActionResult> SalirListaEspera([FromRoute] int idClaseReal)
+    {
+        try
+        {
+            
+            // Verifico que la id existe
+            if (await _claseRepo.NotExisteClase(idClaseReal))
+                return NotFound("No se encontro la clase");
+            
+            // Verifico que ya no haya ocurrido la clase
+            if (await _claseRepo.VencioClase(idClaseReal))
+                return BadRequest("Clase ya cerrada");
+            
+            Usuario user = await _userManager.GetUserAsync(User);
+            
+            // Verifico que este en la lista de espera
+            if (! await _turnoRepo.IsUsuarioInLista(idClaseReal, user.Id))
+                return BadRequest("El usuario no se encuentra en la lista de espera");
 
+            
+            await _turnoRepo.SalirLista(idClaseReal, user.Id);
+            
+            // Mandamos el email
+            _emailService.MandarMensajeDesenlistarse(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
+            
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+            return StatusCode(500, e.Message);
+        }
+    }
+    
     /*[Authorize(Roles = "usuario")]*/
     // Reemplazar idUsuario con _userManager
     [HttpPut("confirmar/{idClaseReal}")]

@@ -70,7 +70,7 @@ public class ClaseRepo
 
     public async Task<bool> NotExisteClase(int clase)
     {
-        return ! await _context.ClaseReales.AnyAsync(c => c.Id == clase);
+        return ! await _context.ClaseReales.AnyAsync(c => c.Id == clase && !c.Cancelado);
     }
     
     public async Task<int> GetCupo(int idClaseReal)

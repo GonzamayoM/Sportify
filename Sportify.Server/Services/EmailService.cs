@@ -223,5 +223,37 @@ public class EmailService
         await smtp.DisconnectAsync(true);
     }
     
+    public async Task MandarMensajeDesenlistarse(string toEmail, string nombre, string apellido, ClaseReal clase)
+    {
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
+        email.To.Add(MailboxAddress.Parse(toEmail)); 
+        email.Subject = "Ya no estas en la lista de espera en una clase de "+clase.NombreActividad+"!";
+
+        var bodyBuilder = new BodyBuilder();
+        var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+        var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+        image.ContentId = MimeUtils.GenerateMessageId();
+
+        
+        bodyBuilder.HtmlBody = $@"
+            <h1>Hola {nombre} {apellido}!</h1>
+            <p>Saliste de la lista de espera en la clase de {clase.NombreActividad} del dia {clase.Fecha}.</p>
+            <p>Este mensaje es automatico. Por favor no responder.</p>
+            <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
+        ";
+
+        email.Body = bodyBuilder.ToMessageBody();
+
+        using var smtp = new SmtpClient();
+        
+        await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, MailKit.Security.SecureSocketOptions.StartTls); 
+        
+        await smtp.AuthenticateAsync(_configuration["EmailSettings:SenderEmail"], _configuration["EmailSettings:SenderPassword"]);
+        
+        await smtp.SendAsync(email);
+        
+        await smtp.DisconnectAsync(true);
+    }
     
 }

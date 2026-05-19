@@ -72,7 +72,7 @@ public class TurnoRepo
     public async Task<bool> IsNextUsuario(int idClaseReal, int idUsuario)
     {
         int? pos = await _context.Anotados
-            .Where(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario)
+            .Where(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado)
             .Select(a => a.Posicion).FirstOrDefaultAsync();
 
         return await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.SigListaPos == pos);
@@ -128,10 +128,13 @@ public class TurnoRepo
     public async Task SalirLista(int idClaseReal, int idUsuario)
     {
 
+        // Creo una transaccion
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {
 
+            // Si el usuario que quiere salir de la lista de espera, es el de la siguiente posicion entonces
+            // se avanza en la lista al siguiente
             if (await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal
                                                       && a.UsuarioId == idUsuario
                                                       && a.Posicion == _context.ClaseReales
@@ -141,10 +144,14 @@ public class TurnoRepo
                 await this.AvanzarLista(idClaseReal);
             
             await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario)
-                .ExecuteDeleteAsync();            
+                .ExecuteUpdateAsync(s=> s.SetProperty(a=> a.Cancelado, true)); 
+            
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
         }
         catch (Exception e)
         {
+            transaction.Rollback();
             throw;
         }
 
@@ -154,11 +161,14 @@ public class TurnoRepo
     // No se guarda en el metodo ya que depende respectivamente de cada transaccion
     public async Task AvanzarLista(int idClaseReal)
     {
+        // Obtenemos la posicion actual
         int pos = await _claseRepo.GetPosicionSiguiente(idClaseReal);
 
-        int sig = await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal && a.Posicion > pos).Select(a => a.Posicion)
+        // Buscamos el siguiente en la lista de espera que no haya cancelado. Si no hay siguiente se mantiene el actual
+        int sig = await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal && a.Posicion > pos && !a.Cancelado).Select(a => a.Posicion)
             .OrderBy(p => p).FirstOrDefaultAsync() ?? pos;
 
+        // Seteamos la nueva posicion
         await _context.ClaseReales.Where(c => c.Id == idClaseReal)
             .ExecuteUpdateAsync(s => s.SetProperty(c => c.SigListaPos, sig));
     }
@@ -168,7 +178,7 @@ public class TurnoRepo
         var cult = CultureInfo.GetCultureInfo("es-ES");
         
         return await _context.Anotados
-            .Where(a => a.UsuarioId == idUsuario && a.Clase!.Fecha > DateTime.Now)
+            .Where(a => a.UsuarioId == idUsuario && a.Clase!.Fecha > DateTime.Now && !a.Cancelado)
             .OrderBy(a => a.Clase!.Fecha)
             .Select(a  => new ProximaClaseDto(a.Clase!.NombreActividad,
                 a.Clase!.Fecha.ToString("ddd d MMM", cult),
@@ -183,7 +193,9 @@ public class TurnoRepo
                                && p.Posicion <= a.Posicion)
                 
                 
-                , a.Id))
+                , a.Id,
+                _context.ClaseReales.Any(c => c.Id == a.ClaseRealId && c.SigListaPos == a.Posicion),
+                a.Clase.Id))
             .ToArrayAsync();
     }
     
