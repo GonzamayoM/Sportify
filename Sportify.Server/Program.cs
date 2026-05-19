@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
+using Sportify.Server.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,7 +14,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("EnableReact", app =>
     {
-        app.WithOrigins("http://localhost:3000", "http://localhost:5173") // Puertos del front
+        app.WithOrigins("https://localhost:50199") // Puertos del front
            .AllowAnyHeader()
            .AllowAnyMethod();
     });
@@ -22,9 +23,11 @@ builder.Services.AddCors(options =>
 // Añade los controladores
 builder.Services.AddControllers();
 
+builder.Services.AddScoped<ClaseRepo>();
+builder.Services.AddScoped<TurnoRepo>();
+
 // Comienza a construir CORTE minecraft
 var app = builder.Build();
-
 
 app.UseRouting();
 

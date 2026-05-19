@@ -1,0 +1,107 @@
+﻿header{
+    height: 6rem;
+    width: 100vw;
+    background-color: var(--sportify-negro-secundario);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom: var(--sportify-verde) 1px solid;
+    border-top: var(--sportify-verde) 1px solid;
+    
+    
+    /*container-type: inline-size;
+    aspect-ratio: 4 / 1;
+    background: linear-gradient(102deg,
+    var(--sportify-negro-secundario) 43%,
+    var(--sportify-verde) 43.5%,
+    var(--sportify-verde) 52.5%,
+    var(--sportify-negro) 53%
+    );*/
+}
+
+.logo {
+    position: absolute;
+    width: 6rem;
+    left: 1rem;
+    filter: drop-shadow(0 0 0.5rem gray);
+    transition: 10s ease-in-out transform;
+}
+
+.logo:hover {
+    transform: rotateZ(3600deg);
+}
+
+.header-sportify-h1{
+    border-radius: 0.5rem;
+    font-size: 3.5rem;
+    display: flex;
+    align-items: center;
+    background-color: var(--sportify-verde);
+    margin: 0;
+    padding: 0;
+    color: var(--sportify-negro);
+    font-family: 'Rubik', sans-serif;
+    transition-duration: 0.2s;
+    cursor: pointer;
+
+    /*font-size: 3.7cqw;
+    font-style: italic;*/
+}
+
+.header-sport{
+    box-shadow: 0 0 1rem var(--sportify-verde);
+    border-radius: 0.5rem;
+    text-shadow: 1px 1px 10px var(--sportify-negro);
+}
+
+.header-sportify-h1:hover .header-sport{
+    text-shadow: none;
+}
+
+.header-ify{
+    background-color: var(--sportify-negro);
+    border-radius: 0.5rem;
+    color: var(--sportify-verde);
+    box-shadow: 0 0 1rem var(--sportify-negro);
+    text-shadow: 1px 1px 10px var(--sportify-verde);
+}
+
+.header-sportify-h1:hover{
+    transform: scale(1.1);
+    text-shadow: none;
+}
+
+.header-sportify-h1:hover .header-ify{
+    text-shadow: none;
+}
+
+.nav{
+    position: absolute;
+    display: flex;
+    right: 0;
+}
+
+.header-sportify-button{
+    margin-right: 2rem;
+    background: none;
+    color: white;
+    border: none;
+    font-family: 'Rubik', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    border-bottom: var(--sportify-verde) 1px solid;
+    cursor: pointer;
+    transition-duration: 0.2s;
+    text-decoration: none;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.2rem;
+}
+
+.header-sportify-button:hover{
+    transform: scale(1.2);
+    text-shadow: 1px 1px 20px var(--sportify-verde);
+}
+
+.header-sportify-button-active{
+    background-color: var(--sportify-verde);
+}
