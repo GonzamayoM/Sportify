@@ -24,7 +24,7 @@ public class ClaseRepo
         var cult = CultureInfo.GetCultureInfo("es-ES");
         
         var query = _context.ClaseReales
-            .Where(real => !real.Cancelado && real.Fecha.Day >= diahoy)
+            .Where(real => !real.Cancelado && real.Fecha >= DateTime.Now)
             .AsQueryable();
         
         if (actividad != null && actividad.Length != 0)
@@ -113,7 +113,6 @@ public class ClaseRepo
         
       
     }
-    
     public void EliminarClaseCronograma(int id)
     {
        
@@ -135,7 +134,6 @@ public class ClaseRepo
         
 
     }
-    
     public void AgregarClaseCronograma(ClaseCronograma claseCronograma)
     {
        
@@ -144,7 +142,6 @@ public class ClaseRepo
         
        
     }
-    
     public void EditarClaseCronograma(ClaseCronograma claseCronograma)
     {
        
@@ -162,7 +159,6 @@ public class ClaseRepo
         }
         
     }
-    
     public void CancelarClaseReal(ClaseReal claseReal)
     {
         
@@ -175,13 +171,11 @@ public class ClaseRepo
         
       
     }
-    
     public ClaseReal ObtenerClaseRealPorId(int id)
     {
         
         return _context.ClaseReales.FirstOrDefault(c => c.Id == id && !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0);
      }
-    
     public void EditarClaseReal(ClaseReal claseReal)
     {
       
@@ -199,7 +193,6 @@ public class ClaseRepo
         
       
     }
-    
     public List<ClaseReal> ClasesRealesActivas()
     {
         
@@ -208,7 +201,6 @@ public class ClaseRepo
         
        
     }
-    
     public void AgregarClaseReal(ClaseReal claseReal)
     {
         _context.ClaseReales.Add(claseReal);
