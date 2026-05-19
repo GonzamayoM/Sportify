@@ -1,8 +1,9 @@
 ﻿import {useState, useEffect} from 'react';
 import "../assets/styles/ProximasClasesComponent.css"
 import "../assets/styles/CronogramaPage.css"
-import {getProximasClases} from "@/services/apiService.jsx";
-import flecha from "../assets/img/arrow.svg";
+import {getProximasClases, salirLista} from "@/services/apiService.jsx";
+import cancelar from "../assets/img/cancelar.svg";
+import confirmar from "../assets/img/confirmar-asistencia.svg";
 
 export default function ProximasClasesComponent() {
 
@@ -14,7 +15,7 @@ export default function ProximasClasesComponent() {
             
             // Temporal le paso id usuario
             try {
-                let proximas = await getProximasClases(2);
+                let proximas = await getProximasClases();
                 setProximas(proximas.data);
                 console.log(proximas.data)
             }
@@ -26,6 +27,8 @@ export default function ProximasClasesComponent() {
         }
         loadProximas();
     }, []);
+    
+    async function salirEsperar(idClaseReal){await salirLista(idClaseReal)}
     
     return (
         <div className={"proximas-div-container"}>
@@ -73,18 +76,28 @@ export default function ProximasClasesComponent() {
                                         <span className={"cronograma-fecha"}>{clase.dia} | {clase.hora}hs</span>
                                     </div>
                                     {
-                                        !clase.seniado && (
-                                            <div className={"proximas-posicion-container"}>
-                                                <h3 className={"proximas-posicion-titulo"}>POSICION</h3>
-                                                <span className={"proximas-posicion"}>{clase.posicion}#</span>
+                                        !clase.seniado ? (
+                                            <>
+                                                <div className={"proximas-posicion-container"}>
+                                                    <h3 className={"proximas-posicion-titulo"}>POSICION</h3>
+                                                    <span className={"proximas-posicion"}>{clase.posicion}#</span>
+                                                </div>
+                                                <div className={"proximas-item-boton-container"}>
+                                                    {clase.siguiente && <button className={"proximas-boton"}>
+                                                        <img className={"proximas-boton-img"} src={confirmar} alt="Boton de ver mas informacion"/>
+                                                    </button>}
+                                                    <button className={"proximas-boton"} onClick={() => salirEsperar(clase.idClaseReal)}>
+                                                        <img className={"proximas-boton-img"} src={cancelar} alt="Boton de ver mas informacion"/>
+                                                    </button>
+                                                </div>
+                                            </>
+                                        ): (
+                                            <div className={"proximas-item-boton-container"}>
+                                                {/*<button className={"proximas-boton"}><img className={"proximas-boton-img"} src={cancelar} alt="Boton de ver mas informacion"/>
+                                                </button>*/}
                                             </div>
                                         )
                                     }
-                                    <div className={"proximas-item-boton-container"}>
-                                        
-                                        <button className={"proximas-boton"}><img className={"proximas-boton-img"} src={flecha} alt="Boton de ver mas informacion"/>
-                                        </button>
-                                    </div>
                                 </div>
                              
                             </li>

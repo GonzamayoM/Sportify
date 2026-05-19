@@ -6,5 +6,7 @@ public record ProximaClaseDto(
     String hora,
     bool seniado,
     int? Posicion,
-    int IdAnotado
+    int IdAnotado,
+    bool siguiente,
+    int IdClaseReal
 );

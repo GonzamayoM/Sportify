@@ -15,7 +15,8 @@ public class ClaseReal{
     public string NombreActividad { get; set; } = "";
     public int UsuarioId { get; set; }
     
-    // Apunta siempre a la posicion que tiene que confirmar o salir de la lista. Es decir cuando ya hay un lugar libre es cuando
+    // Apunta siempre a la posicion que tiene que confirmar o salir de la lista.
+    // Es decir cuando ya hay un lugar libre es cuando avanza
     public int SigListaPos { get; set; }
     
     [ForeignKey(nameof(UsuarioId))]
