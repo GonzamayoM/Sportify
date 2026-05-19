@@ -1,13 +1,50 @@
 import '../assets/styles/Header.css'
 import sportify from '../assets/img/sportify.png'
+import {useState, useEffect} from 'react'
 import { useNavigate } from 'react-router';
 import {useLocalStorage} from '@uidotdev/usehooks';
 import {NavLink} from 'react-router-dom';
 
 function Header(){
-	
-	const [isLoggued, setIsLoggued] = useLocalStorage("token", null);
+/*	const [rol, setRol] = useState('');*/
+	const [rol, setRol] = useLocalStorage('userRol', "");
+	const [nav, setNav] = useState(<></>);
 	const navigate = useNavigate();
+
+
+	useEffect(() => {
+		
+		if (rol === "usuario")
+			setNav(<>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/perfil"}>
+					Ver Perfil
+				</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/cronograma"}>
+					Ver Cronograma
+				</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
+					Cerrar Sesion
+				</NavLink>
+			</>)
+		else if (rol === "admin")
+			setNav(<>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/listar-clases"}>
+					Ver Clases
+				</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
+					Cerrar Sesion
+				</NavLink>
+			</>)
+		else setNav(<>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/registro"}>
+					Registrarse
+				</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/login"}>
+					Iniciar Sesion
+				</NavLink>
+			</>)
+		
+	}, [rol]);
 	
 	// Esperando a sistema de autentificacion con roles para diferenciar las navbars
 	
@@ -21,29 +58,7 @@ function Header(){
 				</h1>
 			</div>
 			<nav className={"nav"}>
-				{
-				isLoggued == null ? 
-				<>
-					<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/registro"}>
-						Registrarse
-					</NavLink>
-					<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/login"}>
-						Iniciar Sesion
-					</NavLink>
-				</>
-				: 
-				<>
-					<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/perfil"}>
-						Ver Perfil
-					</NavLink>
-					<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/cronograma"}>
-						Ver Cronograma
-					</NavLink>
-					<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
-						Cerrar Sesion
-					</NavLink>
-				</>
-			}
+				{nav}
 			</nav>
 		</header>
 		
