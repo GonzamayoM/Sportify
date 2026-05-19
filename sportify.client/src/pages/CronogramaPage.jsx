@@ -12,10 +12,12 @@ export default function CronogramaPage() {
     
     // Si hacemos una tabla de actividades, luego los cambio por llamadas
     const [actividades, setActividades] = useState(["Yoga", "Funcional", "Pilates"]);
-    const [actividad, setActividad] = useState("Yoga");
+    const [actividad, setActividad] = useState("");
+    const [semanal, setSemanal] = useState(true);
+    const [disponibles, setDisponibles] = useState(false);
     
     
-    const [cronograma, setCronograma] = useState();
+    const [cronograma, setCronograma] = useState([]);
     
     // Como JS me odia, el domingo es 0, no 6
     const diaActual = useRef(new Date(Date.now()).getDay() === 0 ? 6 : new Date(Date.now()).getDay());
@@ -28,7 +30,6 @@ export default function CronogramaPage() {
         do {
             if (i === 7)
                 i = 0
-            console.log(dias, i, diasSemana[i])
             dias[i] = diasSemana[i] + dia;
             i++;
             dia++;
@@ -40,9 +41,18 @@ export default function CronogramaPage() {
     useEffect(() => {
         async function fetchCronograma() {
             try {
-                let cron = await getCronograma(actividad);
+                const params = new URLSearchParams();
+
+                if (actividad.length !== 0)
+                    params.append('actividad', actividad);                 
+                
+                params.append('semanal', semanal);
+                params.append('disponibles', disponibles);
+                
+                let cron = await getCronograma(params);
+                
                 setCronograma(cron.data);
-                /*console.log(cron.data);*/
+                console.log(cron.data);
             }
             catch (error) {
                 // Si el error no fue por el desmontado del componente, notifico segun corresponda
@@ -53,7 +63,7 @@ export default function CronogramaPage() {
         }
         
         fetchCronograma();
-    }, [actividad])
+    }, [actividad, disponibles, semanal]);
     
     return(
         <>
@@ -61,84 +71,85 @@ export default function CronogramaPage() {
                 <ProximasClasesComponent/>
             </section>
             <section className={"cronograma-container"}>
-                <article className="cronograma-select-container">
+                <article className="cronograma-header-container">
                     <div>
                         <img className={"calendario-icono"} src={calendario_icon} alt=""/>
                         <h2 className={"cronograma-dia"}>Martes, 19 Mayo</h2>
                     </div>
-                    <div>
-                        <select name= "Actividad" className={"cronograma-select"} defaultValue={actividades[0] || ""} onChange={(e) => setActividad(e.target.value)}>
-                            {
-                                actividades == null ? (
+                    <div className={"cronograma-filtros-container"}>
+                        <div className={"cronograma-label-container"}>
+                            <label className={"cronograma-label"} htmlFor="Actividad">Actividad</label>
+                            <select name= "Actividad" className={"cronograma-select"} defaultValue={""} onChange={(e) => setActividad(e.target.value)}>
+                                {
+                                    actividades == null ? (
+                                            <>
+                                                <option value="" disabled hidden> -- Seleccionar Actividad -- </option>
+                                                <option value="" disabled className={"cronograma-option"}> No hay actividades por el momento</option>
+                                            </>
+                                        ) :
                                         <>
-                                            <option value="" disabled hidden> -- Seleccionar Actividad -- </option>
-                                            <option value="" disabled className={"cronograma-option"}> No hay actividades por el momento</option>
+                                            <option value={""} className={"cronograma-option"}>
+                                                Todas
+                                            </option>
+                                            {actividades.map((a) => (
+                                                    <option key={a} value={a} className={"cronograma-option"}>{a}</option>
+                                                )
+                                            )}
                                         </>
-                                    ) :
-                                    actividades.map((a) =>
-                                        <option key={a} value={a} className={"cronograma-option"}>{a}</option>
-                                    )
-                            }
-                        </select>
-                        {/*<label htmlFor={"lista-espera-filtro"} className={"cronograma-filter-option-label"}>
-                            <input id={"lista-espera-filtro"} type="checkbox" className={"cronograma-filter-option-input"}/>
-                            <div className={"cronograma-filter-option-div"}></div>
-                        </label>       */}                 
+
+                                }
+                            </select>
+                        </div>
+                        <div className={"cronograma-label-container"}>
+                            <label className={"cronograma-label"} htmlFor="semanal-filtro">Ocultar +7 dias</label>
+                            <label htmlFor="semanal-filtro" className={"cronograma-filter-option-label"}>
+                                <input defaultChecked={true} onChange={() => setSemanal(!semanal)} id={"semanal-filtro"} type="checkbox" className={"cronograma-filter-option-input"}/>
+                                <div className={"cronograma-filter-option-div"}></div>
+                            </label>
+                        </div>
+                        <div className={"cronograma-label-container"}>
+                            <label className={"cronograma-label"} htmlFor="disponible-filtro">Ocultar llenas</label>
+                            <label htmlFor="disponible-filtro" className={"cronograma-filter-option-label"}>
+                                <input onChange={() => setDisponibles(!disponibles)} id={"disponible-filtro"} type="checkbox" className={"cronograma-filter-option-input"}/>
+                                <div className={"cronograma-filter-option-div"}></div>
+                            </label>
+                        </div>
                     </div>
 
                 </article>
                 <article className={"cronograma-calendario-container"}>
-                    <table className={"calendario"}>
-                        <thead>
-                        <tr>
-                            <th className={"calendario-header"}>
-                                Hora
-                            </th>
-                            {diasSemana.map(d =>
-                                <th key={d} className={"calendario-header"}>
-                                    {d}
-                                </th>
-                            )}
-                            
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {
-                            cronograma == null || cronograma.filter(d=> Object.keys(d).length !== 0).length === 0 ?
-                            (
-                                <>
-                                    <tr><td></td></tr>
-                                    <tr>
-                                        <td colSpan={8} className={"td-sin-clase calendario-row-clase"}>No hay ninguna clase programada para esta semana</td>
-                                    </tr>
-                                    <tr><td></td></tr>
-                                </>
-                            )
-                                :
-                            [... new Set(cronograma.flatMap( diaConHoras => Object.keys(diaConHoras || {})))].sort().map((hora,index) => (
-                            <tr key={hora} className={ index % 2 === 1 ? "calendario-row-clase" : undefined}>
-
-                                <td className={"calendario-hora"}>{hora}</td>
-                                {[1, 2, 3, 4, 5, 6, 0].map( dia => (
-                                        <td key={dia + hora} className={diaActual.current === dia ? "calendario-clase-hoy" : undefined}>{
-                                            <div className={"calendario-clase"}>
-                                                {cronograma[dia][hora] != null && cronograma[dia][hora].map(
-                                                    (clase) => (
-                                                        <button key={clase.id} className={(clase.today ? "boton-deshabilitado" : clase.full ? "boton-full" : "") + " calendario-clase-boton"}>
-
-                                                        </button>
-                                                    )
-                                                )}
-                                            </div>
-                                        }
-                                        </td>
-                                    )
-                                    )
-                                }
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
+                    {cronograma.map(clase => (
+                            <div key={clase.id} className={(clase.today ? "cronograma-clase-today" : clase.full ? "cronograma-clase-full" : undefined) + " cronograma-clase"}>
+                                <div className={"cronograma-pin"}></div>
+                                <div>
+                                    <h3 className={"cronograma-actividad"}>{clase.nombreActividad}</h3>
+                                    <div className={"cronograma-fecha-container"}>
+                                        <span className={"cronograma-fecha"}>{clase.dia}</span>
+                                        <span className={"cronograma-fecha"}>{clase.hora}hs</span>
+                                    </div>
+                                </div>
+                                <div><p className={"cronograma-descripcion"}>{clase.descripcion}</p></div>
+                                <div className={"cronograma-boton-container"}><button className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton"}>VER DETALLES</button></div>
+                            </div>
+                        )
+                    )
+                    }
+                    {cronograma.map(clase => (
+                            <div key={clase.id} className={(clase.today ? "cronograma-clase-today" : clase.full ? "cronograma-clase-full" : undefined) + " cronograma-clase"}>
+                                <div className={"cronograma-pin"}></div>
+                                <div>
+                                    <h3 className={"cronograma-actividad"}>{clase.nombreActividad}</h3>
+                                    <div className={"cronograma-fecha-container"}>
+                                        <span className={"cronograma-fecha"}>{clase.dia}</span>
+                                        <span className={"cronograma-fecha"}>{clase.hora}hs</span>
+                                    </div>
+                                </div>
+                                <div><p className={"cronograma-descripcion"}>{clase.descripcion}</p></div>
+                                <div className={"cronograma-boton-container"}><button className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton"}>VER CLASE</button></div>
+                            </div>
+                        )
+                    )
+                    }
                 </article>
             </section>
         </>

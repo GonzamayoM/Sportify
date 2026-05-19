@@ -16,13 +16,13 @@ public class ClaseController : ControllerBase
         this._claseRepo = claseR;
     }
 
-    [Route("cronograma/{actividad}")]
+    [Route("cronograma")]
     [HttpGet]
-    public async Task<IActionResult> GetCronogramaSemana([FromRoute] String actividad)
+    public async Task<IActionResult> GetCronogramaSemana([FromQuery] String? actividad, [FromQuery] bool semanal, [FromQuery] bool disponibles)
     {
         try
         {
-            return Ok(await _claseRepo.GetClaseCronogramas(actividad));
+            return Ok(await _claseRepo.GetClaseCronogramas(actividad,  semanal, disponibles));
         }
         catch (Exception e)
         {

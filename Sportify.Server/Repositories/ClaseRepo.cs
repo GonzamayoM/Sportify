@@ -18,28 +18,50 @@ public class ClaseRepo
     }
     
     
-    public async Task<Dictionary<String, List<ClaseCronogramaDTO>>[]> GetClaseCronogramas(String actividad)
+    public async Task<List<ClaseCronogramaDTO>> GetClaseCronogramas(String? actividad, bool semanal, bool soloDisponibles)
     {
         int diahoy = DateTime.Now.Day;
+        var cult = CultureInfo.GetCultureInfo("es-ES");
+        
+        var query = _context.ClaseReales
+            .Where(real => !real.Cancelado)
+            .AsQueryable();
+        
+        if (actividad != null && actividad.Length != 0)
+            query = query.Where(c=> c.NombreActividad == actividad);
+        
+        if (semanal)
+            query = query.Where(c => (c.Fecha.Day - diahoy <= 7 && c.Fecha.Day - diahoy >= 0));
+        
+        
+        if (soloDisponibles)
+            query = query.Where(c => c.Inscriptos < c.Cupo);
+
+        return await query
+                .OrderBy(c=> c.Fecha)
+                .Select(c=>
+                    new ClaseCronogramaDTO(
+                        c.Id,
+                        c.Inscriptos == c.Cupo,
+                        c.Fecha.Day == diahoy,
+                        c.Fecha.ToString("ddd d MMM", cult),
+                        c.Fecha.ToString("t", cult),
+                        c.NombreActividad,
+                        c.Descripcion))
+                .ToListAsync();
 
         
-        var clases = await _context.ClaseReales
-            .Where(real => !real.Cancelado && real.NombreActividad == actividad &&
-                           (real.Fecha.Day - diahoy <= 7 && real.Fecha.Day - diahoy >= 0))
-            
-            .ToListAsync();
-
-
-        return Enumerable.Range(1, 7)
+        // Comentado en honor al antiguo cronograma
+        /*return Enumerable.Range(1, 7)
             .Select(dia => clases
                 .Where( c=> (int)c.Fecha.DayOfWeek + 1 == dia)
                 .GroupBy(cla => cla.Fecha.ToString("t", CultureInfo.GetCultureInfo("fr-FR")))
                 .ToDictionary(
                     cla => cla.Key,
                     cla => cla.Select(c =>
-                        new ClaseCronogramaDTO(c.Id, c.Inscriptos == c.Cupo, c.Fecha.Day == diahoy)).ToList()
+                        new ClaseCronogramaDTO(c.Id, c.Inscriptos == c.Cupo, c.Fecha.Day == diahoy, c.Fecha.ToString("ddd d MMM", cult), c.Fecha.ToString("t", cult), c.NombreActividad, c.Descripcion)).ToList()
                 )
-            ).ToArray();
+            ).ToArray();*/
 
     }
 
