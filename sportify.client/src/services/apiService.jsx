@@ -1,4 +1,5 @@
 import { api } from "../api/api";
+
 export  const Registrar = (datosToSend) => {
     // Le pasamos el header 'multipart/form-data' de la forma en que a Axios le gusta
     return api.post('auth/register-user', datosToSend, {
@@ -20,9 +21,12 @@ export const LogoutUser = (refreshToken) => {
 export const getCronograma = (params) => api.get('/Clase/cronograma', {params});
 
 // Temporal pasado como parametro idUsuario
-export const getProximasClases = (idUsuario) => api.get(`/turno/proximos/${idUsuario}`);
+export const getProximasClases = () => api.get(`/turno/proximos`);
 
+// Salir lista de espera
+export const salirLista = (idClaseReal) => api.delete(`turno/lista-espera/${idClaseReal}`)
 
+// Utilizado para testear
 export const createClass = () => api.post("/Clase");
 
 
@@ -76,9 +80,6 @@ export const getClaseReal = async (id) => {
     return response.data;
 }
 
-import axios from "axios";
-import { useEffect, useRef, useState } from "react";
-
 export const getPerfilUsuario = () => api.get("/api/user/perfil");
 export const putEditarNombreApellido = (nombre, apellido) => api.put("/api/user/nombre-apellido", { nombre, apellido });
 export const putEditarContrasenia = (contraseniaNueva, contraseniaRepetir) => api.put("/api/user/contrasenia", { contraseniaNueva, contraseniaRepetir });
@@ -93,8 +94,3 @@ export const putEditarPlanilla = (planilla) => {
         }
     });
 };
-
-// Aca van los endpoints que llamamos desde las paginas. Por ejemplo:
-//
-// Registra el usuario con los datos pasados
-// export const registerUser = (userData) => api.post('/registro', userData);

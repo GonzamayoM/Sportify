@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Sportify.Server.Models;
 using Sportify.Server.Repositories;
 using Sportify.Server.Services;
 
@@ -11,20 +13,21 @@ public class TurnoController : ControllerBase
 
     private readonly TurnoRepo _turnoRepo;
     private readonly ClaseRepo _claseRepo;
+    private readonly UserManager<Usuario>  _userManager;
     private readonly EmailService _emailService;
     
-    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService)
+    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService,  UserManager<Usuario> userManager)
     {
         _claseRepo = claseRepo;
         _turnoRepo = turnoRepo;
         _emailService = emailService;
+        _userManager = userManager;
     }
     
     
     /*[Authorize(Roles = "usuario")]*/
-    // Reemplazar idUsuario con _userManager
     [HttpPost("reservar/{idClaseReal}")]
-    public async Task<IActionResult> ReservarTurno([FromBody] int idUsuario, [FromRoute] int idClaseReal)
+    public async Task<IActionResult> ReservarTurno([FromRoute] int idClaseReal)
     {
         try
         {
@@ -37,12 +40,14 @@ public class TurnoController : ControllerBase
             if (await _claseRepo.VencioClase(idClaseReal))
                 return BadRequest("Clase ya cerrada");
             
+            Usuario user = await _userManager.GetUserAsync(HttpContext.User);
+            
             // Verifico que no haya reservado antes
-            if (await _turnoRepo.IsUsuarioAnotado(idClaseReal, idUsuario))
+            if (await _turnoRepo.IsUsuarioAnotado(idClaseReal, user.Id))
                 return BadRequest("El usuario ya ha reservado el turno o ya se encuentra en la lista de espera");
 
             // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-            if (!await _turnoRepo.ReservarTurno(idClaseReal, idUsuario))
+            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
                 return BadRequest("La clase ya se encuentra llena");
             
             return Created();
@@ -54,9 +59,8 @@ public class TurnoController : ControllerBase
     }
     
     /*[Authorize(Roles = "usuario")]*/
-    // Reemplazar idUsuario con _userManager
     [HttpPost("lista-espera/{idClaseReal}")]
-    public async Task<IActionResult> AgregarListaEspera([FromBody] int idUsuario, [FromRoute] int idClaseReal)
+    public async Task<IActionResult> AgregarListaEspera([FromRoute] int idClaseReal)
     {
         try
         {
@@ -72,16 +76,18 @@ public class TurnoController : ControllerBase
             // Verifico que este la maxima cantidad de inscriptos
             if (!await _claseRepo.IsLleno(idClaseReal))
                 return BadRequest("Clase con cupo disponible");
+
+            Usuario user = await _userManager.GetUserAsync(HttpContext.User);
             
             // Verifico que no haya reservado antes
-            if (await _turnoRepo.IsUsuarioAnotado(idClaseReal, idUsuario))
+            if (await _turnoRepo.IsUsuarioAnotado(idClaseReal, user.Id))
                 return BadRequest("El usuario ya ha reservado el turno o ya se encuentra en la lista de espera");
             
             // Lo añado a la lista de espera
-            await _turnoRepo.EnlistarUsuario(idClaseReal, idUsuario);
+            await _turnoRepo.EnlistarUsuario(idClaseReal, user.Id);
             
             // Mandamos el email
-            _emailService.MandarMensajeEnlistarse("gonzamayo06@gmail.com", "M", "V", await _turnoRepo.GetPosicionAbsolutaEspera(idClaseReal, idUsuario), await _claseRepo.GetClase(idClaseReal));
+            _emailService.MandarMensajeEnlistarse(user.Email, user.Nombre, user.Apellido, await _turnoRepo.GetPosicionAbsolutaEspera(idClaseReal, user.Id), await _claseRepo.GetClase(idClaseReal));
             
             return Created();
         }
@@ -94,7 +100,7 @@ public class TurnoController : ControllerBase
     /*[Authorize(Roles = "usuario")]*/
     // Reemplazar idUsuario con _userManager
     [HttpPut("confirmar/{idClaseReal}")]
-    public async Task<IActionResult> ConfirmarTurno([FromBody] int idUsuario, [FromRoute] int idClaseReal)
+    public async Task<IActionResult> ConfirmarTurno([FromRoute] int idClaseReal)
     {
         try
         {
@@ -106,16 +112,18 @@ public class TurnoController : ControllerBase
             if (await _claseRepo.VencioClase(idClaseReal))
                 return BadRequest("Clase ya cerrada");
             
+            Usuario user = await _userManager.GetUserAsync(User);
+            
             // Verifico que este en la lista de espera
-            if (! await _turnoRepo.IsUsuarioInLista(idClaseReal, idUsuario))
+            if (! await _turnoRepo.IsUsuarioInLista(idClaseReal, user.Id))
                 return BadRequest("El usuario no se encuentra en la lista de espera");
 
             // Verifico que sea el siguiente en la lista de espera
-            if (! await _turnoRepo.IsNextUsuario(idClaseReal, idUsuario))
+            if (! await _turnoRepo.IsNextUsuario(idClaseReal, user.Id))
                 return BadRequest("No es el turno del usuario en la lista de espera");
             
             // Si hay cupo confirmo el turno. Si no hay cupo retorno error
-            if (! await  _turnoRepo.ConfirmarUsuario(idClaseReal, idUsuario))
+            if (! await  _turnoRepo.ConfirmarUsuario(idClaseReal, user.Id))
                 return BadRequest("No hay cupo suficiente en la clase") ;
 
             return Ok();
@@ -129,12 +137,13 @@ public class TurnoController : ControllerBase
 
     /*[Authorize(Roles = "usuario")]*/
     // Reemplazar idUsuario con _userManager
-    [HttpGet("proximos/{idUsuario}")]
-    public async Task<IActionResult> GetProximos([FromRoute] int idUsuario)
+    [HttpGet("proximos")]
+    public async Task<IActionResult> GetProximos()
     {
         try
         {
-            return Ok(await _turnoRepo.GetProximosTurnos(idUsuario));
+            var id = await _userManager.GetUserAsync(User);
+            return Ok(await _turnoRepo.GetProximosTurnos(id.Id));
         }
         catch (Exception e)
         {
