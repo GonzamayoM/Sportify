@@ -2,6 +2,10 @@ import CrearClase from "../pages/CrearClase";
 import EditarClase from "../pages/EditarClase";
 import ListarClases from "../pages/ListarClases";
 import { Routes, Route } from "react-router-dom";
+import PagarRestoPage from "../pages/PagarRestoPage.jsx";
+import PagoConTarjetaPage from "../pages/PagoConTarjetaPage.jsx";
+import PagoConMpPage from "../pages/PagoConMp.jsx";
+
 
 import FormularioRegistroUsuario from '../pages/FormularioRegistroUsuario';
 import FormularioLogin from '../pages/FormularioLogin';
@@ -23,6 +27,9 @@ const AppRoutes = () => {
           <Route path="/editar-clase/:id" element={<EditarClase />} />
           <Route path="/listar-clases" element={<ListarClases />} />
           <Route path={"/perfil"} element={<PerfilPage />}/>
+          <Route path="/PagarResto" element={<PagarRestoPage/>}/>
+          <Route path="/PagoConTarjeta" element={<PagoConTarjetaPage/>}/>
+          <Route path="/PagoConMp" element={<PagoConMpPage/>}/>
       </Routes>
     );
   }; 

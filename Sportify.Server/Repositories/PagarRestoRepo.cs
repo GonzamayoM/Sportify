@@ -1,0 +1,75 @@
+using System;
+using Microsoft.EntityFrameworkCore;
+using Sportify.Server.Context;
+using Sportify.Server.Models;
+
+namespace Sportify.Server.Repositories;
+
+public class PagarRestoRepo
+{
+    private readonly SportifyDB _context;
+
+    public PagarRestoRepo(SportifyDB context)
+    {
+        _context = context;
+    }
+
+    // devolvera una lista con todas las clases que no se terminaron de pagar
+    // con el fin de saber sus datos  
+    public List<ClaseReal?> GetClasesAPagar(int userId)
+    {
+        var deudas = _context.ClaseHistorial
+            .Include(ch => ch.Clase)
+            .Where(ch => ch.UsuarioId == userId && !ch.Pagada && ch.Clase != null && !ch.Clase.Cancelado)
+            .Select(ch => ch.Clase)
+            .ToList();
+
+        return deudas;
+    }
+
+    public double GetPrecioClases(int[] clasesRealIds)
+    {
+        var claseRealIdsList = clasesRealIds.ToList();
+
+        if (claseRealIdsList.Count == 0)
+        {
+            return 0;
+        }
+
+        var clases = _context.ClaseReales
+            .Where(c => claseRealIdsList.Contains(c.Id))
+            .ToList();
+        Console.WriteLine("Cantida de clases recuperadas: " + clases.Count);
+        if (clases.Count > 0)
+            // el ! implica que c no es null, no se si esto sea cierto
+            return clases.Sum(c => c!.Precio);
+        else
+            return 0;
+    }
+    // al pagarse el resto de una o varias clases, se deben marcar todas como pagadas en historialClase
+    public async Task<int> SetClasesPagadas(List<int> clasesRealIds)
+    {
+        if (clasesRealIds.Count == 0)
+        {
+            return 0;
+        }
+
+        var clases = await _context.ClaseHistorial
+            .Where(ch => clasesRealIds.Contains(ch.ClaseRealId) && ch.Pagada == false)
+            .ToListAsync();
+
+        foreach(var c in clases)
+            c.Pagada = true;
+
+        return await _context.SaveChangesAsync();
+    }
+
+    public bool GetRecargo(int userId)
+    {
+        // ¿HAY UNA SOLA ACREDITACION POR USER (uso singleOrDefault porque supongo que si))?
+        var recargo = _context.Acreditaciones.Where(a => a.UsuarioId == userId)
+                                                .Select(a => a.Recargo)
+                                                .SingleOrDefault();
+        return recargo;
+    }
+}

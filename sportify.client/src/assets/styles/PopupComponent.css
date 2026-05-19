@@ -1,0 +1,53 @@
+.popup-container{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform:  translate(-50%, -50%);
+    background-color: #5BB031;
+    border: 10px double black;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, -apple-system, sans-serif;
+    
+    z-index: 1000;
+    padding: 7rem;
+}
+
+.overlay-style{
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+    z-index: 999;
+}
+
+.boton{
+    background-color: #1D1D1D;
+    border: none;
+    border-left: 4px solid #336518 ;
+    color: #f4fff4;
+    font-size: 0.9rem;
+    font-weight: 300;
+    padding: 0.4rem 2rem;
+    min-width: 60px;
+    min-height: 25px;
+    cursor: pointer;
+    margin-top: 1rem;
+}
+
+.popup-container article{
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.boton:hover{
+    background-color: #232323;
+    box-shadow: 0 0 14px #336518 , 0 0 28px #336518;
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}

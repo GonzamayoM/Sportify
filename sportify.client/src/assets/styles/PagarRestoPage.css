@@ -1,0 +1,249 @@
+.pagar-resto-page{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background-color: #1F1F1F;
+    font-family: system-ui, -apple-system, sans-serif;
+    position: relative;
+    z-index: 0;
+}
+.pagar-resto-page::before {
+  content: "";
+  position: fixed;
+  inset: 0; /* top:0; right:0; bottom:0; left:0; */
+background-image: url("../images/Sportify_Png.png"); /* ruta corregida */
+  background-size: cover;
+  background-position: center;
+  filter: blur(3px) brightness(0.9) ;
+  transform: scale(0.70) rotate(1.01turn);
+  z-index: -1;
+  pointer-events: none;
+}
+.pagar-resto-page> * {
+  background: transparent;
+}
+
+.titulo-pagina{
+    position: relative;
+    width: 50%;
+    transform: translateY(-1rem);
+    box-sizing: border-box;
+    text-align: left;
+    padding: 1.5rem 1.5rem;
+    align-self: stretch;
+    color: #1F1F1F;
+    z-index: 1;
+}
+
+.titulo-pagina::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #4c9229 0%, #63be35 100%);
+    transform: translate(15px, 15px);
+    pointer-events: none;
+    z-index: -1;
+    opacity: 1;
+}
+
+.titulo-pagina::after{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #5BB031 0%, #74df3f 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.titulo-pagina strong{
+    position: relative;
+    z-index: 1;
+}
+
+.subtitle{
+    background: linear-gradient(90deg, #5BB031 0%, #74df3f 100%);
+    box-shadow: 25px -10px rgb(9, 148, 21);
+}
+
+
+/* Lista en estilo tipo tabla */
+.tabla-deudas{
+    width: min(900px, 100%);
+    margin-top: 1rem;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.tabla-encabezado{
+    display: grid;
+    grid-template-columns: 56px minmax(120px, 1.1fr) 96px minmax(180px, 1.6fr) 120px;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.9rem 1rem;
+    background: rgba(0, 0, 0, 0.51);
+    color: #f4fff4;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    border-bottom: 5px solid rgb(6, 58, 4);
+}
+
+.tabla-encabezado .col.desc{
+    color: #f4fff4;
+}
+.tabla-encabezado .col.nombreActividad{
+    color: #f4fff4;
+}
+.tabla-encabezado .col.precio{
+    color: #f4fff4;
+}
+.tabla-encabezado .col.fecha{
+    color: #f4fff4;
+}
+
+.tabla-deudas ul{
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+.clase-row{
+    width: 100%;
+    border-bottom: 3px solid rgba(0, 0, 0, 0.5);
+    background-color: #5BB031;
+}
+.clase-label{
+    display: grid;
+    grid-template-columns: 56px minmax(120px, 1.1fr) 96px minmax(180px, 1.6fr) 120px;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.75rem 1rem;
+}
+.clase-label input{
+    justify-self: start;
+}
+.check-header{
+    justify-self: start;
+}
+.col.nombreActividad{
+    color: #102010;
+}
+.col.precio{
+    font-weight: 600;
+    color: #163116;
+    text-align: center;
+}
+.col.desc{
+    color: #102010;
+}
+.col.fecha{
+    color: #163116;
+    text-align: center;
+}
+
+.lista-background{
+    background-color: #5BB031;
+}
+
+@media (max-width: 780px){
+    .tabla-encabezado,
+    .clase-label{
+        grid-template-columns: 44px minmax(90px, 1fr) 70px minmax(120px, 1.4fr) 90px;
+        gap: 0.5rem;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    .tabla-encabezado{
+        font-size: 0.78rem;
+        letter-spacing: 0.01em;
+    }
+
+    .col.precio,
+    .col.fecha{
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 560px){
+    .tabla-encabezado,
+    .clase-label{
+        grid-template-columns: 40px minmax(90px, 1fr) 64px minmax(110px, 1.2fr);
+    }
+
+    .tabla-encabezado .col.desc,
+    .clase-label .col.desc,
+    .tabla-encabezado .col.nombreActividad,
+    .clase-label .col.nombreActividad,
+    .tabla-encabezado .col.fecha,
+    .clase-label .col.fecha{
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .tabla-encabezado .col.precio,
+    .clase-label .col.precio{
+        text-align: right;
+    }
+
+    .tabla-encabezado .col.fecha,
+    .clase-label .col.fecha{
+        display: none;
+    }
+}
+
+.boton-principal{
+    background-color: #1D1D1D;
+    border: none;
+    border-bottom: 4px solid #5BB031;
+    color: #f4fff4;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 0.9rem 2rem;
+    min-width: 180px;
+    min-height: 52px;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, background-color 0.2s ease;
+}
+
+.boton-principal:hover{
+    background-color: #232323;
+    box-shadow: 0 0 14px rgba(91, 176, 49, 0.75), 0 0 28px rgba(91, 176, 49, 0.45);
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+.boton-secundario{
+    background-color: #1D1D1D;
+    border: none;
+    border-left: 4px solid #5BB031;
+    color: #f4fff4;
+    font-size: 0.9rem;
+    font-weight: 300;
+    padding: 0.4rem 2rem;
+    min-width: 60px;
+    min-height: 25px;
+    cursor: pointer;
+    margin-top: 1rem;
+}
+.boton-secundario:hover{
+    background-color: #232323;
+    box-shadow: 0 0 14px rgba(91, 176, 49, 0.75), 0 0 28px rgba(91, 176, 49, 0.45);
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+.cantidad-seleccionada{
+    background-color: #1D1D1D;
+    border-left: 4px solid #5BB031;
+     color: #f4fff4;
+    font-size: 1rem;
+    font-weight: 300;
+    min-width: 30px;
+    min-height: 15px;
+    width: 30%;
+}

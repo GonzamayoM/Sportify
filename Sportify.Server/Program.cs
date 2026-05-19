@@ -11,9 +11,17 @@ using Sportify.Server.Job;
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var serverVersion = new MySqlServerVersion(new Version(8, 0, 36));
 
 builder.Services.AddDbContext<SportifyDB>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+    options.UseMySql(connectionString, serverVersion));
+
+builder.Services.AddScoped<PagarRestoRepo>();
+builder.Services.AddScoped<PagarSeñaRepo>();
+builder.Services.AddScoped<PagarConTarjetaRepo>();
+builder.Services.AddScoped<PagarRestoPaymentService>();
+
+builder.Services.AddHttpClient();
 
 builder.Services.AddIdentity<Sportify.Server.Models.Usuario, Microsoft.AspNetCore.Identity.IdentityRole<int>>(options =>
 {

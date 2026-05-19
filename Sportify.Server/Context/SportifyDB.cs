@@ -18,8 +18,10 @@ public class SportifyDB : IdentityDbContext<Usuario, IdentityRole<int>, int>
     public DbSet<Membresia> Membresias { get; set; }
     public DbSet<ClaseHistorial> ClaseHistorial { get; set; }
     public DbSet<Acreditacion> Acreditaciones { get; set; }
-    public DbSet<RefreshToken> RefreshTokens { get; set; }
 
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
+    
+    public DbSet<Tarjeta> Tarjetas { get; set; }
     // Le dice a Identity que las tablas se llamen "Usuarios", "Roles", etc. en lugar de "AspNetUsers", "AspNetRoles", etc.
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -33,6 +35,8 @@ public class SportifyDB : IdentityDbContext<Usuario, IdentityRole<int>, int>
         builder.Entity<IdentityUserToken<int>>().ToTable("UsuariosTokens");
         builder.Entity<IdentityRoleClaim<int>>().ToTable("RolesClaims");
     }      
+
+
 
 
 }

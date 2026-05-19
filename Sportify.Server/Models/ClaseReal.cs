@@ -14,6 +14,7 @@ public class ClaseReal{
     public string Descripcion { get; set; } = "";
     public string NombreActividad { get; set; } = "";
     public int UsuarioId { get; set; }
+    public int Inscriptos { get; set; }
     
     // Apunta siempre a la posicion que tiene que confirmar o salir de la lista.
     // Es decir cuando ya hay un lugar libre es cuando avanza
