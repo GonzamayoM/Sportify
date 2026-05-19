@@ -34,7 +34,7 @@
 .cronograma-header-container{
     height: 8rem;
     background: linear-gradient(180deg, var(--sportify-negro) 70%, var(--sportify-negro-secundario));
-    min-width: clamp(22rem, 50vw, 28rem);
+    min-width: clamp(23rem, 50vw, 28rem);
     border-radius: 0.8rem;
     display: flex;
     flex-direction: column;
@@ -153,7 +153,7 @@
 
 
 
-
+/* CALENDARIO */
 
 
 .cronograma-calendario-container{
@@ -358,5 +358,11 @@
         display: flex;
         justify-content: center;
         align-items: center;
+    }
+}
+
+@media only screen and (max-device-width: 800px) {
+    .cronograma-calendario-container{
+        min-width: 24rem;
     }
 }
