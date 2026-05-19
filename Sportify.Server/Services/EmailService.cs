@@ -14,7 +14,7 @@ namespace Sportify.Server.Services
             _configuration = configuration;
         }
 
-        public async Task mandarMensajeBienvenida(string toEmail, string NombreCompleto)
+        public async Task mandarMensajeBienvenida(string toEmail, string Nombre, string Apellido)
         {
             var email = new MimeMessage();
             email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); // El email del que se va a mandar el mensaje, lo lee del appsettings.json.
@@ -28,7 +28,7 @@ namespace Sportify.Server.Services
 
             
             bodyBuilder.HtmlBody = $@"
-                <h1>Hola {NombreCompleto}, te damos la bienvenida a Sportify!</h1>
+                <h1>Hola {Nombre} {Apellido}, te damos la bienvenida a Sportify!</h1>
                 <p>Gracias por registrarte en nuestra plataforma. Estamos emocionados de tenerte con nosotros.</p>
                 <img src=""cid:{image.ContentId}"" alt='Sportify Logo' width='200' />
             ";

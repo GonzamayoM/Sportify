@@ -86,7 +86,8 @@ namespace Sportify.Controllers
             {
                 UserName = request.Email,
                 Email = request.Email,
-                NombreCompleto = request.NombreCompleto,
+                Nombre = request.Nombre,
+                Apellido = request.Apellido,
                 Planilla = request.Planilla.FileName,
                 Nacimiento = request.Nacimiento,
                 Genero = request.genero,
@@ -107,7 +108,7 @@ namespace Sportify.Controllers
 
             try // Manejo el error del mail aparte.
             {
-                await _emailService.mandarMensajeBienvenida(newUser.Email, newUser.NombreCompleto); // Mando el mail de bienvenida.
+                await _emailService.mandarMensajeBienvenida(newUser.Email, newUser.Nombre, newUser.Apellido); // Mando el mail de bienvenida.
             }
             catch (Exception ex)
             {

@@ -9,8 +9,11 @@ namespace Sportify.Server.ViewModel.Authentication
         [Required(ErrorMessage = "El email es obligatorio.")]
         public string Email { get; set; }
 
-        [Required(ErrorMessage = "El nombre completo es obligatorio.")]
-        public string NombreCompleto { get; set; }
+        [Required(ErrorMessage = "El nombre es obligatorio.")]
+        public string Nombre { get; set; }
+
+        [Required(ErrorMessage = "El apellido es obligatorio.")]
+        public string Apellido { get; set; }
 
         [Required(ErrorMessage = "La planilla es obligatoria.")]
         public IFormFile Planilla { get; set; }
