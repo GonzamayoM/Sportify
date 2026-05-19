@@ -1,6 +1,8 @@
 import { api } from "../api/api";
 
-// Aca van los endpoints que llamamos desde las paginas. Por ejemplo:
-//
-// Registra el usuario con los datos pasados
-// export const registerUser = (userData) => api.post('/registro', userData);
+
+import axios from "axios";
+import { useEffect, useRef, useState } from "react";
+
+export const getCronograma = () => api.get("/Clase/cronograma");
+export const createClass = () => api.post("/Clase");
