@@ -2,6 +2,7 @@
 import {createClass, getCronograma} from "@/services/apiService.jsx";
 import "../assets/styles/CronogramaPage.css"
 import ProximasClasesComponent from "@/components/ProximasClasesComponent.jsx";
+import DetalleComponent from "@/components/DetalleComponent.jsx";
 import calendario_icon from "../assets/img/calendar.svg"
 
 export default function CronogramaPage() {
@@ -15,6 +16,7 @@ export default function CronogramaPage() {
     const [actividad, setActividad] = useState("");
     const [semanal, setSemanal] = useState(true);
     const [disponibles, setDisponibles] = useState(false);
+    const [idInfo, setIdInfo] = useState(null);
     
     
     const [cronograma, setCronograma] = useState([]);
@@ -47,6 +49,7 @@ export default function CronogramaPage() {
     
     return(
         <div className={"main-cronograma"}>
+            {idInfo != null && <DetalleComponent claseId={idInfo} onClose={() => setIdInfo(null)} />}
             <section className={"proximas-container"}>
                 <ProximasClasesComponent/>
             </section>
@@ -113,23 +116,16 @@ export default function CronogramaPage() {
                                     </div>
                                 </div>
                                 <div><p className={"cronograma-descripcion"}>{clase.descripcion}</p></div>
-                                <div className={"cronograma-boton-container"}><button className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton"}>VER DETALLES</button></div>
-                            </div>
-                        )
-                    )
-                    }
-                    {cronograma.map(clase => (
-                            <div key={clase.id} className={(clase.today ? "cronograma-clase-today" : clase.full ? "cronograma-clase-full" : undefined) + " cronograma-clase"}>
-                                <div className={"cronograma-pin"}></div>
-                                <div>
-                                    <h3 className={"cronograma-actividad"}>{clase.nombreActividad}</h3>
-                                    <div className={"cronograma-fecha-container"}>
-                                        <span className={"cronograma-fecha"}>{clase.dia}</span>
-                                        <span className={"cronograma-fecha"}>{clase.hora}hs</span>
-                                    </div>
+                                <div className={"cronograma-boton-container"}>
+                                    <button 
+                                        onClick={() => {
+                                            console.log(clase.id);
+                                            setIdInfo(clase.id)
+                                        }}
+                                        className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton"}>
+                                        VER DETALLES
+                                    </button>
                                 </div>
-                                <div><p className={"cronograma-descripcion"}>{clase.descripcion}</p></div>
-                                <div className={"cronograma-boton-container"}><button className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton"}>VER CLASE</button></div>
                             </div>
                         )
                     )

@@ -1,9 +1,7 @@
 
 using Sportify.Server.Enums;
-using Sportify.Server.Context;
-using Sportify.Server.Models;
 using Microsoft.AspNetCore.Mvc;
-using Sportify.Server.Repository;
+
 namespace Sportify.Server.Controllers;
 
 [ApiController]

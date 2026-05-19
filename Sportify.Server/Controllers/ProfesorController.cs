@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using Sportify.Server.Repository;
 using Sportify.Server.Models;
+using Sportify.Server.Repositories;
+
 namespace Sportify.Server.Controllers;
 [ApiController]
 [Route("[controller]")]

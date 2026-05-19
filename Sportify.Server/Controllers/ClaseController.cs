@@ -1,32 +1,31 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authorization.Infrastructure;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Repositories;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
-using Sportify.Server.Repository;
 using Sportify.Server.Services;
 
 namespace Sportify.Server.Controllers;
 
+/*[Authorize]*/
 [ApiController]
 [Route("[controller]")]
 public class ClaseController : ControllerBase
 {
-    
+
+    private readonly ClaseHistorialRepo _claseHistorialRepo;
     private readonly ClaseRepo _claseRepo;
     private readonly UsuarioRepo _usuariorepo;
     private readonly EmailService _email;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email)
+    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,  ClaseHistorialRepo claseHistorialRepo)
     {
         _claseRepo = claseRepo;
         _usuariorepo= usuariorepo;
         _email= email;
+        _claseHistorialRepo = claseHistorialRepo;
     }
 
-    /*[Authorize(Roles = "usuario")]*/
     [Route("cronograma")]
     [HttpGet]
     public async Task<IActionResult> GetCronogramaSemana([FromQuery] String? actividad, [FromQuery] bool semanal, [FromQuery] bool disponibles)
@@ -135,6 +134,7 @@ public class ClaseController : ControllerBase
 
 
 
+
     [HttpPost("crearClase")]
     public IActionResult CrearClase([FromBody] ClaseCronograma claseCronograma)
     {
@@ -198,9 +198,25 @@ public class ClaseController : ControllerBase
             return BadRequest(new {mensaje = ex.Message});
         }
     }
+     [HttpGet("getreal")]
+    public ActionResult<ClaseCronograma> ObtenerClaseReal([FromQuery] int id = -1)
+    {
+        try {
+        var clase = _claseRepo.ObtenerClaseRealPorId(id);
+        if (clase == null)
+        {
+            return NotFound(new { mensaje = "No se encontró la clase." });
+        }
+        return Ok(clase);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {mensaje = ex.Message});
+        }
+    }
 
-    [HttpDelete("eliminar/{id}")]
-    public IActionResult EliminarClase(int id)
+    [HttpPut("eliminar")]
+    public IActionResult EliminarClase([FromBody]int id)
     {
         try {
         ClaseCronograma clase = _claseRepo.ObtenerClaseCronogramaPorId(id);
@@ -227,7 +243,37 @@ public class ClaseController : ControllerBase
         {
             return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
         }
+        ClaseCronograma claseantigua= _claseRepo.ObtenerClaseCronogramaPorId(claseCronograma.Id);
+        if (claseantigua.UsuarioId != claseCronograma.UsuarioId)
+            {
+                Usuario profe= _usuariorepo.getUsuario(claseCronograma.UsuarioId);
+                try{
+                _email.mandarMensajeClaseAsignada(profe.Email, profe.Nombre,profe.Apellido,claseCronograma.Dia,claseCronograma.Hora);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
+                }
+            }
         _claseRepo.EditarClaseCronograma(claseCronograma);
+        List<ClaseReal> clasesreales=  _claseRepo.getClasesReales(claseCronograma.Id);
+         foreach (ClaseReal clase in clasesreales)
+            {
+                var usuarios= _claseHistorialRepo.getInscriptos(clase.Id);
+                foreach (int id in usuarios)
+                {
+                    Usuario usuario= _usuariorepo.getUsuario(id);
+                    if (usuario != null)
+                    {
+                        try{_email.mandarMensajeClaseModificada(usuario.Email,usuario.Nombre,usuario.Apellido,clase.NombreActividad);}
+                        catch(Exception ex)
+                        {
+                            Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
+                        }
+                    }
+                }
+            }
+        this.EditarClaseReal(claseCronograma);
         return Ok(new { mensaje = "Clase editada exitosamente" });
         }
         catch (Exception ex)
@@ -251,16 +297,34 @@ public class ClaseController : ControllerBase
             return BadRequest(new {mensaje = ex.Message});
         }
     }
-    public IActionResult EditarClaseReal([FromBody] ClaseReal claseReal)
+    public IActionResult EditarClaseReal(ClaseCronograma cronograma)
     {
         try {
-        var clases= _claseRepo.ClasesRealesActivas();
-        var claseincompatibles = clases.Where(c => c.Fecha == claseReal.Fecha && c.UsuarioId == claseReal.UsuarioId).ToList();
-        if ((claseincompatibles != null && claseincompatibles.Count() > 1)||(claseincompatibles != null && claseincompatibles.First().Id != claseReal.Id))
+        DayOfWeek? diaObjetivo = ObtenerDayOfWeek(cronograma.Dia);
+            if (diaObjetivo == null)
+            {
+                return BadRequest(new { mensaje = "Día de la semana no válido" });
+            }
+        DateTime hoy = DateTime.Today;
+        int añoActual = hoy.Year;
+        int mesActual = hoy.Month;
+        int ultimoDiaMes = DateTime.DaysInMonth(añoActual, mesActual);
+        int posicion=0;
+        List<ClaseReal> clases= _claseRepo.getClasesOrdenadas(cronograma.Id);
+        for (int dia = hoy.Day; dia <= ultimoDiaMes; dia++)
         {
-            return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
+            DateTime fechaEvaluar = new DateTime(añoActual, mesActual, dia);
+            if (fechaEvaluar.DayOfWeek == diaObjetivo.Value)
+            {
+                DateTime fechaYHoraClase = new DateTime(añoActual, mesActual, dia, cronograma.Hora.Hour, cronograma.Hora.Minute, 0);
+                ClaseReal nuevaClase = new ClaseReal(cronograma.NombreActividad,cronograma.Descripcion,cronograma.Precio,cronograma.Cupo,cronograma.UsuarioId,fechaYHoraClase,cronograma.Id);
+                if (clases.Count() > posicion && clases[posicion].Cancelado != true){
+                nuevaClase.Id = clases[posicion].Id;
+                _claseRepo.EditarClaseReal(nuevaClase);
+                }
+                posicion++;
+            }
         }
-        _claseRepo.EditarClaseReal(claseReal);
         return Ok(new { mensaje = "Clase editada exitosamente" });
         }
         catch (Exception ex)
@@ -298,6 +362,17 @@ public class ClaseController : ControllerBase
         catch (Exception ex)
         {
             return false;
+        }
+    }
+    [HttpGet("clasesCronograma")]
+    public ActionResult<ClaseCronograma> GetClasesCronograma()
+    {
+        try{
+           var clases =_claseRepo.ClasesCronogramaActivas();
+        return Ok(clases);}
+        catch(Exception ex)
+        {
+            return BadRequest(new {message="error al conseguir las clases"});
         }
     }
 }

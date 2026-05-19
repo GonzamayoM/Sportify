@@ -1,8 +1,8 @@
 using Sportify.Server.Context;
-using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
-namespace Sportify.Server.Repository;
+
+namespace Sportify.Server.Repositories;
 public class UsuarioRepo
 {
     private readonly SportifyDB _context;
