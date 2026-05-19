@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Sportify.Server.Repositories;
+using Sportify.Server.Services;
 using Quartz;
 using Sportify.Server.Job;
 
@@ -75,10 +76,10 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 
 builder.Services.AddScoped<ClaseRepo>();
 builder.Services.AddScoped<TurnoRepo>();
-builder.Services.AddScoped<Sportify.Server.Services.EmailService>();
+builder.Services.AddScoped<EmailService>();
 builder.Services.AddScoped<UsuarioRepo>();
 builder.Services.AddScoped<ClaseHistorialRepo>();
-builder.Services.AddScoped<Sportify.Server.Services.ServicioMensual>();
+builder.Services.AddScoped<ServicioMensual>();
 builder.Services.AddScoped<AnotadosRepo>();
 
 builder.Services.AddQuartz(q =>
