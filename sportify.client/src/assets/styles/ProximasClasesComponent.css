@@ -1,23 +1,55 @@
 .proximas-div-container{
-    box-shadow: 0.8rem 0.8rem 1rem black;
-    border-radius: 1.1rem 1.1rem 0.7rem 0.7rem;
+    box-shadow: 0 1rem 1rem 0.2rem black;
+    border-radius: 1.1rem 1.1rem 3.7rem 3.7rem;
     background-color: var(--sportify-negro);
+    z-index: 22;
+}
+
+.proximas-anillos-container{
+    margin: 0;
+    margin-block: 0;
+    padding: 0;
+    position: absolute;
+    width: 100%;
+    left: 0;
+    top: -1.5rem;
+    margin-left: -0.3rem;
+    display: flex;
+    justify-content: space-evenly;
+}
+
+.proximas-anillos-container li{
+    list-style: none;
+    height: 2rem;
+    width: 50rem;
+    border: #7e2227 5px solid;
+    border-radius: 100%;
+    border-bottom: var(--sportify-negro-secundario) 5px solid;
+    transform: rotateY(-253deg);
+}
+
+.p2{
+    z-index: 4;
+    margin-left: 0;
 }
 
 .proximas-header{
+    position: relative;
     width: 100%;
     background: var(--sportify-negro-secundario);
-    border-radius: 1rem 1rem 3rem 3rem;
+    border-radius: 1rem 1rem 2rem 2rem;
     height: 3.4rem;
     display: flex;
     justify-content: center;
     align-items: start;
+    box-shadow: var(--sportify-negro) 0 0 0.5rem inset;
 }
 
 
 .proximas-titulo{
     margin-top: 0.7rem;
-    background: linear-gradient(0deg, var(--sportify-verde-secundario) , var(--sportify-verde));
+    background: white;
+/*    background: linear-gradient(0deg, var(--sportify-verde-secundario) , var(--sportify-verde));*/
     color: transparent;
     background-clip: text;
     font-size: 2rem;
@@ -40,6 +72,7 @@
 }
 
 .proximas-lista-container{
+    position: relative;
     padding: 1rem;
     height: 27rem;
     border-radius: 0 0 0.5rem 0.5rem;

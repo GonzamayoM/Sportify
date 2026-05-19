@@ -29,7 +29,30 @@ export default function ProximasClasesComponent() {
     
     return (
         <div className={"proximas-div-container"}>
-            <div className={"proximas-header box"}>
+            <div className={"proximas-header"}>
+
+                <ul className={"proximas-anillos-container"}>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                </ul>
+                <ul className={"proximas-anillos-container p2"}>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                    <li></li>
+                </ul>
                 <h2 className={"proximas-titulo"}>Proximas Clases</h2>
             </div>
             <div className={"proximas-lista-container"}>
