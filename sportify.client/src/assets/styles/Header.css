@@ -1,0 +1,56 @@
+﻿header{
+    height: 6rem;
+    width: 100vw;
+    background-color: #1F1F1F;
+    display: flex;
+    justify-content: center;
+    border-bottom: #5BB031 1px solid;
+    align-items: center;
+}
+
+.header-sportify-h1{
+    font-size: 4rem;
+    margin: 0;
+    padding: 0;
+    color: #5BB031;
+    font-family: 'Rubik', sans-serif;
+    text-shadow: 1px 1px 10px #5BB031;;
+    transition-duration: 0.2s;
+    cursor: pointer;
+}
+
+.header-sportify-h1:hover{
+    transform: scale(1.1);
+    text-shadow: 1px 1px 20px #5BB031;;
+}
+
+.nav{
+    position: absolute;
+    display: flex;
+    right: 0;
+}
+
+.header-sportify-button{
+    margin-right: 2rem;
+    background: none;
+    color: white;
+    border: none;
+    font-family: 'Rubik', sans-serif;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    border-bottom: #5BB031 1px solid;
+    cursor: pointer;
+    transition-duration: 0.2s;
+    text-decoration: none;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.2rem;
+}
+
+.header-sportify-button:hover{
+    transform: scale(1.2);
+    text-shadow: 1px 1px 20px #5BB031;;
+}
+
+.header-sportify-button-active{
+    background-color: #5BB031;
+}
