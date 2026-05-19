@@ -2,11 +2,14 @@ import CrearClase from "../pages/CrearClase";
 import EditarClase from "../pages/EditarClase";
 import ListarClases from "../pages/ListarClases";
 import { Routes, Route } from "react-router-dom";
+
 import FormularioRegistroUsuario from '../pages/FormularioRegistroUsuario';
 import FormularioLogin from '../pages/FormularioLogin';
 import Logout from '../pages/Logout';
 import Home from '../pages/Home';
 import CronogramaPage from "@/pages/CronogramaPage.jsx";
+import PerfilPage from "@/pages/PerfilPage.jsx";
+
 
 const AppRoutes = () => {
     return (
@@ -19,8 +22,9 @@ const AppRoutes = () => {
           <Route path="/CrearClase" element={<CrearClase/>}/>
           <Route path="/editar-clase/:id" element={<EditarClase />} />
           <Route path="/listar-clases" element={<ListarClases />} />
+          <Route path={"/perfil"} element={<PerfilPage />}/>
       </Routes>
     );
-  };
+  }; 
   
 export default AppRoutes;

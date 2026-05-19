@@ -1,0 +1,55 @@
+using Microsoft.AspNetCore.Mvc;
+using Sportify.Server.Services;
+using Sportify.Server.ViewModel;
+using Microsoft.AspNetCore.Identity;
+using Sportify.Server.Models;
+using Sportify.Server.ViewModel.User;
+using System.Linq;
+using Microsoft.AspNetCore.Authorization;
+
+namespace Sportify.server.controllers
+{
+    [Authorize(Roles = "admin")]
+
+    [ApiController]
+
+    [Route("api/[controller]")]
+
+    public class UsuariosController : ControllerBase
+    {
+        private readonly UserManager<Usuario> _userManager;
+
+        public UsuariosController(UserManager<Usuario> userManager)
+        {
+            _userManager = userManager;
+        }
+
+        [HttpGet()]
+        public async Task<IActionResult> ObtenerUsuarios()
+        {
+            
+            try
+            {
+                // revisar como traer todos los usuarios, asi esta bien, user tiene la lista con todos
+                var usuarios = _userManager.Users;
+
+                var usuariosListar = usuarios
+                    .Select(u => new UserListarVM
+                    {
+                        Id = u.Id,
+                        Nombre = u.Nombre,
+                        Apellido = u.Apellido,
+                        Email = u.Email
+                    })
+                    .ToList();
+
+                return Ok(usuariosListar);
+            }
+            catch (Exception e)
+            {
+                return StatusCode(500, new { mensaje = e.Message });
+            }
+        }    
+    }
+    
+}
