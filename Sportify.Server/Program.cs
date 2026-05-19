@@ -71,6 +71,7 @@ builder.Services.AddScoped<Sportify.Server.Services.EmailService>();
 builder.Services.AddScoped<UsuarioRepo>();
 builder.Services.AddScoped<ClaseHistorialRepo>();
 builder.Services.AddScoped<Sportify.Server.Services.ServicioMensual>();
+builder.Services.AddScoped<AnotadosRepo>();
 
 builder.Services.AddQuartz(q =>
 {

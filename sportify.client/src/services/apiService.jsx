@@ -79,6 +79,22 @@ export const getClaseReal = async (id) => {
     const response = await api.get('/clase/getreal', { params: { id } });
     return response.data;
 }
+export const reservarTurno = async (id) =>{
+    const response = await api.post(`/turno/reservar/${id}`);
+    return response.data;
+}
+export const agegarEspera = async (id) =>{
+    const response = await api.post(`/turno/lista-espera/${id}`);
+    return response.data; 
+}
+export const reservarMembresia = async (id) =>{
+    const response = await api.post(`/turno/reservar/${id}`);
+    return response.data;
+}
+export const getClasesReales = async (id) => {
+    const response = await api.get('/clase/clasesreales', {params: { id }});
+    return response.data;
+}
 
 export const getPerfilUsuario = () => api.get("/api/user/perfil");
 export const putEditarNombreApellido = (nombre, apellido) => api.put("/api/user/nombre-apellido", { nombre, apellido });

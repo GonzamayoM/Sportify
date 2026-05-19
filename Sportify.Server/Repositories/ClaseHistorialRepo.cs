@@ -11,7 +11,7 @@ public class ClaseHistorialRepo
     {
         _context =context;
     }
-    public List<int> getInscriptos(int idclase)
+    /*public List<int> getInscriptos(int idclase)
     {
         List<ClaseHistorial> historial= _context.ClaseHistorial.Where( c => c.ClaseRealId == idclase ).ToList();
         List<int> usuarios= new List<int>();
@@ -20,6 +20,6 @@ public class ClaseHistorialRepo
             usuarios.Add(histo.UsuarioId);
         }
         return usuarios;
-    }
+    }*/
 
 }

@@ -13,17 +13,19 @@ public class ClaseController : ControllerBase
 {
 
     private readonly ClaseHistorialRepo _claseHistorialRepo;
+    private readonly AnotadosRepo _anotadosRepo;
     private readonly ClaseRepo _claseRepo;
     private readonly UsuarioRepo _usuariorepo;
     private readonly EmailService _email;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,  ClaseHistorialRepo claseHistorialRepo)
+    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,  ClaseHistorialRepo claseHistorialRepo,AnotadosRepo anotadosRepo)
     {
         _claseRepo = claseRepo;
         _usuariorepo= usuariorepo;
         _email= email;
         _claseHistorialRepo = claseHistorialRepo;
+        _anotadosRepo=anotadosRepo;
     }
 
     [Route("cronograma")]
@@ -183,7 +185,7 @@ public class ClaseController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    public ActionResult<ClaseCronograma> ObtenerClaseCronograma(int id)
+    public ActionResult<ClaseReal> ObtenerClaseCronograma(int id)
     {
         try {
         var clase = _claseRepo.ObtenerClaseCronogramaPorId(id);
@@ -199,7 +201,7 @@ public class ClaseController : ControllerBase
         }
     }
      [HttpGet("getreal")]
-    public ActionResult<ClaseCronograma> ObtenerClaseReal([FromQuery] int id = -1)
+    public ActionResult<ClaseReal> ObtenerClaseReal([FromQuery] int id = -1)
     {
         try {
         var clase = _claseRepo.ObtenerClaseRealPorId(id);
@@ -259,7 +261,7 @@ public class ClaseController : ControllerBase
         List<ClaseReal> clasesreales=  _claseRepo.getClasesReales(claseCronograma.Id);
          foreach (ClaseReal clase in clasesreales)
             {
-                var usuarios= _claseHistorialRepo.getInscriptos(clase.Id);
+                var usuarios= _anotadosRepo.getInscriptos(clase.Id);
                 foreach (int id in usuarios)
                 {
                     Usuario usuario= _usuariorepo.getUsuario(id);
@@ -375,4 +377,15 @@ public class ClaseController : ControllerBase
             return BadRequest(new {message="error al conseguir las clases"});
         }
     }
+    [HttpGet("clasesReales")]
+    public ActionResult<List<ClaseReal>> getClasesReales([FromBody] int id)
+    {
+        try {
+        return Ok(_claseRepo.getClasesReales(id));
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {message="No se pudieron cargar las clases"});
+        }
+    } 
 }
