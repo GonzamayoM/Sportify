@@ -53,7 +53,8 @@ const FormularioLogin = () => {
 
             // Guardo el id y el rol en localStorage para usarlos en otras partes de la aplicación.
             localStorage.setItem('userId', userId);
-            localStorage.setItem('userRol', userRol);
+            console.log(userRol)
+            localStorage.setItem('userRol', JSON.stringify(userRol));
 
             setMensaje('Login exitoso');
 

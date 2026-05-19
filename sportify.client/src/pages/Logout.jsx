@@ -18,6 +18,7 @@ const Logout = () => {
                     await LogoutUser(refreshToken); // Llamar a la función de logout en el servicio API
                     localStorage.removeItem('token'); // Eliminar el token del localStorage
                     localStorage.removeItem('refreshToken'); // Eliminar el refresh token del localStorage
+                    localStorage.removeItem('userRol');
                     navigate('/'); // Redirigir al usuario al home después de cerrar sesión
                 } catch(error) {
                     console.error('Error al cerrar sesión:', error);
