@@ -9,6 +9,11 @@
     border-top: var(--sportify-verde) 1px solid;
 }
 
+header div{
+    display: flex;
+    align-items: center;
+}
+
 .logo {
     position: absolute;
     width: 6rem;
@@ -108,7 +113,7 @@
         position: static;
     }
 }
-@media only screen and (max-device-width: 780px) {
+@media only screen and (max-device-width: 800px) {
     header{
         justify-content: center;
         align-items: center;
