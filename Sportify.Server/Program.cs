@@ -24,7 +24,7 @@ builder.Services.AddScoped<PagarRestoPaymentService>();
 
 builder.Services.AddHttpClient();
 
-builder.Services.AddIdentity<Sportify.Server.Models.Usuario, Microsoft.AspNetCore.Identity.IdentityRole<int>>(options =>
+builder.Services.AddIdentity<Sportify.Server.Models.Usuario, IdentityRole<int>>(options =>
 {
     options.Password.RequiredLength = 6;
     options.Password.RequireDigit = false;
@@ -81,6 +81,8 @@ builder.Services.AddScoped<UsuarioRepo>();
 builder.Services.AddScoped<ClaseHistorialRepo>();
 builder.Services.AddScoped<ServicioMensual>();
 builder.Services.AddScoped<AnotadosRepo>();
+builder.Services.AddScoped<PagarRestoRepo>();
+builder.Services.AddScoped<PagarSeñaRepo>();
 
 builder.Services.AddQuartz(q =>
 {

@@ -83,7 +83,7 @@ export const reservarTurno = async (id) =>{
     const response = await api.post(`/turno/reservar/${id}`);
     return response.data;
 }
-export const agegarEspera = async (id) =>{
+export const agregarEspera = async (id) =>{
     const response = await api.post(`/turno/lista-espera/${id}`);
     return response.data; 
 }

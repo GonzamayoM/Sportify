@@ -41,7 +41,7 @@ public class PagarConTarjetaRepo
             t.ExpYear == dto.ExpYear);
 
 
-        tarjeta?.MontoDisponible -= dto.Monto;
+        tarjeta!.MontoDisponible -= dto.Monto;
         _context.SaveChanges();
     }
 }

@@ -1,4 +1,5 @@
-﻿import React, { useState, useEffect, useNavigate } from 'react';
+﻿import React, { useState, useEffect } from 'react';
+import {useNavigate} from 'react-router-dom';
 import { getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales } from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
@@ -6,8 +7,8 @@ export default function CartelDetalle({ claseId, onClose }) {
     const [clase, setClase] = useState(null);
     const [profe, setProfe] = useState(null);
     const [cargando, setCargando] = useState(true);
-    const [mensaje,setMensaje]= useState();
-    const [inOpen, setIsOpen]=useState(false);
+    const [mensaje,setMensaje] = useState();
+    const [isOpen, setIsOpen] = useState(false);
     const [clasesreales,setClasesReales]=useState([]);
     const navigate=useNavigate();
     useEffect(() => {
@@ -43,7 +44,7 @@ export default function CartelDetalle({ claseId, onClose }) {
         
         profesores();
     }, [clase])
-    const handleReserva = async () =>{
+    const handleReservar = async () =>{
         try{
             await reservarTurno(clase.id);
             setIsOpen(true);
@@ -131,10 +132,10 @@ export default function CartelDetalle({ claseId, onClose }) {
                     </button>
                 </div>
                 { clase.cupo === clase.inscriptos? (
-                   <button className='boton-espera'onClick={() => handleLista()}>Entrar Lista De Espera</button>
+                   <button className='boton-espera' onClick={() => handleLista()}>Entrar Lista De Espera</button>
                 )
                 :
-                ( <button className='boton-reservar'onClick={() => handleReservar()}>Reservar Turno</button>)
+                ( <button className='boton-reservar' onClick={() => handleReservar()}>Reservar Turno</button>)
                 }
                 <button className='boton-reservar-membresia' onClick={() =>handleMembresia()}>Reservar Membresia</button>
             </div>

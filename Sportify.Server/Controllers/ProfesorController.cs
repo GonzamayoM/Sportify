@@ -26,6 +26,7 @@ public class ProfesorController : ControllerBase
         }
         catch (Exception ex)
         {
+            Console.WriteLine(ex.Message);
             return BadRequest(new {mensaje = ex.Message});
         }
     }

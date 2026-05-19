@@ -183,7 +183,7 @@ public class TurnoController : ControllerBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Console.WriteLine(e.Message);
             return StatusCode(500, e.Message);
         }
     }

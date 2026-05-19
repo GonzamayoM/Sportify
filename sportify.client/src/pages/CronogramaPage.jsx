@@ -57,7 +57,7 @@ export default function CronogramaPage() {
                 <article className="cronograma-header-container">
                     <div>
                         <img className={"calendario-icono"} src={calendario_icon} alt=""/>
-                        <h2 className={"cronograma-dia"}>Martes, 19 Mayo</h2>
+                        <h2 className={"cronograma-dia"}>{new Date().toLocaleDateString('es-ES', { month: 'long', day: 'numeric' })}</h2>
                     </div>
                     <div className={"cronograma-filtros-container"}>
                         <div className={"cronograma-label-container"}>

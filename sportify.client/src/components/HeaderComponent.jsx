@@ -28,6 +28,9 @@ function Header(){
 			</>)
 		else if (rol === "admin")
 			setNav(<>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/CrearClase"}>
+					Crear Clases
+				</NavLink>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/listar-clases"}>
 					Ver Clases
 				</NavLink>
