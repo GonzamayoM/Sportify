@@ -15,5 +15,6 @@ public class SportifyDB : DbContext{
     public DbSet<Membresia> Membresias { get; set; }
     public DbSet<ClaseHistorial> ClaseHistorial { get; set; }
     public DbSet<Acreditacion> Acreditaciones { get; set; }
+    public DbSet<Tarjeta> Tarjetas { get; set; }
 
 }

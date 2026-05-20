@@ -13,7 +13,7 @@ public class ClaseHistorial{
     public int ClaseRealId { get; set; }
     
     [ForeignKey(nameof(ClaseRealId))]
-    public Usuario? Clase { get; set; }
+    public ClaseReal? Clase { get; set; }
     
     public bool Asistio { get; set; }
     public bool Pagada { get; set; }

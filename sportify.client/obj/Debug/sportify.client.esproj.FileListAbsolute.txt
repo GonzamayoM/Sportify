@@ -1,1 +1,2 @@
 E:\Facu\Terce año\Ingenieria de Software 2\Sportify\sportify.client\obj\Debug\sportify.client.esproj.CoreCompileInputs.cache
+C:\Users\Usuario\Desktop\UNLP\IngenieriaDeSoftware2\Proyecto\Sportify\sportify.client\obj\Debug\sportify.client.esproj.CoreCompileInputs.cache
