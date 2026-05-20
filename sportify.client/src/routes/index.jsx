@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
-import FormularioRegistroUsuario from '../pages/FormularioRegistroUsuario'
+import FormularioRegistroUsuario from '../pages/FormularioRegistroUsuario';
+import IndexPuto from '../pages/IndexPuto';
 //importar mi index, futuro.
 
 const AppRoutes = () => {
