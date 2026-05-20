@@ -1,14 +1,16 @@
 import {useState, useEffect} from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { editarClase, getProfesores } from '../services/apiService';
+import {getClase, getDias, getActividades} from '../services/apiService';
+import '../Style/EditarClase.css';
 export default function EditarClase() {
    
     const [mensaje, setMensaje] = useState('');
     const [Profesores, setProfesores] = useState([]);
     const navigate = useNavigate(); // Hook para redirigir después de editar
     const { id } = useParams();
-    const [Dias, setDias] = useState(["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]);
-     const [Actividad, setActividad] = useState(["Yoga", "Pilates", "Funcional"]);
+    const [Dias, setDias] = useState([]);
+     const [Actividad, setActividad] = useState([]);
       const [Clase, setClase] = useState();
     const [cargando, setCargando] = useState(true); // Estado para manejar la carga de datos
   useEffect(() => {
@@ -25,6 +27,28 @@ export default function EditarClase() {
             }
         };
         cargarDatos();
+         const cargarDias = async () => {
+            try {
+                const datos = await getDias();
+                setDias(datos);
+            }
+            catch(error){
+                setMensaje('Error al cargar los dias de la semana.');
+                return;
+            }
+        }
+        cargarDias();
+        const cargarActividades = async () => {
+            try {
+                const datos = await getActividades();
+                setActividad(datos);
+            }
+            catch(error){
+                setMensaje('Error al cargar las actividades disponibles.');
+                return;
+            }
+        }
+        cargarActividades();
     }, [id]);
     const handleactualizar = async (e) => {
         const { name, value } = e.target; 
@@ -77,7 +101,7 @@ export default function EditarClase() {
                 <div className="mensaje">
                     <strong>{mensaje}</strong>
                 </div>
-            <div className ="editar-clase">
+            <form onSubmit={handleEditarclase} className ="editar-clase">
                 <select name="nombreActividad" value={Clase.nombreActividad} onChange={handleactualizar}>
                     <option value="" disabled>Seleccione una actividad...</option>
                     {Actividad.map(act => (
@@ -129,7 +153,7 @@ export default function EditarClase() {
                 </select>
                 
                 <button className='boton-Editar' type='button' onClick={handleEditarclase}>Editar Clase </button>
-            </div>
+            </form>
             <button className='boton-volver' onClick={() => Navigate("/Cronograma")}>Volver al Inicio</button>
         </div>
     );

@@ -4,6 +4,7 @@ import { getProfesores } from '../services/apiService';
 import { crearClase } from '../services/apiService';
 import '../Style/CrearClase.css'; 
 import { useNavigate } from 'react-router-dom';
+import { getDias, getActividades } from '../services/apiService';
 export default function CrearClase() {
     const [Clase, setClase] = useState({
         nombreActividad: "",
@@ -19,8 +20,8 @@ export default function CrearClase() {
     // etado para los usuarios que son profesores, es un vector y permite mostrar un dropdown con los profesores disponibles
     const [Profesores, setProfesores] = useState([]); 
     //estados para los dias y actividade, mas facil ya estan definidos
-    const [Dias, setDias] = useState(["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]);
-    const [Actividad, setActividad] = useState(["Yoga", "Pilates", "Funcional"]);
+    const [Dias, setDias] = useState([]);
+    const [Actividad, setActividad] = useState([]);
     const Navigate = useNavigate();
     //carga los profesores disponibles al vector
     useEffect(() => {
@@ -30,9 +31,32 @@ export default function CrearClase() {
             setProfesores(datos); 
         } catch(error) {
             setMensaje('Error al cargar los profesores disponibles.');
+            return;
         }
        };
         cargarProfesores();
+        const cargarDias = async () => {
+            try {
+                const datos = await getDias();
+                setDias(datos);
+            }
+            catch(error){
+                setMensaje('Error al cargar los dias de la semana.');
+                return;
+            }
+        }
+        cargarDias();
+        const cargarActividades = async () => {
+            try {
+                const datos = await getActividades();
+                setActividad(datos);
+            }
+            catch(error){
+                setMensaje('Error al cargar las actividades disponibles.');
+                return;
+            }
+        }
+        cargarActividades();
     }, []);
 
     // maneja loccambios en los campos del formulario y actualiza el estado de Clase
@@ -73,7 +97,7 @@ export default function CrearClase() {
     }
     const CargarClase = async () => {
         try {
-             setMensaje(CrearClase(Clase)); // Llama a la función para crear la clase en el backen
+             setMensaje(crearClase(Clase)); // Llama a la función para crear la clase en el backen
              return;
              Navigate("/"); // Redirige al usuario a la página de inicio después de crear la clase
             }
@@ -90,7 +114,7 @@ export default function CrearClase() {
                 <div className="mensaje">
                     <strong>{mensaje}</strong>
                 </div>
-            <div className ="creat-clase">
+            <form onSubmit={handleCrearclase} className ="creat-clase">
                 <select name="nombreActividad" value={Clase.nombreActividad} onChange={handleinsercion}>
                     <option value="" disabled>Seleccione una actividad...</option>
                     {Actividad.map(act => (
@@ -142,7 +166,7 @@ export default function CrearClase() {
                 </select>
                 
                 <button className='boton-crear' type='button' onClick={handleCrearclase}>Crear Clase</button>
-            </div>
+            </form>
             <button className='boton-volver' onClick={() => Navigate("/")}>Volver al Inicio</button>
         </div>
     )

@@ -5,11 +5,20 @@ export const getProfesores = () => {
 
 // Crear una nueva clase en el cronograma
 export const crearClase = (datosClase) => {
-    return api.post('/clase', datosClase);
+    return api.post('/clase/crearClase', datosClase);
+};
+export const getClase = (id) => {
+    return api.get(`/clase/${id}`);
+};
+export const getDias =  () => {
+    return api.get('/enum/getDias');
+};
+export const getActividades = () => {
+    return api.get('/enum/getActividades');
 };
 export const editarClase = (datosClase) => {
     // La ruta debe coincidir con [Route("api/[controller]")] y [HttpPut("editar")]
-    return api.put('/api/clase/editar', datosClase);
+    return api.put('/clase/editar', datosClase);
 };
 // Aca van los endpoints que llamamos desde las paginas. Por ejemplo:
 //
