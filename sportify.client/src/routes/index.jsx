@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+//importar mi index, futuro.
 
 const AppRoutes = () => {
     return (
