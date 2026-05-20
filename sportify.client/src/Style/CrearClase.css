@@ -1,0 +1,112 @@
+/* Centra todo el contenido en la pantalla y da un fondo gris claro */
+.creat-clase-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #3e3349;
+  padding: 20px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.sportify{
+  font-size: 50px;
+  color:#01680a;
+  padding: 30px;
+  font-weight: 700;
+  text-shadow: 2px 2px 7px #01680a;
+
+}
+/* Estilos para el mensaje de alerta */
+.mensaje {
+  font-size: 25px;
+  margin-bottom: 20px;
+  padding: 15px;
+  background-color: #3e3349; /* Azul clarito */
+  color: #050505; /* Azul oscuro */
+  text-align: center;
+}
+
+/* Oculta el contenedor del mensaje si está vacío */
+.mensaje:empty {
+  display: none;
+}
+
+/* El contenedor principal del formulario (estilo Tarjeta) */
+.creat-clase {
+  display: flex;
+  flex-direction: column;
+  gap: 15px; /* Espacio uniforme entre cada input */
+  background: #01680a;
+  padding: 30px;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Sombra suave */
+  width: 100%;
+  max-width: 450px;
+  box-sizing: border-box;
+}
+
+/* Reseteamos los margenes de los article por si acaso */
+.creat-clase article {
+  margin: 0;
+  width: 100%;
+}
+
+/* Estilos compartidos para inputs y selects */
+.creat-clase input,
+.creat-clase select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 20px;
+  color: #374151;
+  background-color: #f9fafb;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+/* Efecto visual cuando el usuario hace clic en un input */
+.creat-clase input:focus,
+.creat-clase select:focus {
+  border-color: #3b82f6;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+/* Estilo del botón */
+.creat-clase button {
+  margin-top: 10px;
+  padding: 14px;
+  background-color: #0a0a0a; /* Verde moderno */
+  color: rgb(255, 255, 255);
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+/* Efecto al pasar el mouse por el botón */
+.creat-clase button:hover {
+  background-color: #06b989; /* Verde más oscuro */
+  text-shadow: 2px 2px 4px #01680a;
+}
+.boton-volver {
+  margin-top: 20px;
+  padding: 14px;
+  background-color: #0a0a0a; /* Verde moderno */
+  color: rgb(255, 255, 255);
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+.boton-volver:hover {
+  background-color: #06b989; /* Verde más oscuro */
+  text-shadow: 2px 2px 4px #01680a;
+}

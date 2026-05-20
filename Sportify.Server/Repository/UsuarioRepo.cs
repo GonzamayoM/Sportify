@@ -1,6 +1,8 @@
 using Sportify.Server.Context;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Models;
+using Sportify.Server.Enums;
+namespace Sportify.Server.Repository;
 public class UsuarioRepo
 {
     private readonly SportifyDB _context;
@@ -10,8 +12,8 @@ public class UsuarioRepo
         _context = context;
     }
 
-    public List<Usuario> GetUsuarios()
+    public List<Usuario> GetProfesores()
     {
-        return _context.Usuarios.where(u => !u.Eliminado && u.Rol == Rol.profe ).ToList();
+        return _context.Usuarios.Where(u => !u.Eliminado && u.Rol == Rol.profe ).ToList();
     }
 }

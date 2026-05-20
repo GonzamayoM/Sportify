@@ -4,17 +4,22 @@ using Sportify.Server.Models;
 namespace Sportify.Server.Controllers;
 [ApiController]
 [Route("[controller]")]
-public class ProfesorController
+public class ProfesorController : ControllerBase
 {
-    private readonly ProfesorRepo _profesorRepo;
+    private readonly UsuarioRepo _profesorRepo;
 
-    public ProfesorController(IProfesorRepo profesorRepo)
+    public ProfesorController(UsuarioRepo profesorRepo)
     {
         _profesorRepo = profesorRepo;
     }
     [HttpGet("profesores")]
-    public List<Profesor> GetProfesores()
+    public ActionResult<List<Usuario>> GetProfesores()
     {
-        return _profesorRepo.GetProfesores();
+        var profesores = _profesorRepo.GetProfesores();
+        if (profesores == null)
+        {
+            return NotFound(new { message = "No se encontraron profesores." });
+        }
+        return Ok(profesores);
     }
 }

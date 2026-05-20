@@ -2,7 +2,7 @@
 using Sportify.Server.Context;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Models;
-
+namespace Sportify.Server.Repository;
 
 public class ClassRepo
 {
@@ -42,6 +42,7 @@ public class ClassRepo
     {
         _context.ClaseCronogramas.Add(claseCronograma);
         _context.SaveChanges();
+
     }
     public void EditarClaseCronograma(ClaseCronograma claseCronograma)
     {
@@ -76,8 +77,7 @@ public class ClassRepo
         var clase = _context.ClaseReales.Find(claseReal.Id);
         if (clase != null)
         {
-            clase.Dia = claseReal.Dia;
-            clase.Hora = claseReal.Hora;
+            clase.Fecha = claseReal.Fecha;
             clase.UsuarioId = claseReal.UsuarioId;
             clase.NombreActividad = claseReal.NombreActividad;
             clase.Descripcion = claseReal.Descripcion;
@@ -91,5 +91,10 @@ public class ClassRepo
         var clases = _context.ClaseReales.Where(c => !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0).ToList();
             return clases;
     }
+    public void AgregarClaseReal(ClaseReal claseReal)
+    {
+        _context.ClaseReales.Add(claseReal);
+        _context.SaveChanges();}
+
 
 }

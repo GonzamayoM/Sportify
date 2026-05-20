@@ -15,6 +15,8 @@ public class ClaseCronograma{
     
     public Dia Dia { get; set; }
     public int UsuarioId { get; set; }
+
+    public int Inscriptos { get; set; }
     
     [ForeignKey(nameof(UsuarioId))]
     public Usuario? Usuario { get; set; }
@@ -28,6 +30,15 @@ public class ClaseCronograma{
         Hora = hora;
         Dia = dia;
         UsuarioId = usuarioId;
+    }
+    public ClaseCronograma(int cupo, string descripcion, string nombreActividad, double precio, TimeOnly hora, Dia dia)
+    {
+        Cupo = cupo;
+        Descripcion = descripcion;
+        NombreActividad = nombreActividad;
+        Precio = precio;
+        Hora = hora;
+        Dia = dia;
     }
     
         

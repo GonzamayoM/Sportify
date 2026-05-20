@@ -22,4 +22,22 @@ public class ClaseReal{
     public double Precio { get; set; }
     public DateTime Fecha { get; set; }
 
+    public ClaseReal(string nombreActividad, string descripcion, double precio, int cupo, int usuarioId, DateTime fecha)
+    {
+        NombreActividad = nombreActividad;
+        Descripcion = descripcion;
+        Precio = precio;
+        Cupo = cupo;
+        UsuarioId = usuarioId;
+        Fecha = fecha;
+    }
+    public ClaseReal(string nombreActividad, string descripcion, double precio, int cupo, DateTime fecha)
+    {
+        NombreActividad = nombreActividad;
+        Descripcion = descripcion;
+        Precio = precio;
+        Cupo = cupo;
+        Fecha = fecha;
+    }
+
 }
