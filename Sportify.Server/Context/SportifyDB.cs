@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace Sportify.Server.Context;
 
-public class SportifyDB : DbContext{
+public class SportifyDB : IdentityDbContext<Usuario, IdentityRole<int>, int>
+{
 
     public SportifyDB(DbContextOptions<SportifyDB> options) : base(options) { }
 
@@ -15,5 +18,19 @@ public class SportifyDB : DbContext{
     public DbSet<Membresia> Membresias { get; set; }
     public DbSet<ClaseHistorial> ClaseHistorial { get; set; }
     public DbSet<Acreditacion> Acreditaciones { get; set; }
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
 
+    // Le dice a Identity que las tablas se llamen "Usuarios", "Roles", etc. en lugar de "AspNetUsers", "AspNetRoles", etc.
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<Usuario>().ToTable("Usuarios");
+        builder.Entity<IdentityRole<int>>().ToTable("Roles");
+        builder.Entity<IdentityUserRole<int>>().ToTable("UsuariosRoles");
+        builder.Entity<IdentityUserClaim<int>>().ToTable("UsuariosClaims");
+        builder.Entity<IdentityUserLogin<int>>().ToTable("UsuariosLogins");
+        builder.Entity<IdentityUserToken<int>>().ToTable("UsuariosTokens");
+        builder.Entity<IdentityRoleClaim<int>>().ToTable("RolesClaims");
+    }      
 }

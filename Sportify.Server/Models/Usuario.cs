@@ -1,16 +1,18 @@
 using Sportify.Server.Enums;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 
 namespace Sportify.Server.Models;
 
-public class Usuario {
+public class Usuario : IdentityUser<int> {
 
-    public int Id { get; set; }
-    public string Email { get; set; } = "";
+    // public int Id { get; set; }
+    // public string Email { get; set; } = "";
     public string Nombre { get; set; } = "";
     public string Apellido { get; set; } = "";
-    public string Planilla { get; set; } = "";
+    public string? Planilla { get; set; } = "";
     public string Token { get; set; } = "";
-    public string Contrasenia { get; set; } = "";
+    // public string Contrasenia { get; set; } = "";
     public bool Eliminado { get; set; }
     
     public DateTime Nacimiento { get; set; }
