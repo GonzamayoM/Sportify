@@ -274,7 +274,7 @@ namespace Sportify.server.controllers
                         .ThenInclude(c => c.ClaseCronograma)
                     .Where(h => h.UsuarioId == usuario.Id)
                     .AsQueryable();
-
+                
                 switch (filtro)
                 {
                     case EstadoHistorial.Canceladas:

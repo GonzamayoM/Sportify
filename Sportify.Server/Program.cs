@@ -95,6 +95,9 @@ var app = builder.Build();
 app.UseRouting();
 
 app.UseCors("EnableReact");
+
+app.UseStaticFiles();
+
 // 4. Seguridad (Primero quién sos, después qué podés hacer)
 app.UseAuthentication();
 // Redirige el http -> https
