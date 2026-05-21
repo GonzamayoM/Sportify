@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Repositories;
+using Sportify.Server.Services;
 
 namespace Sportify.Server.Controllers;
 
@@ -20,12 +21,14 @@ public class TurnoController : ControllerBase
     }
     
     
+    /*[Authorize(Roles = "usuario")]*/
     // Reemplazar idUsuario con _userManager
     [HttpPost("reservar/{idClaseReal}")]
     public async Task<IActionResult> ReservarTurno([FromBody] int idUsuario, [FromRoute] int idClaseReal)
     {
         try
         {
+            
             // Verifico que la id existe
             if (await _claseRepo.NotExisteClase(idClaseReal))
                 return NotFound("No se encontro la clase");
@@ -50,6 +53,7 @@ public class TurnoController : ControllerBase
         }
     }
     
+    /*[Authorize(Roles = "usuario")]*/
     // Reemplazar idUsuario con _userManager
     [HttpPost("lista-espera/{idClaseReal}")]
     public async Task<IActionResult> AgregarListaEspera([FromBody] int idUsuario, [FromRoute] int idClaseReal)
@@ -87,6 +91,7 @@ public class TurnoController : ControllerBase
         }
     }
 
+    /*[Authorize(Roles = "usuario")]*/
     // Reemplazar idUsuario con _userManager
     [HttpPut("confirmar/{idClaseReal}")]
     public async Task<IActionResult> ConfirmarTurno([FromBody] int idUsuario, [FromRoute] int idClaseReal)
@@ -122,6 +127,7 @@ public class TurnoController : ControllerBase
         }
     }
 
+    /*[Authorize(Roles = "usuario")]*/
     // Reemplazar idUsuario con _userManager
     [HttpGet("proximos/{idUsuario}")]
     public async Task<IActionResult> GetProximos([FromRoute] int idUsuario)
@@ -136,9 +142,6 @@ public class TurnoController : ControllerBase
             return StatusCode(500, e.Message);
         }
     }
-    
-    [HttpPut("proximos/{idClase}")]
-    
     
     
     // Cancelar turno consideraciones extras:
