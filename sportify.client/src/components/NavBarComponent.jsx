@@ -2,6 +2,5 @@
 
 export function NavBarComponent () {
     
-    return 
-    <nav></nav>
+    return <nav></nav>;
 }

@@ -13,7 +13,7 @@ const FormularioRegistroUsuario = () => {
         fechaNacimiento: ''
     });
 
-    const Navigate = useNavigate();
+    const navigate = useNavigate();
 
     // estado para mostrar mensajes
     const [mensaje, setMensaje] = useState('');
@@ -70,6 +70,12 @@ const FormularioRegistroUsuario = () => {
             }
         }
 
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(formData.correo)) {
+            setMensaje('El formato del correo no es válido (ejemplo: usuario@dominio.com)');
+            return false;
+        }
+
         setMensaje('');
         return true;
     };
@@ -88,22 +94,23 @@ const FormularioRegistroUsuario = () => {
             dataToSend.append('fechaNacimiento', formData.fechaNacimiento);
             dataToSend.append('planilla', formData.planilla); // Agrego el archivo al FormData.
 
-        try {
-            const response = await fetch('http://localhost:8080/usuarios', {
-                method: 'POST',
-                body: dataToSend, // Envío el FormData directamente.
-            });
+            try {
+                const response = await fetch('http://localhost:8000/Auth/register-user', {
+                    method: 'POST',
+                    body: dataToSend, // Envío el FormData directamente.
+                });
 
-            if (response.ok) {
-                setMensaje('Usuario creado con éxito!');
-                Navigate('/login'); // Redirijo al login después de un registro exitoso.
-            } else {
-                setMensaje('Algo salió mal, intentá de nuevo');
+                if (response.ok) {
+                    setMensaje('Usuario creado con éxito!');
+                    navigate('/login'); // Redirijo al login después de un registro exitoso.
+                } else {
+                    setMensaje('Algo salió mal, intentá de nuevo');
+                }
             }
-        }
-        catch (error) {
-            console.error('Error:', error);
-            setMensaje('Error de conexión, intentá de nuevo');
+            catch (error) {
+                console.error('Error:', error);
+                setMensaje('Error de conexión, intentá de nuevo');
+            }
         }
     };
 
@@ -111,67 +118,127 @@ const FormularioRegistroUsuario = () => {
         <div className="registrar-usuario-form">
             <h2>Registro de Usuario</h2>
 
-            {success && <div className="alert alert-success">{success}</div>}
-            {serverError && <div className="alert alert-danger">{serverError}</div>}
+            {/* Mostramos el mensaje general si tiene texto */}
+            {mensaje && (
+                <div style={{ 
+                    padding: '10px', 
+                    marginBottom: '15px', 
+                    color: mensaje.includes('éxito') ? 'green' : 'red',
+                    backgroundColor: mensaje.includes('éxito') ? '#e6f4ea' : '#fce8e6',
+                    borderRadius: '4px'
+                }}>
+                    {mensaje}
+                </div>
+            )}
 
             <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                    <label htmlFor="nombre" className="form-label">Nombre</label>
-                    <input type="text" className={`form-control ${errors.nombre ? 'is-invalid' : ''}`} id="nombre" name="nombre" value={formData.nombre} onChange={handleChange} />
-                    {errors.nombre && <div className="invalid-feedback">{errors.nombre}</div>}
+                {/* Campo: Nombre */}
+                <div className="form-group">
+                    <label htmlFor="nombre">Nombre</label>
+                    <input 
+                        type="text" 
+                        id="nombre" 
+                        name="nombre" 
+                        value={formData.nombre} 
+                        onChange={handleChange}
+                    />
                 </div>
 
-                <div className="mb-3">
-                    <label htmlFor="apellido" className="form-label">Apellido</label>
-                    <input type="text" className={`form-control ${errors.apellido ? 'is-invalid' : ''}`} id="apellido" name="apellido" value={formData.apellido} onChange={handleChange} />
-                    {errors.apellido && <div className="invalid-feedback">{errors.apellido}</div>}
+                {/* Campo: Apellido */}
+                <div className="form-group">
+                    <label htmlFor="apellido">Apellido</label>
+                    <input 
+                        type="text" 
+                        id="apellido" 
+                        name="apellido" 
+                        value={formData.apellido} 
+                        onChange={handleChange}
+                    />
                 </div>
 
-                <div className="mb-3">
-                    <label htmlFor="correo" className="form-label">Correo</label>
-                    <input type="email" className={`form-control ${errors.correo ? 'is-invalid' : ''}`} id="correo" name="correo" value={formData.correo} onChange={handleChange} />
-                    {errors.correo && <div className="invalid-feedback">{errors.correo}</div>}
+                {/* Campo: Correo */}
+                <div className="form-group">
+                    <label htmlFor="correo">Correo</label>
+                    <input 
+                        type="email" 
+                        id="correo" 
+                        name="correo" 
+                        value={formData.correo} 
+                        onChange={handleChange}
+                    />
                 </div>
 
-                <div className="mb-3">
-                    <label htmlFor="contraseña" className="form-label">Contraseña</label>
-                    <input type="password" className={`form-control ${errors.contraseña ? 'is-invalid' : ''}`} id="contraseña" name="contraseña" value={formData.contraseña} onChange={handleChange} />
-                    {errors.contraseña && <div className="invalid-feedback">{errors.contraseña}</div>}
+                {/* Campo: Contraseña */}
+                <div className="form-group">
+                    <label htmlFor="contraseña">Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="contraseña" 
+                        name="contraseña" 
+                        value={formData.contraseña} 
+                        onChange={handleChange}
+                    />
                 </div>
 
-                <div className="mb-3">
-                    <label htmlFor="confirmarContraseña" className="form-label">Confirmar Contraseña</label>
-                    <input type="password" className={`form-control ${errors.confirmarContraseña ? 'is-invalid' : ''}`} id="confirmarContraseña" name="confirmarContraseña" value={formData.confirmarContraseña} onChange={handleChange} />
-                    {errors.confirmarContraseña && <div className="invalid-feedback">{errors.confirmarContraseña}</div>}
+                {/* Campo: Confirmar Contraseña */}
+                <div className="form-group">
+                    <label htmlFor="confirmarContraseña">Confirmar Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="confirmarContraseña" 
+                        name="confirmarContraseña" 
+                        value={formData.confirmarContraseña} 
+                        onChange={handleChange}
+                    />
                 </div>
 
-                <div className="mb-3">
-                    <label htmlFor="planilla" className="form-label">Planilla</label>
-                    <input type="text" className={`form-control ${errors.planilla ? 'is-invalid' : ''}`} id="planilla" name="planilla" value={formData.planilla} onChange={handleChange} />
-                    {errors.planilla && <div className="invalid-feedback">{errors.planilla}</div>}
+                {/* Campo: Planilla (Archivo) */}
+                <div className="form-group">
+                    <label htmlFor="planilla">Planilla</label>
+                    <input 
+                        type="file" 
+                        id="planilla" 
+                        name="planilla" 
+                        accept=".pdf,.png,.jpg,.jpeg" 
+                        onChange={handleFileChange} 
+                    />
                 </div>
 
-                <div className="mb-3">
-                    <label htmlFor="genero" className="form-label">Género</label>
-                    <select className={`form-control ${errors.genero ? 'is-invalid' : ''}`} id="genero" name="genero" value={formData.genero} onChange={handleChange}>
+                {/* Campo: Género */}
+                <div className="form-group">
+                    <label htmlFor="genero">Género</label>
+                    <select 
+                        id="genero" 
+                        name="genero" 
+                        value={formData.genero} 
+                        onChange={handleChange}
+                    >
                         <option value="">Seleccioná un género</option>
                         <option value="masculino">Masculino</option>
                         <option value="femenino">Femenino</option>
                         <option value="otro">Otro</option>
                     </select>
-                    {errors.genero && <div className="invalid-feedback">{errors.genero}</div>}
                 </div>
 
-                <div className="mb-3">
-                    <label htmlFor="fechaNacimiento" className="form-label">Fecha de Nacimiento</label>
-                    <input type="date" className={`form-control ${errors.fechaNacimiento ? 'is-invalid' : ''}`} id="fechaNacimiento" name="fechaNacimiento" value={formData.fechaNacimiento} onChange={handleChange} />
-                    {errors.fechaNacimiento && <div className="invalid-feedback">{errors.fechaNacimiento}</div>}
+                {/* Campo: Fecha de Nacimiento */}
+                <div className="form-group">
+                    <label htmlFor="fechaNacimiento">Fecha de Nacimiento</label>
+                    <input 
+                        type="date" 
+                        id="fechaNacimiento" 
+                        name="fechaNacimiento" 
+                        value={formData.fechaNacimiento} 
+                        onChange={handleChange}
+                    />
                 </div>
 
-                <button type="submit" className="btn btn-primary">Registrar</button>
+                <button type="submit" className="btn-submit">Registrar</button>
             </form>
         </div>
     );
+        
 };
-
+    
 export default FormularioRegistroUsuario;
+
+
