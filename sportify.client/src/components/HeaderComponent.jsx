@@ -1,30 +1,27 @@
 import '../assets/styles/Header.css'
 import sportify from '../assets/img/sportify.png'
 import { useNavigate } from 'react-router';
-import {useLocalStorage} from '@uidotdev/usehooks';
+import {useState} from 'react';
 import {NavLink} from 'react-router-dom';
 
 function Header(){
 	
-	const [isLoggued, setIsLoggued] = useLocalStorage("token", null);
+	const [isLoggued, setIsLoggued] = useState(localStorage.getItem("token"));
 	const navigate = useNavigate();
 	
 	// Esperando a sistema de autentificacion con roles para diferenciar las navbars
 	
 	return(
 		<header>
-			<div>
-				<img className={"logo"} src={sportify} alt="Logo del gimnasio"/>
-				<h1 className={"header-sportify-h1"} onClick={() => navigate("/")} >
-					<span className={"header-sport"}>Sport</span>
-					<span className={"header-ify"}>ify</span>
-				</h1>
-			</div>
+			<img className={"logo"} src={sportify} alt="Logo del gimnasio"/>
+			<h1 className={"header-sportify-h1"} onClick={() => navigate("/")} >
+				<span className={"header-sport"}>Sport</span>
+				<span className={"header-ify"}>ify</span>
+			</h1>
 			<nav className={"nav"}>
-				{
-				isLoggued == null ? 
+			{isLoggued ? 
 				<>
-					<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/registro"}>
+					<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/register"}>
 						Registrarse
 					</NavLink>
 					<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/login"}>
