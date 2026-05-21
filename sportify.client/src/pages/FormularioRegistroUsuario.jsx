@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { data, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { Registrar } from '../services/apiService';
+
+
 
 const FormularioRegistroUsuario = () => {
     const [formData, setFormData] = useState({
@@ -86,30 +89,37 @@ const FormularioRegistroUsuario = () => {
         if (validate()) {
             const dataToSend = new FormData(); // Creo el FormData que entiende .NET.
 
-            dataToSend.append('nombre', formData.nombre);
-            dataToSend.append('apellido', formData.apellido);
-            dataToSend.append('correo', formData.correo);
-            dataToSend.append('contraseña', formData.contraseña);
-            dataToSend.append('genero', formData.genero);
-            dataToSend.append('fechaNacimiento', formData.fechaNacimiento);
-            dataToSend.append('planilla', formData.planilla); // Agrego el archivo al FormData.
+            dataToSend.append('Nombre', formData.nombre);
+            dataToSend.append('Apellido', formData.apellido);
+            dataToSend.append('Email', formData.correo);
+            dataToSend.append('Contrasenia', formData.contraseña);
+            dataToSend.append('ContraseniaConfirmada', formData.confirmarContraseña);
+            dataToSend.append('Genero', formData.genero);
+            dataToSend.append('Planilla', formData.planilla); // Agrego el archivo al FormData.
+
+            if (formData.fechaNacimiento) {
+                // Convierte el "YYYY-MM-DD" en una fecha reconocible universalmente por .NET
+                const fechaLimpia = new Date(formData.fechaNacimiento).toISOString().split('T')[0];
+                dataToSend.append('Nacimiento', fechaLimpia);
+            } else {
+                dataToSend.append('Nacimiento', '');
+            }
 
             try {
-                const response = await fetch('http://localhost:8000/Auth/register-user', {
-                    method: 'POST',
-                    body: dataToSend, // Envío el FormData directamente.
-                });
-
-                if (response.ok) {
-                    setMensaje('Usuario creado con éxito!');
-                    navigate('/login'); // Redirijo al login después de un registro exitoso.
-                } else {
-                    setMensaje('Algo salió mal, intentá de nuevo');
-                }
+                const response = await Registrar(dataToSend);
+                setMensaje('Usuario creado con éxito!');
+                navigate('/'); // Redirijo al login después de un registro exitoso
             }
             catch (error) {
-                console.error('Error:', error);
-                setMensaje('Error de conexión, intentá de nuevo');
+                console.error('Error en el registro:', error);
+
+                // Si el backend responde con un error controlado (ej: "El email ya está registrado.")
+                if (error.response && error.response.data) {
+                    setMensaje(error.response.data.message || 'Algo salió mal, intentá de nuevo');
+                } else {
+                    // Si es un error de red puro o el servidor está caído
+                    setMensaje('Error de conexión, intentá de nuevo');
+                }
             }
         }
     };
@@ -214,9 +224,9 @@ const FormularioRegistroUsuario = () => {
                         onChange={handleChange}
                     >
                         <option value="">Seleccioná un género</option>
-                        <option value="masculino">Masculino</option>
-                        <option value="femenino">Femenino</option>
-                        <option value="otro">Otro</option>
+                        <option value="0">Masculino</option> {/* Mapea a Genero.masculino */}
+                        <option value="1">Femenino</option>  {/* Mapea a Genero.femenino */}
+                        <option value="2">Otro</option>      {/* Mapea a Genero.otro */}
                     </select>
                 </div>
 
