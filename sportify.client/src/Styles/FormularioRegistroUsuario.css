@@ -1,0 +1,135 @@
+.registrar-usuario-form,
+.registrar-usuario-form input,
+.registrar-usuario-form select,
+.registrar-usuario-form button {
+    font-family: 'Rubik', sans-serif;
+}
+
+/* Contenedor principal que centra todo en la pantalla */
+.registrar-usuario-form {
+    max-width: 500px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: #1F1F1F; /* Negro Sportify */
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    color: #FFFFFF;
+}
+
+/* Título Principal */
+.registrar-usuario-form h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #5BB031; /* Verde Sportify */
+    letter-spacing: 0.5px;
+}
+
+/* Grupos de cada input */
+.form-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Etiquetas (Labels) */
+.form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #E0E0E0;
+}
+
+/* Estilo común para Inputs, Selects y Date */
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group input[type="date"],
+.form-group select {
+    padding: 12px 14px;
+    font-size: 15px;
+    background-color: #0c0c0c; /* Negro Sportify Secundario */
+    border: 1px solid #333333;
+    border-radius: 6px;
+    color: #FFFFFF;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+/* Efecto Focus: Cuando el usuario hace clic para escribir */
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #5BB031; /* Verde Sportify */
+    box-shadow: 0 0 8px rgba(91, 176, 49, 0.3);
+}
+
+/* Estilo especial para el input de tipo File (Planilla) */
+.form-group input[type="file"] {
+    padding: 10px;
+    background-color: #0c0c0c;
+    border: 1px dashed #336518; /* Verde Sportify Secundario */
+    border-radius: 6px;
+    color: #BBBBBB;
+    cursor: pointer;
+}
+
+.form-group input[type="file"]::file-selector-button {
+    background-color: #336518; /* Verde Sportify Secundario */
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: background 0.2s;
+}
+
+.form-group input[type="file"]::file-selector-button:hover {
+    background-color: #5BB031;
+}
+
+/* Botón de Enviar (Registrar) */
+.btn-submit {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #0c0c0c; /* Texto oscuro para que contraste */
+    background-color: #5BB031; /* Verde Sportify */
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+/* Efecto Hover del Botón */
+.btn-submit:hover {
+    background-color: #336518; /* Verde Sportify Secundario */
+    color: #FFFFFF;
+    box-shadow: 0 4px 15px rgba(51, 101, 24, 0.4);
+    transform: translateY(-1px);
+}
+
+.btn-submit:active {
+    transform: translateY(1px);
+}
+
+/* Ajustes para el combo de Selección (Select) */
+.form-group select option {
+    background-color: #0c0c0c;
+    color: #FFFFFF;
+}
+
+/* Animación suave para la aparición de la tarjeta */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.registrar-usuario-form {
+    animation: fadeIn 0.5s ease-out;
+}

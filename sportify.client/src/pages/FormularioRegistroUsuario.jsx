@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Registrar } from '../services/apiService';
+import '../Styles/FormularioRegistroUsuario.css';
 
 
 
@@ -131,11 +132,15 @@ const FormularioRegistroUsuario = () => {
             {/* Mostramos el mensaje general si tiene texto */}
             {mensaje && (
                 <div style={{ 
-                    padding: '10px', 
-                    marginBottom: '15px', 
-                    color: mensaje.includes('éxito') ? 'green' : 'red',
-                    backgroundColor: mensaje.includes('éxito') ? '#e6f4ea' : '#fce8e6',
-                    borderRadius: '4px'
+                    padding: '12px', 
+                    marginBottom: '20px', 
+                    textAlign: 'center',
+                    fontWeight: '600',
+                    fontSize: '14px',
+                    color: mensaje.includes('éxito') ? '#ffffff' : '#ff4a4a',
+                    backgroundColor: mensaje.includes('éxito') ? '#336518' : 'rgba(255, 74, 74, 0.1)',
+                    border: mensaje.includes('éxito') ? 'none' : '1px solid #ff4a4a',
+                    borderRadius: '6px'
                 }}>
                     {mensaje}
                 </div>
