@@ -7,16 +7,6 @@
     align-items: center;
     border-bottom: var(--sportify-verde) 1px solid;
     border-top: var(--sportify-verde) 1px solid;
-    
-    
-    /*container-type: inline-size;
-    aspect-ratio: 4 / 1;
-    background: linear-gradient(102deg,
-    var(--sportify-negro-secundario) 43%,
-    var(--sportify-verde) 43.5%,
-    var(--sportify-verde) 52.5%,
-    var(--sportify-negro) 53%
-    );*/
 }
 
 .logo {
@@ -43,9 +33,6 @@
     font-family: 'Rubik', sans-serif;
     transition-duration: 0.2s;
     cursor: pointer;
-
-    /*font-size: 3.7cqw;
-    font-style: italic;*/
 }
 
 .header-sport{
@@ -104,4 +91,40 @@
 
 .header-sportify-button-active{
     background-color: var(--sportify-verde);
+}
+
+@media only screen and (max-device-width: 1130px) {
+    header{
+        justify-content: unset;
+    }
+    header div{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        column-gap: 1rem;
+    }
+    
+    .logo{
+        position: static;
+    }
+}
+@media only screen and (max-device-width: 780px) {
+    header{
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        row-gap: 0.5rem;
+        height: 7rem;
+    }
+
+    .nav{
+        position: static;
+        width: 100%;
+        display: flex;
+        justify-content: space-evenly;
+    }
+    
+    .header-sportify-button{
+        margin: 0;
+    }
 }
