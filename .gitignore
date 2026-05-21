@@ -31,3 +31,10 @@ Sportify.Server/Migrations/20260515021305_Inicial.cs
 Sportify.Server/appsettings.json
 Sportify.Server/Sportify.Server.csproj
 Sportify.Server/appsettings.json
+sportify.client/obj/Debug/package.g.props
+sportify.client/obj/rider.project.model.nuget.info
+sportify.client/obj/rider.project.restore.info
+sportify.client/package-lock.json
+sportify.client/package.json
+sportify.client/sportify.client.esproj
+Sportify.Server/Sportify.Server.csproj
