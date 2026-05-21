@@ -16,20 +16,16 @@ export const LogoutUser = (refreshToken) => {
     return api.post('auth/logout-user', { refreshToken });
 }
 
-// Aquí puedes agregar todas las funciones que necesites para interactuar con tu API.
-
-
-import axios from "axios";
-import { useEffect, useRef, useState } from "react";
-
+// Obtener el cronograma
 export const getCronograma = (params) => api.get('/Clase/cronograma', {params});
 
 // Temporal pasado como parametro idUsuario
 export const getProximasClases = (idUsuario) => api.get(`/turno/proximos/${idUsuario}`);
 
 
-
 export const createClass = () => api.post("/Clase");
+
+
 // 1. OBTENER PROFESORES
 export const getProfesores = async () => {
     const response = await api.get('/profesor/profesores');
