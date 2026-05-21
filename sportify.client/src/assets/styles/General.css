@@ -1,5 +1,8 @@
 ﻿*{
     box-sizing: border-box;
+    font-family: 'Rubik', sans-serif;
+}
+
 :root{
     --sportify-verde:#5BB031;
     --sportify-verde-secundario: #336518;
