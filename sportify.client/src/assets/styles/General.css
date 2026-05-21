@@ -1,5 +1,10 @@
 ﻿*{
     box-sizing: border-box;
+:root{
+    --sportify-verde:#5BB031;
+    --sportify-verde-secundario: #336518;
+    --sportify-negro: #1F1F1F; 
+    --sportify-negro-secundario: #0c0c0c;
 }
 
 html{
