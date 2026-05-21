@@ -1,7 +1,8 @@
 ﻿import {useState, useEffect, useRef} from "react";
 import {getCronograma} from "@/services/apiService.jsx";
 import "../assets/styles/CronogramaPage.css"
-import ClaseSiguienteComponent from "@/components/ClaseSiguienteComponent.jsx";
+import ProximasClasesComponent from "@/components/ProximasClasesComponent.jsx";
+import calendario_icon from "../assets/img/calendar.svg"
 
 export default function CronogramaPage() {
 
@@ -9,38 +10,50 @@ export default function CronogramaPage() {
     // Hacerlo responsive, verificar si el usuario esta autentificado
     // Agregar fecha de hoy, marcar diferencia entre clases con cupos al maximo y mejroar header del cronograma con opciones
     
-    const [actividad, setActividad] = useState({});
-    const [cronograma, setCronograma] = useState({});
-    const [calendario, setCalendario] = useState();
-    const diaActual = useRef(0);
+    // Si hacemos una tabla de actividades, luego los cambio por llamadas
+    const [actividades, setActividades] = useState(["Yoga", "Funcional", "Pilates"]);
+    const [actividad, setActividad] = useState("Yoga");
+    
+    
+    const [cronograma, setCronograma] = useState();
+    
+    // Como JS me odia, el domingo es 0, no 6
+    const diaActual = useRef(new Date(Date.now()).getDay() === 0 ? 6 : new Date(Date.now()).getDay());
+    const [diasSemana, setDiasSemana] = useState(["Lunes ", "Martes ", "Miercoles ", "Jueves ", "Viernes ", "Sabado ", "Domingo "]);
+    
+    useEffect(() => {
+        let dias = []
+        let dia = new Date(Date.now()).getDate()
+        let i = diaActual.current-1;
+        do {
+            if (i === 7)
+                i = 0
+            console.log(dias, i, diasSemana[i])
+            dias[i] = diasSemana[i] + dia;
+            i++;
+            dia++;
+        }
+        while (new Date(Date.now()).getDate()+7 > dia)
+        setDiasSemana(dias);
+    }, [])
     
     useEffect(() => {
         async function fetchCronograma() {
             try {
-                let cron = await getCronograma();
-
+                let cron = await getCronograma(actividad);
                 setCronograma(cron.data);
-                setActividad(Object.keys(cron.data)[0]);
+                /*console.log(cron.data);*/
             }
             catch (error) {
                 // Si el error no fue por el desmontado del componente, notifico segun corresponda
                 if (!error.isCancelled) {
-                    console.error(error);
+                    console.error(error.message);
                 }
             }
         }
         
         fetchCronograma();
-
-        // Como JS me odia, el domingo es 0, no 6
-        let aux = new Date(Date.now()).getDay() - 1
-        diaActual.current = aux === -1 ? 6 : aux;
-    }, [])
-    
-    // Mejorable
-    useEffect(() => {
-        setCalendario(cronograma[actividad])
-    }, [actividad]);
+    }, [actividad])
     
     return(
         <>
@@ -49,11 +62,30 @@ export default function CronogramaPage() {
             </section>
             <section className={"cronograma-container"}>
                 <article className="cronograma-select-container">
-                    <select name= "Actividad" className={"cronograma-select"} value={actividad} onChange={(e) => setActividad(e.target.value)}>
-                        {Object.keys(cronograma).map((a) =>
-                            <option key={a} value={a} className={"cronograma-option"}>{a}</option>
-                        )}
-                    </select>
+                    <div>
+                        <img className={"calendario-icono"} src={calendario_icon} alt=""/>
+                        <h2 className={"cronograma-dia"}>Martes, 19 Mayo</h2>
+                    </div>
+                    <div>
+                        <select name= "Actividad" className={"cronograma-select"} defaultValue={actividades[0] || ""} onChange={(e) => setActividad(e.target.value)}>
+                            {
+                                actividades == null ? (
+                                        <>
+                                            <option value="" disabled hidden> -- Seleccionar Actividad -- </option>
+                                            <option value="" disabled className={"cronograma-option"}> No hay actividades por el momento</option>
+                                        </>
+                                    ) :
+                                    actividades.map((a) =>
+                                        <option key={a} value={a} className={"cronograma-option"}>{a}</option>
+                                    )
+                            }
+                        </select>
+                        {/*<label htmlFor={"lista-espera-filtro"} className={"cronograma-filter-option-label"}>
+                            <input id={"lista-espera-filtro"} type="checkbox" className={"cronograma-filter-option-input"}/>
+                            <div className={"cronograma-filter-option-div"}></div>
+                        </label>       */}                 
+                    </div>
+
                 </article>
                 <article className={"cronograma-calendario-container"}>
                     <table className={"calendario"}>
@@ -62,43 +94,37 @@ export default function CronogramaPage() {
                             <th className={"calendario-header"}>
                                 Hora
                             </th>
-                            <th className={"calendario-header"}>
-                                Lunes
-                            </th>
-                            <th className={"calendario-header"}>
-                                Martes
-                            </th>
-                            <th className={"calendario-header"}>
-                                Miercoles
-                            </th>
-                            <th className={"calendario-header"}>
-                                Jueves
-                            </th>
-                            <th className={"calendario-header"}>
-                                Viernes
-                            </th>
-                            <th className={"calendario-header"}>
-                                Sabado
-                            </th>
-                            <th className={diaActual.current === 6 ? "calendario-header calendario-header-hoy" : "calendario-header"}>
-                                Domingo
-                            </th>
+                            {diasSemana.map(d =>
+                                <th key={d} className={"calendario-header"}>
+                                    {d}
+                                </th>
+                            )}
+                            
                         </tr>
                         </thead>
                         <tbody>
-                        {[... new Set(calendario?.flatMap( dia => Object.keys(dia || {})))].sort().map((hora,index) => (
-                            <tr key={hora}
-                                className={ index % 2 === 1 ? "calendario-row-clase" : undefined}
-                            >
+                        {
+                            cronograma == null || cronograma.filter(d=> Object.keys(d).length !== 0).length === 0 ?
+                            (
+                                <>
+                                    <tr><td></td></tr>
+                                    <tr>
+                                        <td colSpan={8} className={"td-sin-clase calendario-row-clase"}>No hay ninguna clase programada para esta semana</td>
+                                    </tr>
+                                    <tr><td></td></tr>
+                                </>
+                            )
+                                :
+                            [... new Set(cronograma.flatMap( diaConHoras => Object.keys(diaConHoras || {})))].sort().map((hora,index) => (
+                            <tr key={hora} className={ index % 2 === 1 ? "calendario-row-clase" : undefined}>
 
                                 <td className={"calendario-hora"}>{hora}</td>
-                                {calendario
-                                    .map((claseDia, dia) => (
+                                {[1, 2, 3, 4, 5, 6, 0].map( dia => (
                                         <td key={dia + hora} className={diaActual.current === dia ? "calendario-clase-hoy" : undefined}>{
                                             <div className={"calendario-clase"}>
-                                                {claseDia[hora] != null && claseDia[hora].map(
+                                                {cronograma[dia][hora] != null && cronograma[dia][hora].map(
                                                     (clase) => (
-                                                        <button key={clase.id} className={"calendario-clase-boton"}>
+                                                        <button key={clase.id} className={(clase.today ? "boton-deshabilitado" : clase.full ? "boton-full" : "") + " calendario-clase-boton"}>
 
                                                         </button>
                                                     )
@@ -106,7 +132,9 @@ export default function CronogramaPage() {
                                             </div>
                                         }
                                         </td>
-                                    ))}
+                                    )
+                                    )
+                                }
                             </tr>
                         ))}
                         </tbody>
