@@ -1,4 +1,5 @@
 import '../assets/styles/Header.css'
+import sportify from '../assets/img/sportify.png'
 import { useNavigate } from 'react-router';
 import {useState} from 'react';
 import {NavLink} from 'react-router-dom';
@@ -12,7 +13,11 @@ function Header(){
 	
 	return(
 		<header>
-			<h1 className={"header-sportify-h1"} onClick={() => navigate("/")} >Sportify</h1>
+			<img className={"logo"} src={sportify} alt="Logo del gimnasio"/>
+			<h1 className={"header-sportify-h1"} onClick={() => navigate("/")} >
+				<span className={"header-sport"}>Sport</span>
+				<span className={"header-ify"}>ify</span>
+			</h1>
 			<nav className={"nav"}>
 			{isLoggued ? 
 				<>
