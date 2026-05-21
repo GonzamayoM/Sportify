@@ -10,11 +10,13 @@ public class TurnoController : ControllerBase
 
     private readonly TurnoRepo _turnoRepo;
     private readonly ClaseRepo _claseRepo;
+    private readonly EmailService _emailService;
     
-    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo)
+    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService)
     {
         _claseRepo = claseRepo;
         _turnoRepo = turnoRepo;
+        _emailService = emailService;
     }
     
     
@@ -63,12 +65,19 @@ public class TurnoController : ControllerBase
             if (await _claseRepo.VencioClase(idClaseReal))
                 return BadRequest("Clase ya cerrada");
             
+            // Verifico que este la maxima cantidad de inscriptos
+            if (!await _claseRepo.IsLleno(idClaseReal))
+                return BadRequest("Clase con cupo disponible");
+            
             // Verifico que no haya reservado antes
             if (await _turnoRepo.IsUsuarioAnotado(idClaseReal, idUsuario))
                 return BadRequest("El usuario ya ha reservado el turno o ya se encuentra en la lista de espera");
             
             // Lo añado a la lista de espera
             await _turnoRepo.EnlistarUsuario(idClaseReal, idUsuario);
+            
+            // Mandamos el email
+            _emailService.MandarMensajeEnlistarse("gonzamayo06@gmail.com", "M", "V", await _turnoRepo.GetPosicionAbsolutaEspera(idClaseReal, idUsuario), await _claseRepo.GetClase(idClaseReal));
             
             return Created();
         }
