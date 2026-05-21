@@ -41,7 +41,7 @@ const FormularioLogin = () => {
             const { token, refreshToken } = response.data;
 
             // Guardo el token completo.
-            localStorage.setItem('token', token);
+            localStorage.setItem('token', JSON.stringify(token));
             localStorage.setItem('refreshToken', refreshToken);
 
             // Decodifico el token para obtener la información del usuario (id y rol).
