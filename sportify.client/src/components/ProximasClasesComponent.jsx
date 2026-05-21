@@ -1,6 +1,8 @@
 ﻿import {useState, useEffect} from 'react';
 import "../assets/styles/ProximasClasesComponent.css"
+import "../assets/styles/CronogramaPage.css"
 import {getProximasClases} from "@/services/apiService.jsx";
+import flecha from "../assets/img/arrow.svg";
 
 export default function ProximasClasesComponent() {
 
@@ -12,9 +14,9 @@ export default function ProximasClasesComponent() {
             
             // Temporal le paso id usuario
             try {
-                let proximas = await getProximasClases(1);
+                let proximas = await getProximasClases(2);
                 setProximas(proximas.data);
-                /*console.log(proximas.data)*/
+                console.log(proximas.data)
             }
             catch (error) {
                 if (!error.isAxiosError) {
@@ -41,11 +43,25 @@ export default function ProximasClasesComponent() {
                     <ol className={"proximas-lista"}>
                         {proximas.map((clase) => (
                             <li key={"proximas"+clase.idAnotado} className={"proximas-item"}>
-                                <div className={"proximas-item-color"}></div>
-                                <div className={"proximas-item-divider"}>
-                                    <span className={"proximas-actividad"}>{clase.nombreActividad}</span>
-                                    <span className={"proximas-actividad"}>{clase.dia}</span>
-                                    <span className={"proximas-actividad"}>{clase.hora}hs</span>
+                                <div className={(!clase.seniado && "proximas-item-color-lista") + " proximas-item-color"}></div>
+                                <div className={"proximas-item-content"}>
+                                    <div className={"proximas-item-info"}>
+                                        <h3 className={"cronograma-actividad"}>{clase.nombreActividad}</h3>
+                                        <span className={"cronograma-fecha"}>{clase.dia} | {clase.hora}hs</span>
+                                    </div>
+                                    {
+                                        !clase.seniado && (
+                                            <div className={"proximas-posicion-container"}>
+                                                <h3 className={"proximas-posicion-titulo"}>POSICION</h3>
+                                                <span className={"proximas-posicion"}>{clase.posicion}#</span>
+                                            </div>
+                                        )
+                                    }
+                                    <div className={"proximas-item-boton-container"}>
+                                        
+                                        <button className={"proximas-boton"}><img className={"proximas-boton-img"} src={flecha} alt="Boton de ver mas informacion"/>
+                                        </button>
+                                    </div>
                                 </div>
                              
                             </li>

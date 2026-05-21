@@ -1,5 +1,5 @@
 ﻿import {useState, useEffect, useRef} from "react";
-import {getCronograma} from "@/services/apiService.jsx";
+import {createClass, getCronograma} from "@/services/apiService.jsx";
 import "../assets/styles/CronogramaPage.css"
 import ProximasClasesComponent from "@/components/ProximasClasesComponent.jsx";
 import calendario_icon from "../assets/img/calendar.svg"
@@ -19,25 +19,6 @@ export default function CronogramaPage() {
     
     const [cronograma, setCronograma] = useState([]);
     
-    // Como JS me odia, el domingo es 0, no 6
-    const diaActual = useRef(new Date(Date.now()).getDay() === 0 ? 6 : new Date(Date.now()).getDay());
-    const [diasSemana, setDiasSemana] = useState(["Lunes ", "Martes ", "Miercoles ", "Jueves ", "Viernes ", "Sabado ", "Domingo "]);
-    
-    useEffect(() => {
-        let dias = []
-        let dia = new Date(Date.now()).getDate()
-        let i = diaActual.current-1;
-        do {
-            if (i === 7)
-                i = 0
-            dias[i] = diasSemana[i] + dia;
-            i++;
-            dia++;
-        }
-        while (new Date(Date.now()).getDate()+7 > dia)
-        setDiasSemana(dias);
-    }, [])
-    
     useEffect(() => {
         async function fetchCronograma() {
             try {
@@ -52,7 +33,6 @@ export default function CronogramaPage() {
                 let cron = await getCronograma(params);
                 
                 setCronograma(cron.data);
-                console.log(cron.data);
             }
             catch (error) {
                 // Si el error no fue por el desmontado del componente, notifico segun corresponda
@@ -115,10 +95,14 @@ export default function CronogramaPage() {
                             </label>
                         </div>
                     </div>
-
                 </article>
                 <article className={"cronograma-calendario-container"}>
-                    {cronograma.map(clase => (
+                    {cronograma.length === 0 ?
+                        <div className={"cronograma-sin-clases"}>
+                            <p>¡No se han encontrado clases programadas!</p>
+                        </div>
+                        :
+                        cronograma.map(clase => (
                             <div key={clase.id} className={(clase.today ? "cronograma-clase-today" : clase.full ? "cronograma-clase-full" : undefined) + " cronograma-clase"}>
                                 <div className={"cronograma-pin"}></div>
                                 <div>

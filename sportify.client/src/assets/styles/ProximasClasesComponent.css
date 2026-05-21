@@ -1,13 +1,13 @@
 .proximas-div-container{
     box-shadow: 0.8rem 0.8rem 1rem black;
     border-radius: 1.1rem 1.1rem 0.7rem 0.7rem;
-    background-color: var(--sportify-negro-secundario);
+    background-color: var(--sportify-negro);
 }
 
 .proximas-header{
     width: 100%;
-    background: var(--sportify-negro);
-    border-radius: 1rem 1rem 5rem 5rem;
+    background: var(--sportify-negro-secundario);
+    border-radius: 1rem 1rem 3rem 3rem;
     height: 3.4rem;
     display: flex;
     justify-content: center;
@@ -40,16 +40,17 @@
 }
 
 .proximas-lista-container{
-    background-color: var(--sportify-negro-secundario);
     padding: 1rem;
     height: 27rem;
     border-radius: 0 0 0.5rem 0.5rem;
 }
 
 .proximas-lista{
+    display: flex;
+    flex-direction: column;
     margin: 0;
     padding: 0;
-
+    row-gap: 0.5rem;
     border-radius: 0 0 0.5rem 0.5rem;
 }
 
@@ -57,33 +58,83 @@
     position: relative;
     color: white;
     list-style: none;
-    height: 2rem;
-    background-color: var(--sportify-negro);
-    border-radius: 0.5rem;
+    height: 2.6rem;
+    background-color: var(--sportify-negro-secundario);
+    border-radius: 0.5rem 3.5rem 3.5rem 0.5rem;
     display: flex;
 }
 
 .proximas-item-color{
-    width: 1.7rem;
+    width: 0.3rem;
     height: 100%;
     border-radius: 0.5rem 1rem 1rem 0.5rem;
     background-color: var(--sportify-verde-secundario);
 }
 
-.proximas-item-divider{
+.proximas-item-color-lista{
+    background-color: #aac851;
+}
+
+
+.proximas-item-content{
     width: 100%;
     display: flex;
-    justify-content: space-evenly;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 0.5rem;
+    border-radius: 0 3.5rem 3.5rem 0;
+}
+
+
+.proximas-item-info{
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+}
+
+.proximas-item-info h3{
+    font-weight: unset;
+}
+
+.proximas-item-boton-container{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+}
+
+.proximas-posicion-container{
+    display: flex;
+    flex-direction: column;
     align-items: center;
 }
 
-.proximas-actividad{
-    background-color:  var(--sportify-negro-secundario);
-    padding: 0.3rem 0.4rem;
-    border-radius: 0.5rem;
-    text-align: center;
-    text-transform: capitalize;
+.proximas-posicion-titulo{
+    margin: 0;
+    font-weight: unset;
+    font-size: 0.9rem;
+    color: #aac851;
 }
 
-.proximas-fecha{
+.proximas-boton{
+    background: transparent;
+    border: none;
+    color: white;
+    border-radius: 100%;
+    width: 1.7rem;
+    height: 1.7rem;
+    transition: 0.2s ease-in-out all;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.proximas-boton:hover{
+    transform: scale(1.4);
+}
+
+.proximas-boton-img{
+    width: 100%;
+    filter: drop-shadow(2px 1px 0.05rem var(--sportify-verde-secundario));
 }

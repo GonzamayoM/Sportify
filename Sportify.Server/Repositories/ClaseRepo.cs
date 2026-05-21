@@ -24,18 +24,21 @@ public class ClaseRepo
         var cult = CultureInfo.GetCultureInfo("es-ES");
         
         var query = _context.ClaseReales
-            .Where(real => !real.Cancelado)
+            .Where(real => !real.Cancelado && real.Fecha.Day >= diahoy)
             .AsQueryable();
         
         if (actividad != null && actividad.Length != 0)
-            query = query.Where(c=> c.NombreActividad == actividad);
+            query = query.Where(c=> c.NombreActividad == actividad)
+                .AsQueryable();;
         
         if (semanal)
-            query = query.Where(c => (c.Fecha.Day - diahoy <= 7 && c.Fecha.Day - diahoy >= 0));
+            query = query.Where(c => (c.Fecha.Day - diahoy <= 7 && c.Fecha.Day - diahoy >= 0))
+                .AsQueryable();;
         
         
         if (soloDisponibles)
-            query = query.Where(c => c.Inscriptos < c.Cupo);
+            query = query.Where(c => c.Inscriptos < c.Cupo)
+                .AsQueryable();;
 
         return await query
                 .OrderBy(c=> c.Fecha)
@@ -84,16 +87,19 @@ public class ClaseRepo
     {
         return ! await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha > DateTime.Now);
     }
-    
-    
-    public void crearclasepqelwachindeemiliotardaunabanda(ClaseReal clase)
+
+    public async Task<bool> IsLleno(int idClaseReal)
     {
-        _context.ClaseReales.Add(clase);
-        _context.SaveChanges();
+        return await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Inscriptos == c.Cupo);
+    }
+
+    public async Task<ClaseReal> GetClase(int idClaseReal)
+    {
+        return await _context.ClaseReales.FindAsync(idClaseReal);
     }
     
     
-     public List<ClaseCronograma> ClasesCronogramaActivas()
+    public List<ClaseCronograma> ClasesCronogramaActivas()
     {
         var clases = _context.ClaseCronogramas.Where(c => !c.Eliminado).ToList();
             return clases;
@@ -210,33 +216,5 @@ public class ClaseRepo
         
     }
     
-    
-    /*
-    public ClaseCronograma AddUsuario()
-    {
-
-        Usuario u = new Usuario
-        {
-            Nombre = "",
-            Email = "",
-            Rol = Rol.admin,
-            Genero = Genero.masculino,
-        };
-        
-        _context.Usuarios.Add(u);
-        
-        ClaseCronograma id = _context.ClaseCronogramas.Add(new ClaseCronograma
-        {
-            Dia = Dia.lunes,
-            Eliminado = false,
-            Hora = TimeOnly.FromDateTime(DateTime.Now),
-            NombreActividad = "Yoga",
-            Cupo = 20,
-            Usuario =u
-        }).Entity;
-        _context.SaveChanges();
-        Console.Write("SE CREO UNA CLASE");
-        return id;
-    }*/
 
 }

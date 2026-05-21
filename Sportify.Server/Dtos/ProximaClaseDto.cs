@@ -4,6 +4,7 @@ public record ProximaClaseDto(
     String NombreActividad,
     String dia,
     String hora,
+    bool seniado,
     int? Posicion,
     int IdAnotado
 );

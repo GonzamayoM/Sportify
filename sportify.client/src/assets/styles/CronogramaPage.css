@@ -23,7 +23,7 @@
 
 .cronograma-container{
     display: flex;
-    width: 80rem;
+    max-width: 80rem;
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -34,7 +34,7 @@
 .cronograma-header-container{
     height: 8rem;
     background: linear-gradient(180deg, var(--sportify-negro) 70%, var(--sportify-negro-secundario));
-    width: 50%;
+    min-width: clamp(22rem, 50vw, 28rem);
     border-radius: 0.8rem;
     display: flex;
     flex-direction: column;
@@ -54,6 +54,8 @@
     justify-content: space-evenly;
 }
 
+/* TITULO */
+
 .calendario-icono{
     width: 1.5rem;
     margin-right: 0.3rem;
@@ -64,6 +66,7 @@
 .cronograma-dia{
     color: white;
 }
+
 
 
 .cronograma-label-container{
@@ -85,16 +88,16 @@
     height: 1.8rem;
     min-width: 8rem;
     border: none;
-    box-shadow: 0 0 0.5rem var(--sportify-verde-secundario);
+    box-shadow: 0 2px 5px black inset;
     transition-duration: 0.2s;
 }
 
 .cronograma-select:hover{
-    transform: scale(1.2);
+    transform: scale(1.1);
 }
 
 .cronograma-select:focus{
-    transform: scale(1.2);
+    transform: scale(1.1);
 }
 
 .cronograma-option{
@@ -155,7 +158,8 @@
 
 .cronograma-calendario-container{
     margin-top: 2rem;
-    width: 60rem;
+    max-width: 60rem;
+    min-width: 50rem;
     flex-grow: 2;
     display: flex;
     justify-content: space-around;
@@ -165,13 +169,29 @@
     box-shadow: 0 0 1rem 0.5rem var(--sportify-negro-secundario) inset;
     border-radius: 1rem;
     padding: 2rem;
+    gap: 1rem 0.8rem;
+}
+
+
+.cronograma-sin-clases{
+    background: var(--sportify-negro-secundario);
+    height: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+
+    align-items: center;
+    border-radius: 0.8rem;
+}
+
+.cronograma-sin-clases p{
+    color: white;
 }
 
 .cronograma-clase{
     position: relative;
     height: 10rem;
     width: 12rem;
-    margin: 0.6rem 0.8rem;
     border-radius: 0.8rem;
     background: var(--sportify-negro-secundario);
     display: flex;
@@ -185,7 +205,6 @@
 
 .cronograma-clase ~ .cronograma-clase-today:hover{
     box-shadow: 0 0 1rem #b0313c;
-    transform: scale(1.1);
 }
 
 .cronograma-clase:hover{
@@ -326,9 +345,18 @@
     box-shadow: 0 0 1rem #7e2227;
 }
 
-@media only screen and (max-width: 1280px) {
-    main{
+@media only screen and (max-width: 1130px) {
+    .main-cronograma{
         flex-direction: column;
-        flex-flow: column-reverse;
+    }
+    
+    .proximas-container{
+        position: static;
+        padding: 0;
+        margin-bottom: 3rem;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
 }

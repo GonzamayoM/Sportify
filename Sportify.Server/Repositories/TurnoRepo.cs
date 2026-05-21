@@ -172,7 +172,7 @@ public class TurnoRepo
             .OrderBy(a => a.Clase!.Fecha)
             .Select(a  => new ProximaClaseDto(a.Clase!.NombreActividad,
                 a.Clase!.Fecha.ToString("ddd d MMM", cult),
-                a.Clase!.Fecha.ToString("t", cult),
+                a.Clase!.Fecha.ToString("t", cult), a.Seniado,
                 a.Seniado ? null : _context.Anotados
                     .Count(p=> p.ClaseRealId == a.ClaseRealId
                                && !a.Seniado
