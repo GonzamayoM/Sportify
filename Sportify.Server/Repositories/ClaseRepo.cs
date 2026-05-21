@@ -43,18 +43,34 @@ public class ClaseRepo
 
     }
 
-    public Task<ClaseReal?> GetClaseReal(int clase)
+    public async Task<bool> NotExisteClase(int clase)
     {
-        return _context.ClaseReales.Where(c => c.Id == clase).FirstOrDefaultAsync();
+        return ! await _context.ClaseReales.AnyAsync(c => c.Id == clase);
+    }
+    
+    public async Task<int> GetCupo(int idClaseReal)
+    {
+        return await _context.ClaseReales.Where(c => c.Id == idClaseReal).Select(c => c.Cupo).FirstOrDefaultAsync();
     }
 
-    public void crearclasepqelwachindeemiliotardaunabanda(ClaseCronograma clase)
+    public async Task<int> GetPosicionSiguiente(int idClaseReal)
     {
-        _context.ClaseCronogramas.Add(clase);
+        return await _context.ClaseReales.Where(c=> c.Id == idClaseReal).Select(c => c.SigListaPos).FirstOrDefaultAsync();
+    }
+    
+    public async Task<bool> VencioClase(int idClaseReal)
+    {
+        return ! await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha > DateTime.Now);
+    }
+    
+    
+    public void crearclasepqelwachindeemiliotardaunabanda(ClaseReal clase)
+    {
+        _context.ClaseReales.Add(clase);
         _context.SaveChanges();
     }
     
-    public void AddClaseCronograma()
+    public ClaseCronograma AddUsuario()
     {
 
         Usuario u = new Usuario
@@ -67,7 +83,7 @@ public class ClaseRepo
         
         _context.Usuarios.Add(u);
         
-        _context.ClaseCronogramas.Add(new ClaseCronograma
+        ClaseCronograma id = _context.ClaseCronogramas.Add(new ClaseCronograma
         {
             Dia = Dia.lunes,
             Eliminado = false,
@@ -75,9 +91,10 @@ public class ClaseRepo
             NombreActividad = "Yoga",
             Cupo = 20,
             Usuario =u
-        });
+        }).Entity;
         _context.SaveChanges();
         Console.Write("SE CREO UNA CLASE");
+        return id;
     }
 
 }

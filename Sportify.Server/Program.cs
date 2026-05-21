@@ -24,7 +24,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddControllers();
 
 builder.Services.AddScoped<ClaseRepo>();
-builder.Services.AddScoped<ListaEsperaRepo>();
+builder.Services.AddScoped<TurnoRepo>();
 
 // Comienza a construir CORTE minecraft
 var app = builder.Build();
