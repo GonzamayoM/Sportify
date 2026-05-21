@@ -1,5 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
+using Sportify.Server.Dtos;
 using Sportify.Server.Enums;
 using Sportify.Server.Models;
 
@@ -14,10 +16,31 @@ public class ClaseRepo
     {
         this._context = context;
     }
-
-    public Task<List<ClaseCronograma>> GetClaseCronogramas()
+    
+    
+    public async Task<Dictionary<String, List<ClaseCronogramaDTO>>[]> GetClaseCronogramas(String actividad)
     {
-        return _context.ClaseCronogramas.Where(cronograma => !cronograma.Eliminado).ToListAsync();
+        int diahoy = DateTime.Now.Day;
+
+        
+        var clases = await _context.ClaseReales
+            .Where(real => !real.Cancelado && real.NombreActividad == actividad &&
+                           (real.Fecha.Day - diahoy <= 7 && real.Fecha.Day - diahoy >= 0))
+            
+            .ToListAsync();
+
+
+        return Enumerable.Range(1, 7)
+            .Select(dia => clases
+                .Where( c=> (int)c.Fecha.DayOfWeek + 1 == dia)
+                .GroupBy(cla => cla.Fecha.ToString("t", CultureInfo.GetCultureInfo("fr-FR")))
+                .ToDictionary(
+                    cla => cla.Key,
+                    cla => cla.Select(c =>
+                        new ClaseCronogramaDTO(c.Id, c.Inscriptos == c.Cupo, c.Fecha.Day == diahoy)).ToList()
+                )
+            ).ToArray();
+
     }
 
     public Task<ClaseReal?> GetClaseReal(int clase)
