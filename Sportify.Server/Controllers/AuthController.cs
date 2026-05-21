@@ -14,6 +14,9 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Cache;
+using System.Reflection.Metadata.Ecma335;
+using Sportify.Server.Dtos;
 
 namespace Sportify.Controllers
 {
@@ -209,6 +212,47 @@ namespace Sportify.Controllers
             using var rng = RandomNumberGenerator.Create();
             rng.GetBytes(randomNumber);
             return Convert.ToBase64String(randomNumber);
+        }
+
+        [HttpPost("refresh-user")]
+        public async Task<IActionResult> RefreshToken([FromBody] RefreshRequestDto request)
+        {
+            if (request == null || string.IsNullOrEmpty(request.RefreshToken))
+            {
+                return BadRequest(new { message = "El Refresh Token es requerido." });
+            }
+
+            // Busca si el refreshToken está en la bd.
+            var storedToken = await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.Token == request.RefreshToken);
+
+            if (storedToken == null)
+            {
+                return Unauthorized(new { message = "Refresh Token no encontrado." });
+            }
+
+            // Validamos si el refresh token ya expiró.
+            if (storedToken.DateExpire < DateTime.Now)
+            {
+                _context.RefreshTokens.Remove(storedToken);
+                await _context.SaveChangesAsync();
+                return Unauthorized(new { message = "Refresh Token expirado." });
+            }
+
+            // Busca al user dueño del token usado en el UserManager.
+            var user = await _userManager.FindByIdAsync(storedToken.UserId.ToString());
+            if (user == null)
+            {
+                return Unauthorized(new { mesage = "Usuario no encontrado." });
+            }
+
+            // Si todo es válido, se genera un nuevo JWT y un nuevo refresh token, se guarda el nuevo refresh token en la bd y se borra el refresh token viejo.
+            _context.RefreshTokens.Remove(storedToken);
+            await _context.SaveChangesAsync();
+
+            var tokenValue = await GenerateJwtToken(user);
+
+            // Se lo devoilvemos a React con un Http 200 Ok.
+            return Ok(tokenValue);
         }
 
         [HttpPost("logout-user")]
