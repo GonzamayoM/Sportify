@@ -14,42 +14,6 @@
     height: 30rem;
 }
 
-.proximas-header{
-    width: 100%;
-    background-color: #336518;
-    height: 3.5rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.proximas-titulo{
-    color: white;
-    font-family: Rubik, sans-serif;
-}
-
-.proximas-vacio{
-    color: white;
-    font-family: Rubik, sans-serif;
-    width: 100%;
-    height: 100%;
-    padding: 1rem;
-}
-
-.proximas-vacio div{
-    background-color: #0c0c0c;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-}
-
-.proximas-lista{
-    background-color: #1F1F1F;
-    height: 27rem;
-}
-
 /* CRONOGRAMA */
 
 .cronograma-container{

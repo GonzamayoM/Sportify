@@ -12,7 +12,6 @@ export default function CronogramaPage() {
     const [actividad, setActividad] = useState({});
     const [cronograma, setCronograma] = useState({});
     const [calendario, setCalendario] = useState();
-    const [proximas ,setProximas] = useState([]);
     const diaActual = useRef(0);
     
     useEffect(() => {
@@ -46,24 +45,7 @@ export default function CronogramaPage() {
     return(
         <>
             <section className={"proximas-container"}>
-                <article className={"proximas-header"}>
-                    <h2 className={"proximas-titulo"}>Proximas Clases</h2>
-                </article>
-                <article className={"proximas-lista"}>
-                    {proximas.length === 0 ? (
-                        <div className={"proximas-vacio"}>
-                            <div>
-                                <span>No hay clases programadas :(</span>
-                            </div>
-                        </div>
-                    ) : (
-                        <ol>
-                            {proximas.map((clase) => (
-                                <li key={"proximas"+clase.id} className={"proximas-item"}><ClaseSiguienteComponent {...clase}/></li>
-                            ))}
-                        </ol>
-                    )}
-                </article>
+                <ProximasClasesComponent/>
             </section>
             <section className={"cronograma-container"}>
                 <article className="cronograma-select-container">
