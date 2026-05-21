@@ -6,6 +6,8 @@ import { BrowserRouter } from 'react-router-dom';
 import Layout from './layouts/Layout.jsx';
 import AppRoutes from './routes/index.jsx';
 
+import 'bootstrap-icons/font/bootstrap-icons.css'
+
 //Futuro
 //import './assets/styles/main.css';
 //import './assets/styles/Root.css';

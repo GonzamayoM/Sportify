@@ -1,0 +1,118 @@
+
+
+.perfil-page,
+.loading-item,
+.error-item {
+  padding: 10px;
+  font-family: sans-serif;
+}
+/* padding, display, flexdirection, width,height, justify-content 
+margin top y bottom, align-items, border, border-radius, box-shadow
+*/
+.perfil-header-container {
+    margin: 20px 0;
+    border-bottom: 1px lightgray solid;
+    padding-bottom: 10px;
+}
+
+.perfil-header-title {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.perfil-header-subtitle {
+    font-size: 0.9rem;
+    color: #464545;
+    margin: 5px 0;
+}
+
+.perfil-container {
+    margin: 10px 0;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    max-width: 400px;
+    border-radius: 3px;
+}
+
+.perfil-icon {
+    font-size: 1.4rem;
+    color: #2a2a72;
+}
+.perfil-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+.perfil-title-container {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 10px 0;
+}
+
+.perfil-dato-container, .perfil-planilla-container {
+    display: flex;
+    margin: 20px 0;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.perfil-label {
+    font-weight: bold;
+    min-width: 150px;
+}
+
+.perfil-value {
+    font-weight: normal;
+}
+
+.perfil-planilla-container {
+    flex-direction: column;
+    gap: 10px;
+}
+
+.perfil-planilla-button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+/* a chequear */
+
+.modal-overlay{
+    position: fixed;
+    inset: 0;
+
+    background-color: rgba(0,0,0,0.6);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 1000;
+}
+
+.modal-content{
+    width: 90%;
+    max-width: 900px;
+    padding: 30px;
+    position: relative;
+}
+
+.modal-close{
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+.planilla-img{
+    width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}

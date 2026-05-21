@@ -57,7 +57,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("EnableReact", app =>
     {
-        app.WithOrigins("http://localhost:3000", "http://localhost:5173") // Puertos del front
+        app.WithOrigins("http://localhost:3000", "http://localhost:5173", "https://localhost:5173") // Puertos del front
            .AllowAnyHeader()
            .AllowAnyMethod();
     });
