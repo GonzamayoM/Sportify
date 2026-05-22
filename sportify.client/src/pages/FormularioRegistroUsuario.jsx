@@ -109,7 +109,7 @@ const FormularioRegistroUsuario = () => {
             try {
                 const response = await Registrar(dataToSend);
                 setMensaje('Usuario creado con éxito!');
-                navigate('/'); // Redirijo al login después de un registro exitoso
+                navigate('/login'); // Redirijo al login después de un registro exitoso
             }
             catch (error) {
                 console.error('Error en el registro:', error);

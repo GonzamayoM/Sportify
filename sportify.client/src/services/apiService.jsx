@@ -7,8 +7,12 @@ export  const Registrar = (datosToSend) => {
         }
     });
 }
-    
-    // Aquí puedes agregar todas las funciones que necesites para interactuar con tu API.
+
+export const LoginUser = (datosLogin) => {
+    return api.post('auth/login-user', datosLogin);
+}
+
+// Aquí puedes agregar todas las funciones que necesites para interactuar con tu API.
 
 // Aca van los endpoints que llamamos desde las paginas. Por ejemplo:
 //

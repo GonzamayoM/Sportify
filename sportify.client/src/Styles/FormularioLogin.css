@@ -1,0 +1,124 @@
+/* Heredamos la tipografía Rubik en los elementos esenciales */
+.login-form-container,
+.login-form-container input,
+.login-form-container button {
+    font-family: 'Rubik', sans-serif;
+}
+
+/* Tarjeta contenedora */
+.login-form-container {
+    max-width: 25rem;          /* 400px (un toque más angosto que el registro) */
+    margin: 5rem auto;         /* 80px */
+    padding: 2.1875rem;        /* 35px */
+    background-color: #1F1F1F; /* Negro Sportify */
+    border-radius: 0.75rem;    /* 12px */
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5);
+    color: #FFFFFF;
+}
+
+/* Título */
+.login-form-container h2 {
+    text-align: center;
+    margin-bottom: 1.875rem;   /* 30px */
+    font-size: 1.75rem;        /* 28px */
+    font-weight: 700;
+    color: #5BB031;            /* Verde Sportify */
+    letter-spacing: 0.0313rem;
+}
+
+/* Campos de entrada */
+.login-form-container .form-group {
+    margin-bottom: 1.5rem;     /* 24px */
+    display: flex;
+    flex-direction: column;
+}
+
+.login-form-container label {
+    font-size: 0.875rem;       /* 14px */
+    font-weight: 600;
+    margin-bottom: 0.5rem;     /* 8px */
+    color: #E0E0E0;
+}
+
+.login-form-container input[type="email"],
+.login-form-container input[type="password"] {
+    padding: 0.75rem 0.875rem;
+    font-size: 0.9375rem;
+    background-color: #0c0c0c; /* Negro Sportify Secundario */
+    border: 0.0625rem solid #333333;
+    border-radius: 0.375rem;
+    color: #FFFFFF;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.login-form-container input:focus {
+    border-color: #5BB031;
+    box-shadow: 0 0 0.5rem rgba(91, 176, 49, 0.3);
+}
+
+/* Botón Ingresar */
+.login-form-container .btn-submit {
+    width: 100%;
+    padding: 0.875rem;
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.0625rem;
+    color: #0c0c0c;
+    background-color: #5BB031; /* Verde Sportify */
+    border: none;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 0.5rem;
+}
+
+.login-form-container .btn-submit:hover {
+    background-color: #336518; /* Verde Sportify Secundario */
+    color: #FFFFFF;
+    box-shadow: 0 0.25rem 0.9375rem rgba(51, 101, 24, 0.4);
+    transform: translateY(-0.0625rem);
+}
+
+.login-form-container .btn-submit:active {
+    transform: translateY(0.0625rem);
+}
+
+/* Texto de "¿No tenés cuenta?" abajo del todo */
+.switch-auth {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+    color: #AAAAAA;
+}
+
+.switch-auth span {
+    color: #5BB031;
+    cursor: pointer;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.switch-auth span:hover {
+    color: #336518;
+    text-decoration: underline;
+}
+
+/* Animación de entrada */
+@keyframes fadeInLogin {
+    from { opacity: 0; transform: translateY(1.25rem); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.login-form-container {
+    animation: fadeInLogin 0.5s ease-out;
+}
+
+/* Media Query para pantallas chicas (Celulares) */
+@media only screen and (max-width: 600px) {
+    .login-form-container {
+        margin: 3rem 0.625rem;
+        padding: 1.5rem;
+    }
+}
