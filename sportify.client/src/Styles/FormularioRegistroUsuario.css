@@ -1,3 +1,4 @@
+/* Aseguramos que Rubik se aplique a todos los elementos del formulario */
 .registrar-usuario-form,
 .registrar-usuario-form input,
 .registrar-usuario-form select,
@@ -7,37 +8,37 @@
 
 /* Contenedor principal que centra todo en la pantalla */
 .registrar-usuario-form {
-    max-width: 500px;
-    margin: 40px auto;
-    padding: 30px;
+    max-width: 31.25rem;       /* 500px */
+    margin: 2.5rem auto;       /* 40px */
+    padding: 1.875rem;         /* 30px */
     background-color: #1F1F1F; /* Negro Sportify */
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    border-radius: 0.75rem;    /* 12px */
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.5); /* 0 8px 24px */
     color: #FFFFFF;
 }
 
 /* Título Principal */
 .registrar-usuario-form h2 {
     text-align: center;
-    margin-bottom: 25px;
-    font-size: 28px;
+    margin-bottom: 1.5625rem;  /* 25px */
+    font-size: 1.75rem;        /* 28px */
     font-weight: 700;
-    color: #5BB031; /* Verde Sportify */
-    letter-spacing: 0.5px;
+    color: #5BB031;            /* Verde Sportify */
+    letter-spacing: 0.0313rem; /* 0.5px */
 }
 
 /* Grupos de cada input */
 .form-group {
-    margin-bottom: 20px;
+    margin-bottom: 1.25rem;    /* 20px */
     display: flex;
     flex-direction: column;
 }
 
 /* Etiquetas (Labels) */
 .form-group label {
-    font-size: 14px;
+    font-size: 0.875rem;       /* 14px */
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: 0.5rem;     /* 8px */
     color: #E0E0E0;
 }
 
@@ -47,11 +48,11 @@
 .form-group input[type="password"],
 .form-group input[type="date"],
 .form-group select {
-    padding: 12px 14px;
-    font-size: 15px;
+    padding: 0.75rem 0.875rem; /* 12px 14px */
+    font-size: 0.9375rem;      /* 15px */
     background-color: #0c0c0c; /* Negro Sportify Secundario */
-    border: 1px solid #333333;
-    border-radius: 6px;
+    border: 0.0625rem solid #333333; /* 1px */
+    border-radius: 0.375rem;   /* 6px */
     color: #FFFFFF;
     transition: all 0.3s ease;
     outline: none;
@@ -60,16 +61,16 @@
 /* Efecto Focus: Cuando el usuario hace clic para escribir */
 .form-group input:focus,
 .form-group select:focus {
-    border-color: #5BB031; /* Verde Sportify */
-    box-shadow: 0 0 8px rgba(91, 176, 49, 0.3);
+    border-color: #5BB031;     /* Verde Sportify */
+    box-shadow: 0 0 0.5rem rgba(91, 176, 49, 0.3); /* 0 0 8px */
 }
 
 /* Estilo especial para el input de tipo File (Planilla) */
 .form-group input[type="file"] {
-    padding: 10px;
+    padding: 0.625rem;         /* 10px */
     background-color: #0c0c0c;
-    border: 1px dashed #336518; /* Verde Sportify Secundario */
-    border-radius: 6px;
+    border: 0.0625rem dashed #336518; /* 1px - Verde Sportify Secundario */
+    border-radius: 0.375rem;   /* 6px */
     color: #BBBBBB;
     cursor: pointer;
 }
@@ -78,10 +79,10 @@
     background-color: #336518; /* Verde Sportify Secundario */
     color: white;
     border: none;
-    padding: 6px 12px;
-    border-radius: 4px;
+    padding: 0.375rem 0.75rem; /* 6px 12px */
+    border-radius: 0.25rem;    /* 4px */
     cursor: pointer;
-    margin-right: 10px;
+    margin-right: 0.625rem;    /* 10px */
     transition: background 0.2s;
 }
 
@@ -92,30 +93,30 @@
 /* Botón de Enviar (Registrar) */
 .btn-submit {
     width: 100%;
-    padding: 14px;
-    font-size: 16px;
+    padding: 0.875rem;         /* 14px */
+    font-size: 1rem;           /* 16px */
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #0c0c0c; /* Texto oscuro para que contraste */
+    letter-spacing: 0.0625rem; /* 1px */
+    color: #0c0c0c; 
     background-color: #5BB031; /* Verde Sportify */
     border: none;
-    border-radius: 6px;
+    border-radius: 0.375rem;   /* 6px */
     cursor: pointer;
     transition: all 0.3s ease;
-    margin-top: 10px;
+    margin-top: 0.625rem;      /* 10px */
 }
 
 /* Efecto Hover del Botón */
 .btn-submit:hover {
     background-color: #336518; /* Verde Sportify Secundario */
     color: #FFFFFF;
-    box-shadow: 0 4px 15px rgba(51, 101, 24, 0.4);
-    transform: translateY(-1px);
+    box-shadow: 0 0.25rem 0.9375rem rgba(51, 101, 24, 0.4); /* 0 4px 15px */
+    transform: translateY(-0.0625rem); /* -1px */
 }
 
 .btn-submit:active {
-    transform: translateY(1px);
+    transform: translateY(0.0625rem); /* 1px */
 }
 
 /* Ajustes para el combo de Selección (Select) */
@@ -126,10 +127,27 @@
 
 /* Animación suave para la aparición de la tarjeta */
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
+    from { opacity: 0; transform: translateY(1.25rem); } /* 20px */
     to { opacity: 1; transform: translateY(0); }
 }
 
 .registrar-usuario-form {
     animation: fadeIn 0.5s ease-out;
+}
+
+@media only screen and (max-width: 600px) {
+    .registrar-usuario-form {
+        margin: 1.25rem 0.625rem; /* Achicamos el margen arriba/abajo y agregamos un toque a los costados */
+        padding: 1.25rem;          /* Bajamos el padding de 30px a 20px (1.25rem) para ganar espacio */
+    }
+
+    .registrar-usuario-form h2 {
+        font-size: 1.5rem;         /* Achicamos un pelín el título para que no ocupe dos renglones */
+        margin-bottom: 1.25rem;
+    }
+    
+    .btn-submit {
+        padding: 0.75rem;          /* Hacemos el botón un cachito más compacto */
+        font-size: 0.9375rem;
+    }
 }
