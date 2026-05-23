@@ -1,24 +1,40 @@
 import { api } from "../api/api";
-export const getProfesores = () => {
-    return api.get('/Profesor/profesores');
+
+// 1. OBTENER PROFESORES
+export const getProfesores = async () => {
+    const response = await api.get('/profesor/profesores');
+    return response.data; // Extraemos la info real del cascarón de Axios
 };
 
-// Crear una nueva clase en el cronograma
-export const crearClase = (datosClase) => {
-    return api.post('/clase/crearClase', datosClase);
+// 2. OBTENER DÍAS
+export const getDias = async () => {
+    const response = await api.get('/enum/getDias');
+    return response.data;
 };
-export const getClase = (id) => {
-    return api.get(`/clase/${id}`);
+
+// 3. OBTENER ACTIVIDADES
+export const getActividades = async () => {
+    const response = await api.get('/enum/getActividades');
+    return response.data;
 };
-export const getDias =  () => {
-    return api.get('/enum/getDias');
+
+// 4. OBTENER CLASE POR ID
+export const getClase = async (id) => {
+    const response = await api.get(`/clase/${id}`);
+    return response.data;
 };
-export const getActividades = () => {
-    return api.get('/enum/getActividades');
+
+// 5. CREAR CLASE
+// (Para POST y PUT a veces devolvemos todo el response por si necesitamos ver el status)
+export const crearClase = async (datosClase) => {
+    const response = await api.post('/clase/crearClase', datosClase);
+    return response.data; 
 };
-export const editarClase = (datosClase) => {
-    // La ruta debe coincidir con [Route("api/[controller]")] y [HttpPut("editar")]
-    return api.put('/clase/editar', datosClase);
+
+// 6. EDITAR CLASE
+export const editarClase = async (datosClase) => {
+    const response = await api.put('/clase/editar', datosClase);
+    return response.data;
 };
 // Aca van los endpoints que llamamos desde las paginas. Por ejemplo:
 //

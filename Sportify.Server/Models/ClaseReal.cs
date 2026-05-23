@@ -22,7 +22,7 @@ public class ClaseReal{
     public double Precio { get; set; }
     public DateTime Fecha { get; set; }
 
-    public ClaseReal(string nombreActividad, string descripcion, double precio, int cupo, int usuarioId, DateTime fecha)
+    public ClaseReal(string nombreActividad, string descripcion, double precio, int cupo, int usuarioId, DateTime fecha, int id)
     {
         NombreActividad = nombreActividad;
         Descripcion = descripcion;
@@ -30,6 +30,7 @@ public class ClaseReal{
         Cupo = cupo;
         UsuarioId = usuarioId;
         Fecha = fecha;
+        ClaseCronogramaId = id;
     }
     public ClaseReal(string nombreActividad, string descripcion, double precio, int cupo, DateTime fecha)
     {
@@ -39,5 +40,7 @@ public class ClaseReal{
         Cupo = cupo;
         Fecha = fecha;
     }
+    public ClaseReal()
+    {}
 
 }

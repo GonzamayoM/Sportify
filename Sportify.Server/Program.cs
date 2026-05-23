@@ -8,6 +8,10 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<SportifyDB>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
+builder.Services.AddScoped<Sportify.Server.Repository.UsuarioRepo>();
+
+builder.Services.AddScoped<Sportify.Server.Repository.ClassRepo>();
+
 
 builder.Services.AddCors(options =>
 {
@@ -20,15 +24,18 @@ builder.Services.AddCors(options =>
 });
 
 // Añade los controladores
-builder.Services.AddControllers();
+// Cambia tu AddControllers por este:
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    // Esto le da a C# el superpoder de entender Enums en formato de texto ("Lunes", "Yoga", etc.)
+    options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+});
 
 // Comienza a construir CORTE minecraft
 var app = builder.Build();
 
 
 app.UseRouting();
-
-app.UseCors("EnableReact");
 
 // Redirige el http -> https
 app.UseHttpsRedirection();
@@ -38,6 +45,8 @@ app.UseAuthorization();
 
 // Habilita los controllers
 app.MapControllers();
+
+app.UseCors("EnableReact");
 
 // Si no encuentra un endpoint, es redirigido a esta pagina, ver a futuro
 app.MapFallbackToFile("/index.html");

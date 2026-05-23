@@ -1,5 +1,9 @@
 
 using Sportify.Server.Enums;
+using Sportify.Server.Context;
+using Sportify.Server.Models;
+using Microsoft.AspNetCore.Mvc;
+using Sportify.Server.Repository;
 namespace Sportify.Server.Controllers;
 
 [ApiController]
@@ -7,16 +11,16 @@ namespace Sportify.Server.Controllers;
 public class EnumController : ControllerBase
 {
     [HttpGet("getDias")]
-    public IActionResults<List<Dia>> GetDias()
+    public ActionResult<List<Dia>> GetDias()
     {
-        List<Dia> dias = Dia.GetValues(typeof(Dia)).Cast<Dia>().ToList();
+        var dias = Enum.GetNames(typeof(Dia)).ToList();
         return Ok(dias);
     }
 
     [HttpGet("getActividades")]
-    public IActionResults<List<Actividad>> GetActividades()
+    public ActionResult<List<Actividad>> GetActividades()
     {
-        var actividades = Enum.GetValues(typeof(Actividad)).Cast<Actividad>().ToList();
+        var actividades = Enum.GetNames(typeof(Actividad)).ToList();
         return Ok(actividades);
     }
 }

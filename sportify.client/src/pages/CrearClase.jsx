@@ -97,12 +97,14 @@ export default function CrearClase() {
     }
     const CargarClase = async () => {
         try {
-             setMensaje(crearClase(Clase)); // Llama a la función para crear la clase en el backen
-             return;
-             Navigate("/"); // Redirige al usuario a la página de inicio después de crear la clase
+             await crearClase(Clase); // Llama a la función para crear la clase en el backen
+             setMensaje('clase creada con éxito!');
+             setTimeout(() => {
+                Navigate("/"); 
+            }, 2000);
             }
             catch (error) {
-                setMensaje('Error al crear la clase.');
+                setMensaje("profesor ocupado");
                 return;
             }} 
             CargarClase();  
@@ -110,14 +112,14 @@ export default function CrearClase() {
     
    return (
         <div className = "creat-clase-page">
-            <h1 className='sportify'> Sportify </h1>
-                <div className="mensaje">
+            <article className='sportify'> Sportify </article>
+                <div className='mensaje'>
                     <strong>{mensaje}</strong>
                 </div>
             <form onSubmit={handleCrearclase} className ="creat-clase">
                 <select name="nombreActividad" value={Clase.nombreActividad} onChange={handleinsercion}>
                     <option value="" disabled>Seleccione una actividad...</option>
-                    {Actividad.map(act => (
+                    {Actividad?.map(act => (
                         <option key={act} value={act}>
                             {act}
                         </option>
@@ -135,7 +137,7 @@ export default function CrearClase() {
                 {/* opciones de dias */}
                 <select name="dia" value={Clase.dia} onChange={handleinsercion} >
                     <option value="" disabled>Seleccione un día...</option>
-                    {Dias.map(dia => (
+                    {Dias?.map(dia => (
                         <option key={dia} value={dia}>
                             {dia}
                         </option>
@@ -155,7 +157,7 @@ export default function CrearClase() {
                 {/* seleccionar el profesor actualiza automáticamente Clase.usuarioId */}
                 <select name="usuarioId" value={Clase.usuarioId} onChange={handleinsercion} >
                     <option value="" disabled>Seleccione un Profesor</option>
-                    {Profesores.length === 0 && (
+                {Profesores?.length === 0 && (
                         <option value="" disabled>No hay profesores disponibles</option>
                     )}
                     {Profesores.map(Profesor => (
@@ -165,7 +167,7 @@ export default function CrearClase() {
                     ))}
                 </select>
                 
-                <button className='boton-crear' type='button' onClick={handleCrearclase}>Crear Clase</button>
+                <button className='boton-crear' type='submit'>Crear Clase</button>
             </form>
             <button className='boton-volver' onClick={() => Navigate("/")}>Volver al Inicio</button>
         </div>

@@ -15,11 +15,17 @@ public class ProfesorController : ControllerBase
     [HttpGet("profesores")]
     public ActionResult<List<Usuario>> GetProfesores()
     {
+        try {
         var profesores = _profesorRepo.GetProfesores();
         if (profesores == null)
         {
-            return NotFound(new { message = "No se encontraron profesores." });
+            return NotFound(new { mensaje = "No se encontraron profesores." });
         }
         return Ok(profesores);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {mensaje = ex.Message});
+        }
     }
 }

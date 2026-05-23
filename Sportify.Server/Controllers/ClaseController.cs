@@ -19,18 +19,22 @@ public class ClaseController : ControllerBase
         _classRepo = classRepo;
     }
 
-    [HttpPost("crear")]
+    [HttpPost("crearClase")]
     public IActionResult CrearClase([FromBody] ClaseCronograma claseCronograma)
     {
+        try {
          var clases= _classRepo.ClasesCronogramaActivas();
         var claseincompatibles = clases.FirstOrDefault(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora && c.UsuarioId == claseCronograma.UsuarioId);
         if (claseincompatibles != null)
         {
-            return BadRequest(new { message = "El profesor ya tiene una clase asignada en ese horario" });
+            return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
         }
          _classRepo.AgregarClaseCronograma(claseCronograma);
          DayOfWeek? diaObjetivo = ObtenerDayOfWeek(claseCronograma.Dia);
-        if (diaObjetivo == null) return BadRequest("El día de la semana no es válido.");
+            if (diaObjetivo == null)
+            {
+                return BadRequest(new { mensaje = "Día de la semana no válido" });
+            }
         DateTime hoy = DateTime.Today;
         int añoActual = hoy.Year;
         int mesActual = hoy.Month;
@@ -41,67 +45,101 @@ public class ClaseController : ControllerBase
             if (fechaEvaluar.DayOfWeek == diaObjetivo.Value)
             {
                 DateTime fechaYHoraClase = new DateTime(añoActual, mesActual, dia, claseCronograma.Hora.Hour, claseCronograma.Hora.Minute, 0);
-                ClaseReal nuevaClase = new ClaseReal(claseCronograma.NombreActividad,claseCronograma.Descripcion,claseCronograma.Precio,claseCronograma.Cupo,claseCronograma.UsuarioId,fechaYHoraClase);
+                ClaseReal nuevaClase = new ClaseReal(claseCronograma.NombreActividad,claseCronograma.Descripcion,claseCronograma.Precio,claseCronograma.Cupo,claseCronograma.UsuarioId,fechaYHoraClase,claseCronograma.Id);
                 AgregarClaseReal(nuevaClase);
             }
         }
-        return Ok(new { message = "Clase creada exitosamente" });
+        return Ok(new { mensaje = "Clase creada exitosamente" });
+        }
+        catch  (Exception ex)
+        {
+            return NotFound(new{ mensaje = ex.Message});
+        }
     }
     [HttpGet("{id}")]
-    public IActionResult ObtenerClaseCronograma(int id)
+    public ActionResult<ClaseCronograma> ObtenerClaseCronograma(int id)
     {
+        try {
         var clase = _classRepo.ObtenerClaseCronogramaPorId(id);
         if (clase == null)
         {
-            return NotFound(new { message = "No se encontró la clase." });
+            return NotFound(new { mensaje = "No se encontró la clase." });
         }
         return Ok(clase);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {mensaje = ex.Message});
+        }
     }
 
     [HttpDelete("eliminar/{id}")]
     public IActionResult EliminarClase(int id)
     {
+        try {
         ClaseCronograma clase = _classRepo.ObtenerClaseCronogramaPorId(id);
         if (clase == null)
         {
-            return NotFound(new { message = "No se encontró la clase a eliminar." });
+            return NotFound(new { mensaje = "No se encontró la clase a eliminar." });
         }
         _classRepo.EliminarClaseCronograma(id);
-        return Ok(new { message = "Clase eliminada exitosamente" });
+        return Ok(new { mensaje = "Clase eliminada exitosamente" });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {mensaje = ex.Message});
+        }
     }
 
     [HttpPut("editar")]
     public IActionResult EditarClaseCronograma([FromBody] ClaseCronograma claseCronograma)
     {
+        try {
          var clases= _classRepo.ClasesCronogramaActivas();
         var claseincompatibles = clases.Where(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora && c.UsuarioId == claseCronograma.UsuarioId).ToList();
         if ((claseincompatibles != null && claseincompatibles.Count() > 1 )||(claseincompatibles != null && claseincompatibles.Count() > 0 && claseincompatibles.First().Id != claseCronograma.Id))
         {
-            return BadRequest(new { message = "El profesor ya tiene una clase asignada en ese horario" });
+            return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
         }
         _classRepo.EditarClaseCronograma(claseCronograma);
-        return Ok(new { message = "Clase editada exitosamente" });
+        return Ok(new { mensaje = "Clase editada exitosamente" });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {mensaje = ex.Message});
+        }
     }
     [HttpPut("cancelar/{id}")]
     public IActionResult CancelarClase(int id)
     {
+        try {
            var clase= _classRepo.ObtenerClaseRealPorId(id);
            if (clase == null)           {
-               return NotFound(new { message = "No se encontró la clase a cancelar." });
+               return NotFound(new { mensaje = "No se encontró la clase a cancelar." });
            }
          _classRepo.CancelarClaseReal(clase);
-        return Ok(new { message = "Clase cancelada exitosamente" });
+        return Ok(new { mensaje = "Clase cancelada exitosamente" });}
+        catch (Exception ex)
+        {
+            return BadRequest(new {mensaje = ex.Message});
+        }
     }
     public IActionResult EditarClaseReal([FromBody] ClaseReal claseReal)
     {
+        try {
         var clases= _classRepo.ClasesRealesActivas();
         var claseincompatibles = clases.Where(c => c.Fecha == claseReal.Fecha && c.UsuarioId == claseReal.UsuarioId).ToList();
         if ((claseincompatibles != null && claseincompatibles.Count() > 1)||(claseincompatibles != null && claseincompatibles.First().Id != claseReal.Id))
         {
-            return BadRequest(new { message = "El profesor ya tiene una clase asignada en ese horario" });
+            return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
         }
         _classRepo.EditarClaseReal(claseReal);
-        return Ok(new { message = "Clase editada exitosamente" });
+        return Ok(new { mensaje = "Clase editada exitosamente" });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {mensaje = ex.Message});
+        }
     }
     private DayOfWeek? ObtenerDayOfWeek(Dia dia)
     {
@@ -116,15 +154,21 @@ public class ClaseController : ControllerBase
     return null;
         
     }
-    private IActionResult AgregarClaseReal( ClaseReal claseReal)
+    private bool AgregarClaseReal( ClaseReal claseReal)
     {
+        try {
         List<ClaseReal> ClasesActivas= _classRepo.ClasesRealesActivas();
         var claseincompatibles = ClasesActivas.Where(c => c.Fecha == claseReal.Fecha && c.UsuarioId == claseReal.UsuarioId).ToList();
         if (claseincompatibles == null || claseincompatibles.Count() == 0)
         {
             _classRepo.AgregarClaseReal(claseReal);
-            return Ok(new { message = "Clase creada exitosamente" });
+            return true;
         }
-        return BadRequest(new { message = "El profesor ya tiene una clase asignada en ese horario" });
+        return false;
+        }
+        catch (Exception ex)
+        {
+            return false;
+        }
     }
 }

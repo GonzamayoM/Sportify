@@ -1,62 +1,63 @@
-import {useState, useEffect} from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { editarClase, getProfesores } from '../services/apiService';
-import {getClase, getDias, getActividades} from '../services/apiService';
+import { editarClase, getProfesores, getClase, getDias, getActividades } from '../services/apiService';
 import '../Style/EditarClase.css';
+
 export default function EditarClase() {
-   
     const [mensaje, setMensaje] = useState('');
     const [Profesores, setProfesores] = useState([]);
-    const navigate = useNavigate(); // Hook para redirigir después de editar
-    const { id } = useParams();
     const [Dias, setDias] = useState([]);
-     const [Actividad, setActividad] = useState([]);
-      const [Clase, setClase] = useState();
-    const [cargando, setCargando] = useState(true); // Estado para manejar la carga de datos
-  useEffect(() => {
-        const cargarDatos = async () => {
+    const [Actividad, setActividad] = useState([]);
+    const [Clase, setClase] = useState(null); // Iniciamos en null
+    const [cupoantiguo, setCupoAntiguo] = useState();
+    const [cargando, setCargando] = useState(true); 
+    
+    const navigate = useNavigate(); 
+    const { id } = useParams();
+
+    useEffect(() => {
+        const cargarTodo = async () => {
             try {
-                    const dataprofesores= getProfesores();
-                    setProfesores(dataprofesores);
-                    const datosclase= ObtenerClaseCronograma(id);
-                    setClase(datosclase);
-                setCargando(false); 
+                // 1. Pedimos TODO al mismo tiempo (mucho más rápido)
+                const [dataprofesores, datosclase, datosDias, datosActividades] = await Promise.all([
+                    getProfesores(),
+                    getClase(id),
+                    getDias(),
+                    getActividades()
+                ]);
+
+                setProfesores(dataprofesores);
+                setDias(datosDias);
+                setActividad(datosActividades);
+
+                // 2. C# a veces manda la hora como "14:30:00", pero HTML necesita "14:30". Lo cortamos aquí.
+                if (datosclase && datosclase.hora && datosclase.hora.length > 5) {
+                    datosclase.hora = datosclase.hora.substring(0, 5);
+                }
+
+                setClase(datosclase);
+                setCupoAntiguo(datosclase.cupo);
+
             } catch (error) {
-                setMensaje('Error al cargar los datos de la clase.');
-                return;
+                console.error("Error al cargar la API:", error);
+                setMensaje('Error al cargar la información. Revisa la consola.');
+            } finally {
+                setCargando(false);
             }
         };
-        cargarDatos();
-         const cargarDias = async () => {
-            try {
-                const datos = await getDias();
-                setDias(datos);
-            }
-            catch(error){
-                setMensaje('Error al cargar los dias de la semana.');
-                return;
-            }
-        }
-        cargarDias();
-        const cargarActividades = async () => {
-            try {
-                const datos = await getActividades();
-                setActividad(datos);
-            }
-            catch(error){
-                setMensaje('Error al cargar las actividades disponibles.');
-                return;
-            }
-        }
-        cargarActividades();
+
+        cargarTodo();
     }, [id]);
-    const handleactualizar = async (e) => {
+
+    const handleactualizar = (e) => {
         const { name, value } = e.target; 
-       const parsedValue = (name === "usuarioId" || name === "precio" || name === "cupo") && value !== "" 
+        const parsedValue = (name === "usuarioId" || name === "precio" || name === "cupo") && value !== "" 
             ? Number(value) 
             : value;
-            setClase(prevState => ({ ...prevState, [name]: parsedValue }));
+            
+        setClase(prevState => ({ ...prevState, [name]: parsedValue }));
     }
+
     const handleEditarclase = async (e) => {
         e.preventDefault();
     
@@ -65,81 +66,92 @@ export default function EditarClase() {
             return;
         }
         if (Clase.precio <= 0 ) {
-            setMensaje('El precio no puede ser negativo.');
+            setMensaje('El precio no puede ser negativo ni cero.');
             return;
         }
         if (Clase.cupo <= 0 ) {
-            setMensaje('El cupo no puede ser negativo.');
+            setMensaje('El cupo no puede ser negativo ni cero.');
             return;
         }
-        // validacion de la hora (Para TimeOnly en C#)
-    // Este Regex verifica el formato HH:mm en 24 horas (ej. "09:30" o "14:45")
-    const regexHora = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
-    
-    if (!regexHora.test(Clase.hora)) {
-        setMensaje('La hora ingresada no es válida. Use el formato HH:MM (ej. 14:30).');
-        return;
-    }
-        const EditarClase = async () => {
+        if (Clase.cupo < cupoantiguo ){
+            setMensaje('El cupo no puede ser menor al cupo antiguo : ' + cupoantiguo);
+            return;
+        }
+
+        const regexHora = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
+        if (!regexHora.test(Clase.hora)) {
+            setMensaje('La hora ingresada no es válida. Use el formato HH:MM (ej. 14:30).');
+            return;
+        }
+        
         try {
-                setMensaje(editarClase(Clase)); // Llama a la función para editar la clase en el backend
-            }
-            catch (error) {
-            setMensaje(error);
-            return;
+           
+            const claseParaEnviar = {
+                ...Clase,
+                hora: Clase.hora + ":00"
+            };
+
+            const respuesta = await editarClase(claseParaEnviar); 
+            setMensaje(respuesta.mensaje || "Clase editada con éxito");
+            
+            setTimeout(() => {
+                navigate("/");//CAMBIAR ESTOOOOOOOOOOOOOOOOOOOOOOO
+            }, 1500);
+
+        } catch (error) {
+            setMensaje("Error al guardar los cambios: " + (error.response?.data?.mensaje || error.message));
         }
-        EditarClase();
-        navigate("/Cronograma"); // Redirige al cronograma después de editar
     }
-    }
+
     if (cargando) {
-        return <div>Cargando datos...</div>;
+        return <div style={{textAlign: 'center', marginTop: '50px'}}>Cargando datos...</div>;
     }
+
+    if (!Clase) {
+        return <div style={{textAlign: 'center', marginTop: '50px'}}>{mensaje}</div>;
+    }
+
     return (
-        <div className = "editar-clase-page">
+        <div className="editar-clase-page">
             <h1 className='sportify'> Sportify </h1>
-                <div className="mensaje">
+            
+            {mensaje && (
+                <div className="mensaje-editar" style={{color: 'red', marginBottom: '10px'}}>
                     <strong>{mensaje}</strong>
                 </div>
+            )}
+
             <form onSubmit={handleEditarclase} className ="editar-clase">
                 <select name="nombreActividad" value={Clase.nombreActividad} onChange={handleactualizar}>
                     <option value="" disabled>Seleccione una actividad...</option>
                     {Actividad.map(act => (
-                        <option key={act} value={act}>
-                            {act}
-                        </option>
+                        <option key={act} value={act}>{act}</option>
                     ))}
                 </select>
+
                 <article className='descripcion'>   
-                <input type="text" placeholder="Descripción" value={Clase.descripcion} onChange={handleactualizar} name="descripcion" />
+                    <input type="text" placeholder="Descripción" value={Clase.descripcion} onChange={handleactualizar} name="descripcion" />
                 </article> 
-                 <article className='precio'>
-                <input type="number" placeholder="Precio" value={Clase.precio} onChange={handleactualizar} name="precio" />
+
+                <article className='precio'>
+                    <input type="number" placeholder="Precio" value={Clase.precio} onChange={handleactualizar} name="precio" />
                 </article>
-                    <article className='cupo'>
-                <input type="number" placeholder="Cupo" value={Clase.cupo} onChange={handleactualizar} name="cupo" />
+
+                <article className='cupo'>
+                    <input type="number" placeholder="Cupo" value={Clase.cupo} onChange={handleactualizar} name="cupo" />
                 </article>
-                {/* opciones de dias */}
+
                 <select name="dia" value={Clase.dia} onChange={handleactualizar} >
                     <option value="" disabled>Seleccione un día...</option>
                     {Dias.map(dia => (
-                        <option key={dia} value={dia}>
-                            {dia}
-                        </option>
+                        <option key={dia} value={dia}>{dia}</option>
                     ))}
                 </select>
-                {/* valida el formato de la hora con type="time" para que el usuario solo pueda ingresar horas válidas */}
+
                 <article className='hora'>
-                <input 
-                    type="time" 
-                    placeholder="Hora" 
-                    value={Clase.hora} 
-                    onChange={handleactualizar} 
-                    name="hora" 
-                    style={{ padding: '5px' }}
-                />
+                    <input type="time" placeholder="Hora" value={Clase.hora} onChange={handleactualizar} name="hora" style={{ padding: '5px' }} />
                 </article>
-                {/* seleccionar el profesor actualiza automáticamente Clase.usuarioId */}
+
                 <select name="usuarioId" value={Clase.usuarioId} onChange={handleactualizar} >
                     <option value="" disabled>Seleccione un Profesor</option>
                     {Profesores.length === 0 && (
@@ -152,11 +164,10 @@ export default function EditarClase() {
                     ))}
                 </select>
                 
-                <button className='boton-Editar' type='button' onClick={handleEditarclase}>Editar Clase </button>
+                <button className='boton-Editar' type='submit'>Guardar Cambios</button>
             </form>
-            <button className='boton-volver' onClick={() => Navigate("/Cronograma")}>Volver al Inicio</button>
+
+            <button className='boton-volver' onClick={() => navigate("/")}>Volver al Inicio</button>
         </div>
     );
-
-
-    }
+}

@@ -40,6 +40,10 @@ public class ClaseCronograma{
         Hora = hora;
         Dia = dia;
     }
+    public ClaseCronograma()
+    {
+        
+    }
     
         
     }

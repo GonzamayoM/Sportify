@@ -5,25 +5,24 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background-color: #3e3349;
+  background-color: #1F1F1F;
   padding: 20px;
   font-family: system-ui, -apple-system, sans-serif;
 }
 .sportify{
   font-size: 50px;
-  color:#01680a;
+  color:#5BB031;
   padding: 30px;
   font-weight: 700;
-  text-shadow: 2px 2px 400rem #01680a;
-
+  text-shadow: 2px 2px 7px #5BB031;
 }
 /* Estilos para el mensaje de alerta */
-.mensaje {
+.mensaje{
   font-size: 25px;
   margin-bottom: 20px;
   padding: 15px;
-  background-color: #3e3349; /* Azul clarito */
-  color: #050505; /* Azul oscuro */
+  background-color: #1F1F1F !important; /* Azul clarito */
+  color: #5BB031 !important; /* Azul oscuro */
   text-align: center;
 }
 
@@ -37,7 +36,7 @@
   display: flex;
   flex-direction: column;
   gap: 15px; /* Espacio uniforme entre cada input */
-  background: #01680a;
+  background: #336518;
   padding: 30px;
   border-radius: 6px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Sombra suave */

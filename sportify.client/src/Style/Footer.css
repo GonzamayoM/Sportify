@@ -1,0 +1,119 @@
+/* Contenedor principal del footer */
+.footer-container {
+    background-color: #1F1F1F; /* Color oscuro elegante */
+    color: white;
+    padding: 30px 20px 10px 20px;
+    margin-top: 50px;
+}
+
+/* La fila de arriba: Logo a un lado, Iconos al otro */
+.footer-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 350px;
+    max-width: 1200px;
+    margin: 0 auto;
+    border-bottom: 1px solid #696161; /* Una línea sutil separadora */
+    padding-bottom: 20px;
+}
+
+.footer-logo {
+     background-color: #1F1F1F;
+    color: #1F1F1F;
+    border: none;
+    font-size: 10rem;
+  font-weight: auto; 
+  border-radius: 8px;
+  cursor: pointer;
+    transition: all 0.3s ease;
+}
+/* Estilo para la imagen/logo */
+.footer-logo img {
+    width:8rem ; /* Cambia este número hasta que te guste cómo queda */
+    height: auto; /* auto hace que no se estire ni se aplaste */
+    background-color: #1F1F1F;
+    color: #1F1F1F;
+    transition: all 0.3s ease;
+}
+.footer-logo img:hover{
+    background-color: #5BB031;
+
+}
+.footer-logo:hover{
+    
+    transform: scale(1.2);
+} 
+.icono-sportify {
+    display: flex;
+  /* 1. Comportamiento de ícono (tamaño) */
+  width: 40px;       /* Ajusta el tamaño deseado */
+  height: 40px;      /* Mantenlo cuadrado si es necesario */
+  object-fit: contain; /* Evita que la imagen se deforme */
+  /* 2. Alineación con el texto */
+  vertical-align: middle; /* Lo alinea bien si hay texto al lado */
+  
+  /* 3. Cambiar el fondo */
+  background-color: #1F1F1F; /* Un gris claro, por ejemplo */
+  
+  /* Opcional: Darle forma al fondo */
+  border-radius: 50%; /* Lo hace circular */
+  padding: 5px;       /* Da espacio entre el logo y el borde del círculo */
+}
+/* Contenedor de los íconos */
+.footer-socials {
+    display: flex;
+  flex-direction: column; /* Esto es la magia: los apila de arriba hacia abajo */
+  align-items: center;    /* Centra los íconos horizontalmente (opcional) */
+  gap: 35px;
+  color: #fffefe;
+}
+
+/* Estilo individual de cada ícono */
+.social-link1 {
+    color: #f8f8f8;
+    font-size: 20px; /* Tamaño del ícono */
+    transition: all 0.3s ease; /* Efecto suave */
+}
+.social-link2 {
+    color: #f8f8f8;
+    font-size: 20px; /* Tamaño del ícono */
+    transition: all 0.3s ease; /* Efecto suave */
+}
+.social-link3 {
+    color: #f8f8f8;
+    font-size: 20px; /* Tamaño del ícono */
+    transition: all 0.3s ease; /* Efecto suave */
+}
+.letra {
+    font-size: 12px;
+}
+
+/* Efecto al pasar el mouse por encima (Hover) */
+.social-link1:hover {
+    color: #f813a0; /* Cambia a este color al pasar el mouse (ajusta al de tu marca) */
+    transform: scale(1.1); /* Se agranda un poquito */
+}
+.social-link2:hover {
+    color: #9c0707; /* Cambia a este color al pasar el mouse (ajusta al de tu marca) */
+    transform: scale(1.1); /* Se agranda un poquito */
+}
+.social-link3:hover {
+    color: #10d319; /* Cambia a este color al pasar el mouse (ajusta al de tu marca) */
+    transform: scale(1.1); /* Se agranda un poquito */
+}
+/* Texto de copyright */
+.footer-copyright {
+    text-align: center;
+    padding-top: 15px;
+    font-size: 14px;
+    color: #aaa; /* Un gris más claro para que no resalte tanto */
+}
+
+/* DISEÑO RESPONSIVE: Si la pantalla es chica (Celulares) */
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+        gap: 20px;
+    }
+}
