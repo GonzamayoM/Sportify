@@ -1,0 +1,412 @@
+/* El lienzo total de la página*/
+.home-container {
+    /*background-color: #121212; /* Fondo oscuro profundo */
+
+    background: radial-gradient(circle at center, #1c1e1b 0%, #101110 70%, #0a0a0a 100%);
+    color: #FFFFFF;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* La caja invisible que abraza a todas las secciones*/
+.home-main-content {
+    flex: 1;
+    max-width: 75rem; /* 1200px - Evita que el contenido se estire infinito en pantallas gigantes */
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem; /* Espaciado generoso y prolijo entre secciones */
+    text-align: left;
+}
+
+/* Títulos generales de las secciones */
+.home-main-content h1 {
+    color: #5BB031; /* Verde Sportify */
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1rem;
+}
+
+/* Estilo para las imágenes generales */
+.home-img, .class-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; 
+    border-radius: 0.65rem; /* Bordes redondeados sutiles */
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); /* Sombra para dar profundidad */
+}
+
+.img-cover {
+    object-fit: cover;
+}
+
+.img-contain {
+    object-fit: contain;
+    background-color: rgba(255, 255, 255, 0.03); 
+}
+
+/* Contenedores grupales para poner fotos una al lado de la otra */
+.hero-images-group,
+.class-images-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.hero-images-group img,
+.class-images-group img {
+    flex: 1; /* Hace que se repartan el ancho disponible en partes iguales */
+    max-height: 15rem; /* Altura controlada para que no exploten en pantalla */
+}
+
+/*------------------------------------------------------*/
+
+.hero-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Divide la sección en dos columnas (Texto a la izq, Fotos a la der) */
+    gap: 2rem;
+    align-items: center;
+    padding: 3rem 0;
+}
+
+.hero-content h1 {
+    font-size: 4rem !important; 
+    color: #FFFFFF !important;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+.hero-content h2 {
+    color: #5BB031;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+}
+
+.hero-content p {
+    color: #B3B3B3; 
+    line-height: 1.6;
+    font-size: 1.05rem;
+    margin-bottom: 1.5rem;
+}
+
+.hero-content h2:last-of-type {
+    color: #FFFFFF;
+    font-size: 1.25rem;
+    letter-spacing: 0.1rem;
+    margin-top: 2rem;
+}
+
+.stars-container {
+    font-size: 1.25rem;
+    margin-top: 0.5rem;
+}
+
+
+/* ==========================================================================
+   3. SECCIÓN ¿QUIÉNES SOMOS?
+   ========================================================================== */
+.about-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+/* línea separadora de color */
+.title-separator {
+    width: 5rem;
+    height: 0.25rem;
+    background-color: #5BB031;
+    margin-top: -0.5rem;
+    border-radius: 0.125rem;
+}
+
+.about-container p {
+    color: #B3B3B3;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+    max-width: 50rem;
+}
+
+.about-section img {
+    max-height: 22rem;
+    margin-top: 1rem;
+}
+
+
+/* ==========================================================================
+   4. SECCIÓN APP Y BOTONES (Acción rápida)
+   ========================================================================== */
+.app-section {
+    background-color: #1E1E1E; /* Bloque destacado con fondo gris oscuro */
+    padding: 2.5rem;
+    border-radius: 1rem;
+    border-left: 5px solid #5BB031; /* Detalle verde al costado */
+}
+
+.app-content p {
+    color: #B3B3B3;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.app-content h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+/* Contenedor de botones uno al lado del otro */
+.app-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background-color: #5BB031;
+    color: #FFFFFF;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #4A9026;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 2px solid #5BB031;
+}
+
+.btn-secondary:hover {
+    background-color: rgba(91, 176, 49, 0.1);
+    transform: translateY(-2px);
+}
+
+
+/* ==========================================================================
+   5. SECCIÓN NUESTRAS CLASES (Estructura en Tarjetas)
+   ========================================================================== */
+.classes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.class-card {
+    background-color: #1E1E1E;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+
+.class-card:hover {
+    transform: scale(1.03); 
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6); 
+}
+
+.class-card h3 {
+    color: #5BB031;
+    font-size: 1.35rem;
+}
+.class-card:hover h3 {
+    color: #72db3f; /* Un verde un poco más clarito */
+    transition: color 0.3s ease;
+}
+
+.class-card p {
+    color: #B3B3B3;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    flex-grow: 1; /* Hace que el texto empuje las fotos para que queden alineadas abajo */
+}
+
+
+/* ==========================================================================
+   6. SECCIÓN BENEFICIOS DE MEMBRESÍA
+   ========================================================================== */
+   .benefits-section {
+    background-color: #1E1E1E;
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    text-align: left; 
+}
+
+
+.benefits-section h2 {
+    color: #5BB031; /* Verde Sportify */
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    letter-spacing: 0.05rem;
+    text-align: left;
+}
+
+
+.benefits-section p {
+    color: #FFFFFF;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    max-width: 45rem;
+    margin-left: 0;
+    margin-right: 0; }
+
+.benefits-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    align-items: flex-start;
+}
+
+/* Cada ítem de la lista */
+.benefits-list li {
+    position: relative;
+    padding-left: 2rem;
+    color: #FFFFFF; 
+    font-size: 1.1rem;
+    line-height: 1.4;
+    text-align: left; 
+    max-width: 35rem; /* Evita que los renglones estiren la lista demasiado */
+    width: 100%;
+}
+
+/* El tilde verde*/
+.benefits-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #5BB031; /* Verde Sportify para el tilde */
+    font-weight: bold;
+    font-size: 1.3rem;
+    top: -0.1rem;
+}
+
+
+/* ==========================================================================
+   7. SECCIÓN CONTACTANOS Y ENLACE INSTAGRAM
+   ========================================================================== */
+.contact-section h2 {
+    color: #5BB031;
+    font-size: 2.25rem;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+}
+
+.contact-section img {
+    max-height: 15rem;
+    margin-bottom: 1.5rem;
+}
+
+.contact-info p {
+    color: #B3B3B3;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+
+.instagram-link {
+    color: #5BB031;
+    text-decoration: none;
+    font-weight: bold;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.instagram-link:hover {
+    color: #FFFFFF;
+    border-bottom: 2px solid #5BB031;
+}
+
+/* ==========================================================================
+   8. MEDIA QUERIES (Adaptabilidad para Tablets y Celulares)
+   ========================================================================== */
+
+@media (max-width: 48rem) { /* 48rem equivale a 768px */
+
+    .home-main-content {
+        gap: 3rem; /* Achicamos un poco el espacio entre secciones */
+        padding: 1.5rem 1rem;
+    }
+
+    /* 1. HERO: Pasa de 2 columnas a 1 sola columna apilada */
+    .hero-section {
+        grid-template-columns: 1fr; /* El texto queda arriba y las fotos abajo */
+        text-align: center; /* Centramos los textos para que quede más armónico */
+        padding: 1.5rem 0;
+    }
+
+    .hero-content h1 {
+        font-size: 2.75rem !important; /* Achicamos el "ES HOY." para que no desborde */
+    }
+
+    .hero-images-group {
+        margin-top: 1.5rem;
+    }
+
+    /* 3. APP Y BOTONES: Centramos el bloque y los botones */
+    .app-section {
+        padding: 1.5rem;
+        text-align: center;
+        border-left: none;
+        border-top: 5px solid #5BB031; /* Cambiamos el detalle verde para que quede arriba */
+    }
+
+    .app-buttons {
+        flex-direction: column; /* Un botón abajo del otro para que sea fácil clickear con el pulgar */
+        gap: 0.75rem;
+    }
+
+    .btn-primary, .btn-secondary {
+        width: 100%; /* Los botones ocupan todo el ancho disponible */
+    }
+
+    /* 4. CLASES: Pasa de 3 columnas a 1 sola columna */
+    .classes-grid {
+        grid-template-columns: 1fr; /* Las tarjetas se apilan una abajo de la otra */
+        gap: 1.5rem;
+    }
+    
+    /* 5. IMÁGENES GRUPALES: En pantallas muy chicas, dos fotos a la par pueden quedar minúsculas */
+    .hero-images-group,
+    .class-images-group {
+        flex-direction: column; /* Apilamos también las fotos del grupo para que se luzcan */
+    }
+}
+
+/* 📑 Tablets en horizontal y monitores chicos (Pantallas entre 769px y 1024px) */
+@media (min-width: 48.0625rem) and (max-width: 64rem) {
+    .hero-content h1 {
+        font-size: 3.5rem !important;
+    }
+    
+    .classes-grid {
+        grid-template-columns: repeat(2, 1fr); /* Muestra 2 clases a la par y la tercera abajo solita */
+    }
+}
