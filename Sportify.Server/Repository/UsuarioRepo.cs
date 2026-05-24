@@ -33,6 +33,6 @@ public class UsuarioRepo
     }
     public Usuario getUsuario(int id)
     {
-        return _context.Usuarios.Wherw(u => u.Id = id);
+        return _context.Usuarios.FirstOrDefault(u => u.Id == id && !u.Eliminado);
     }
 }

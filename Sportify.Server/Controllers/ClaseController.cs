@@ -57,8 +57,8 @@ public class ClaseController : ControllerBase
             }
         }
             Usuario profe= _usuariorepo.getUsuario(claseCronograma.UsuarioId);
-           try{ _email.mandarMensajeBienvenida(profe.Email, profe.Nombre,profe.Apellido,claseCronograma.Dia,claseCronograma.Hora);}
-           catch(Exception)
+           try{ _email.mandarMensajeClaseAsignada(profe.Email, profe.Nombre,profe.Apellido,claseCronograma.Dia,claseCronograma.Hora);}
+           catch(Exception ex)
             {
                 Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
             }

@@ -4,7 +4,6 @@ using MailKit.Security;
 using MimeKit.Utils;
 using System.Diagnostics.Tracing;
 using Sportify.Server.Enums;
-using sportify.client.assets; //miLogo from '../../assets/imageSportify.png';
 namespace Sportify.Server.Service
 {
     public class EmailService
@@ -62,7 +61,7 @@ namespace Sportify.Server.Service
 
             await smtp.DisconnectAsync(true); // Cierra la conexión.
         }
-         public async Task mandarMensajeClaseAsignada(string toEmail, string Nombre, string Apellido, Dia dia, TimeOnly hora)
+         public async Task mandarMensajeClaseAsignada(string toEmail, string Nombre, string Apellido,Dia dia, TimeOnly hora)
         {
             var email = new MimeMessage();
             email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); // El email del que se va a mandar el mensaje, lo lee del appsettings.json.
