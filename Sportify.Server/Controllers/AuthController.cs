@@ -13,6 +13,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
 
 namespace Sportify.Controllers
 {
@@ -171,7 +172,7 @@ namespace Sportify.Controllers
             var token = new JwtSecurityToken(
                 issuer: _configuration["JWT:Issuer"], // Quién emitió el token (Ejemplo: "Issuer":"Sportify.Server" en el appsettings.json).
                 audience: _configuration["JWT:Audience"], // A quién está destinado el token, osea, mi cliente (la app frontend) (Ejemplo: "Audience":"Sportify.Client" en el appsettings.json).
-                expires: DateTime.Now.AddMinutes(1), // Para testing, después se cambia.
+                expires: DateTime.Now.AddMinutes(30), 
                 claims: authClaims,
                 signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256) // Es decirle al token "firmate con esta clave, usando este algotitmo".
             );
@@ -209,5 +210,30 @@ namespace Sportify.Controllers
             rng.GetBytes(randomNumber);
             return Convert.ToBase64String(randomNumber);
         }
+
+        [HttpPost("logout-user")]
+        public async Task<IActionResult> Logout([FromBody] LogoutRequestDto request)
+        {
+            if (request == null || string.IsNullOrEmpty(request.RefreshToken))
+            {
+                return BadRequest(new { message = "El Refresh Token es requerido para cerrar sesión." });
+            }
+
+            // Buscar el token en la bd.
+            var storedToken = await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.Token == request.RefreshToken);
+            if (storedToken == null)
+            {
+                return BadRequest(new { message = "Refresh Token no encontrado." });
+            }
+            else
+            {
+                // Eliminar el token de la bd para invalidarlo.
+                _context.RefreshTokens.Remove(storedToken);
+                await _context.SaveChangesAsync();
+
+                return Ok(new { message = "Sesión cerrada exitosamente." });
+            }
+        }
     }
+    
 }
