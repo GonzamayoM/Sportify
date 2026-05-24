@@ -7,7 +7,7 @@ import Layout from './layouts/Layout.jsx';
 import AppRoutes from './routes/index.jsx';
 
 //Futuro
-//import './assets/styles/main.css';
+import './assets/styles/General.css';
 //import './assets/styles/Root.css';
 
 

@@ -1,0 +1,89 @@
+.proximas-div-container{
+    box-shadow: 0.8rem 0.8rem 1rem black;
+    border-radius: 1.1rem 1.1rem 0.7rem 0.7rem;
+    background-color: var(--sportify-negro-secundario);
+}
+
+.proximas-header{
+    width: 100%;
+    background: var(--sportify-negro);
+    border-radius: 1rem 1rem 5rem 5rem;
+    height: 3.4rem;
+    display: flex;
+    justify-content: center;
+    align-items: start;
+}
+
+
+.proximas-titulo{
+    margin-top: 0.7rem;
+    background: linear-gradient(0deg, var(--sportify-verde-secundario) , var(--sportify-verde));
+    color: transparent;
+    background-clip: text;
+    font-size: 2rem;
+}
+
+.proximas-vacio{
+    color: white;
+    font-family: Rubik, sans-serif;
+    width: 100%;
+    height: 100%;
+}
+
+.proximas-vacio div{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.proximas-lista-container{
+    background-color: var(--sportify-negro-secundario);
+    padding: 1rem;
+    height: 27rem;
+    border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.proximas-lista{
+    margin: 0;
+    padding: 0;
+
+    border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.proximas-item{
+    position: relative;
+    color: white;
+    list-style: none;
+    height: 2rem;
+    background-color: var(--sportify-negro);
+    border-radius: 0.5rem;
+    display: flex;
+}
+
+.proximas-item-color{
+    width: 1.7rem;
+    height: 100%;
+    border-radius: 0.5rem 1rem 1rem 0.5rem;
+    background-color: var(--sportify-verde-secundario);
+}
+
+.proximas-item-divider{
+    width: 100%;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+}
+
+.proximas-actividad{
+    background-color:  var(--sportify-negro-secundario);
+    padding: 0.3rem 0.4rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.proximas-fecha{
+}

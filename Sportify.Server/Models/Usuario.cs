@@ -10,7 +10,9 @@ public class Usuario : IdentityUser<int> {
     //public string Email { get; set; } = "";
     public string Nombre { get; set; } = "";
     public string Apellido { get; set; } = "";
+
     public string Planilla { get; set; } = ""; // String con la ruta del archivo.
+
     public string Token { get; set; } = "";
     //public string Contrasenia { get; set; } = "";
     public bool Eliminado { get; set; }

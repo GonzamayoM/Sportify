@@ -1,12 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
-using Sportify.Server.Models;
-using Sportify.Server.Services;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Sportify.Server.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,19 +25,13 @@ builder.Services.AddIdentity<Sportify.Server.Models.Usuario, Microsoft.AspNetCor
     .AddEntityFrameworkStores<SportifyDB>()
     .AddDefaultTokenProviders();
 
-// 1. UNIFICAMOS CORS: Ponemos todas tus URLs posibles (con HTTP y HTTPS)
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReactApp", policy =>
     {
-        policy.WithOrigins(
-                "http://localhost:50199", 
-                "https://localhost:50199", // El de tu captura actual
-                "http://localhost:5173",  // Por si volvés a usar Vite común
-                "http://localhost:3000"
-              ) 
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        policy.WithOrigins("https://localhost:50199") // Puertos del front
+           .AllowAnyHeader()
+           .AllowAnyMethod();
     });
 });
 
@@ -66,20 +58,15 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddScoped<Sportify.Server.Services.EmailService>();
 
-// Añade los controladores
 builder.Services.AddControllers();
+
+
+builder.Services.AddScoped<ClaseRepo>();
+builder.Services.AddScoped<TurnoRepo>();
 
 var app = builder.Build();
 
 
-// 1. SIEMPRE PRIMERO: Ataja el Preflight del navegador y le clava las cabeceras CORS
-app.UseCors("AllowReactApp"); 
-
-// 2. Redirección y archivos estáticos
-app.UseHttpsRedirection();
-app.UseStaticFiles();
-
-// 3. Enrutamiento
 app.UseRouting();
 
 // 4. Seguridad (Primero quién sos, después qué podés hacer)

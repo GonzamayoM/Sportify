@@ -1,0 +1,331 @@
+﻿main{
+    padding: 2.5rem;
+    display: flex;
+    justify-content: space-evenly;
+}
+
+/* PROXIMAS CLASES */
+.proximas-container{
+    position: sticky;
+    top: 0;
+    padding-top: 3rem;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    width: 20rem;
+    height: 30rem;
+}
+
+/* CRONOGRAMA */
+
+.cronograma-container{
+    display: flex;
+    width: 80rem;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    padding-top: 0;
+}
+
+.cronograma-header-container{
+    height: 8rem;
+    background: linear-gradient(180deg, var(--sportify-negro) 70%, var(--sportify-negro-secundario));
+    width: 50%;
+    border-radius: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 0 1rem 0.2rem black inset;
+    align-items: center;
+    padding-bottom: 1rem;
+}
+
+.cronograma-header-container div{
+    display: flex;
+}
+
+.cronograma-filtros-container{
+    width: 100%;
+    display: flex;
+    justify-content: space-evenly;
+}
+
+.calendario-icono{
+    width: 1.5rem;
+    margin-right: 0.3rem;
+    margin-bottom: 0.2rem;
+
+}
+
+.cronograma-dia{
+    color: white;
+}
+
+
+.cronograma-label-container{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.cronograma-label{
+    color: white;
+    margin-bottom: 0.5rem;
+}
+
+.cronograma-select{
+    background: linear-gradient(180deg, var(--sportify-verde), var(--sportify-verde-secundario));
+    text-align: center;
+    border-radius: 0.4rem;
+    height: 1.8rem;
+    min-width: 8rem;
+    border: none;
+    box-shadow: 0 0 0.5rem var(--sportify-verde-secundario);
+    transition-duration: 0.2s;
+}
+
+.cronograma-select:hover{
+    transform: scale(1.2);
+}
+
+.cronograma-select:focus{
+    transform: scale(1.2);
+}
+
+.cronograma-option{
+    background-color: var(--sportify-negro);
+    color: white;
+}
+
+
+
+
+/* SWITCH */
+
+
+.cronograma-filter-option-label{
+    position: relative;
+    width: 4rem;
+    height: 1.7rem;
+    border-radius: 0.8rem;
+    box-shadow: 0 2px 5px black inset;
+    display: flex;
+    align-items: center;
+    padding: 0 0.5rem;
+    transition: 0.2s all ease-in-out;
+}
+
+.cronograma-filter-option-label:has(.cronograma-filter-option-input:checked){
+    transition: 0.2s all ease-in-out;
+    background: linear-gradient(-180deg, var(--sportify-verde), var(--sportify-verde-secundario));
+
+}
+
+.cronograma-filter-option-div{
+    transition: 0.2s all ease-in-out;
+    z-index: 1;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 100%;
+    box-shadow: 0 0 10px black;
+    background-color: white;
+    transition-duration: 0.2s;
+}
+
+.cronograma-filter-option-input:checked + .cronograma-filter-option-div{
+    transform: translateX(2rem);
+}
+
+
+.cronograma-filter-option-input{
+    display: none;
+}
+
+
+
+
+
+
+
+
+.cronograma-calendario-container{
+    margin-top: 2rem;
+    width: 60rem;
+    flex-grow: 2;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    background-color: var(--sportify-negro);
+    box-shadow: 0 0 1rem 0.5rem var(--sportify-negro-secundario) inset;
+    border-radius: 1rem;
+    padding: 2rem;
+}
+
+.cronograma-clase{
+    position: relative;
+    height: 10rem;
+    width: 12rem;
+    margin: 0.6rem 0.8rem;
+    border-radius: 0.8rem;
+    background: var(--sportify-negro-secundario);
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem;
+    border-bottom: var(--sportify-verde) 0.1rem solid;
+    transition: 0.2s all ease-in-out;
+}
+
+
+
+.cronograma-clase ~ .cronograma-clase-today:hover{
+    box-shadow: 0 0 1rem #b0313c;
+    transform: scale(1.1);
+}
+
+.cronograma-clase:hover{
+    box-shadow: 0 0 1rem var(--sportify-verde);
+    transform: scale(1.1);
+}
+
+.cronograma-clase-full{
+    border-bottom: #31b068 0.1rem solid;
+}
+
+.cronograma-clase-full:hover{
+    box-shadow: 0 0 1rem #31b068;
+}
+
+.cronograma-clase-today{
+    border-bottom: #b0313c 0.1rem solid;
+}
+
+.cronograma-clase-today:hover{
+    box-shadow: 0 0 1rem #b0313c;
+}
+
+/* PIN */
+
+.cronograma-pin{
+    position: absolute;
+    top: -1.2rem;
+    right: -0.8rem;
+    height: 1.5rem;
+    width: 1.5rem;
+    border-radius: 100%;
+    background: red;
+    box-shadow: -0.5rem -0.5rem 1rem black inset;
+    transform: rotateX(45deg) rotateY(45deg) rotateZ(350deg) scale(0.7);
+}
+
+.cronograma-pin::after{
+    content: "";
+    position: absolute;
+    top: 1.5rem;
+    right: 0.4rem;
+    height: 0.6rem;
+    width: 3rem;
+    border-radius: 0 100% 100% 0;
+    background: red;
+    transform: rotateZ(315deg) rotateY(0deg);
+    box-shadow: -0.1rem -0.1rem 0.6rem black inset;
+}
+
+.cronograma-pin::before{
+    content: "";
+    position: absolute;
+    top: 0.4rem;
+    left: -1rem;
+    width: 0.1rem;
+    border-radius: 2rem;
+    height: 4rem;
+    background: gray;
+    transform: rotateX(0deg) rotateZ(45deg);
+}
+
+/* DENTRO DEL CONTENEDOR CLASE */
+
+.cronograma-actividad{
+    background: linear-gradient(0deg, var(--sportify-verde-secundario) , var(--sportify-verde));
+    margin: 0;
+    background-clip: text;
+    text-transform: uppercase;
+    font-size: 1rem;
+    color: transparent;
+}
+
+.cronograma-fecha-container{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.cronograma-fecha{
+    color: dimgray;
+    text-transform: capitalize;
+    font-size: 0.8rem;
+}
+
+.cronograma-descripcion{
+    color: white;
+    width: 100%;
+    font-size: 0.8rem;
+    height: 2.7rem;
+    overflow:hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+/* BOTON */
+
+.cronograma-boton-container{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+.cronograma-boton{
+    background: linear-gradient(-90deg, var(--sportify-verde), var(--sportify-verde-secundario));
+    border: none;
+    padding: 0.3rem 0.8rem;
+    cursor: pointer;
+    border-radius: 0.4rem;
+    transition: 0.2s all ease-in-out;
+}
+
+.cronograma-boton:hover{
+    transform: scale(1.1);
+    background: linear-gradient(-90deg, #65d62f, #3f8a16);
+    box-shadow: 0 0 1rem var(--sportify-verde-secundario);
+}
+
+.cronograma-boton-full{
+    background: linear-gradient(-90deg, #31b068, #1d683d);
+    
+}
+
+.cronograma-boton-full:hover{
+    background: linear-gradient(-90deg, #35e17e, #1d9553);
+    box-shadow: 0 0 1rem #31b068;
+}
+
+.cronograma-boton-today{
+    background: linear-gradient(-90deg, #b0313c, #7e2227);
+}
+
+.cronograma-boton-today:hover{
+    background: linear-gradient(-90deg, #e32e3d, #9f1b22);
+    box-shadow: 0 0 1rem #7e2227;
+}
+
+@media only screen and (max-width: 1280px) {
+    main{
+        flex-direction: column;
+        flex-flow: column-reverse;
+    }
+}
