@@ -122,15 +122,12 @@ export default function EditarClase() {
             )}
 
             <form onSubmit={handleEditarclase} className ="editar-clase">
-                <select name="nombreActividad" value={Clase.nombreActividad} onChange={handleactualizar}>
-                    <option value="" disabled>Seleccione una actividad...</option>
-                    {Actividad.map(act => (
-                        <option key={act} value={act}>{act}</option>
-                    ))}
-                </select>
+                <article name="nombreActividad" value={Clase.nombreActividad} readOnly>
+                    <input type="text" value={Clase.nombreActividad} readOnly name="nombreActividad" />
+                </article>
 
                 <article className='descripcion'>   
-                    <input type="text" placeholder="Descripción" value={Clase.descripcion} onChange={handleactualizar} name="descripcion" />
+                    <input type="text" placeholder="Descripción" value={Clase.descripcion} name="descripcion" />
                 </article> 
 
                 <article className='precio'>

@@ -4,6 +4,7 @@ using Sportify.Server.Models;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Repository;
 using Sportify.Server.Enums;
+using Sportify.Server.Service;
 
 namespace Sportify.Server.Controllers;
 
@@ -12,11 +13,15 @@ namespace Sportify.Server.Controllers;
 public class ClaseController : ControllerBase
 {
     private readonly ClassRepo _classRepo;
+    private readonly UsuarioRepo _usuariorepo;
+    private readonly EmailService _email;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController( ClassRepo classRepo)
+    public ClaseController( ClassRepo classRepo, UsuarioRepo usuariorepo,EmailService email)
     {
         _classRepo = classRepo;
+        _usuariorepo= usuariorepo;
+        _email= email;
     }
 
     [HttpPost("crearClase")]
@@ -24,7 +29,9 @@ public class ClaseController : ControllerBase
     {
         try {
          var clases= _classRepo.ClasesCronogramaActivas();
-        var claseincompatibles = clases.FirstOrDefault(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora && c.UsuarioId == claseCronograma.UsuarioId);
+         TimeOnly limiteInferior = claseCronograma.Hora.AddHours(-1);
+         TimeOnly limiteSuperior = claseCronograma.Hora.AddHours(1);
+         var claseincompatibles = clases.FirstOrDefault(c => c.Dia == claseCronograma.Dia && c.UsuarioId == claseCronograma.UsuarioId && c.Hora >= limiteInferior && c.Hora <= limiteSuperior);
         if (claseincompatibles != null)
         {
             return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
@@ -49,6 +56,13 @@ public class ClaseController : ControllerBase
                 AgregarClaseReal(nuevaClase);
             }
         }
+            Usuario profe= _usuariorepo.getUsuario(claseCronograma.UsuarioId);
+           try{ _email.mandarMensajeBienvenida(profe.Email, profe.Nombre,profe.Apellido,claseCronograma.Dia,claseCronograma.Hora);}
+           catch(Exception)
+            {
+                Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
+            }
+
         return Ok(new { mensaje = "Clase creada exitosamente" });
         }
         catch  (Exception ex)

@@ -31,4 +31,8 @@ public class UsuarioRepo
          _context.SaveChanges();
 
     }
+    public Usuario getUsuario(int id)
+    {
+        return _context.Usuarios.Wherw(u => u.Id = id);
+    }
 }

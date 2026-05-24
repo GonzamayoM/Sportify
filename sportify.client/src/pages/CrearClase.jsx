@@ -98,13 +98,13 @@ export default function CrearClase() {
     const CargarClase = async () => {
         try {
              await crearClase(Clase); // Llama a la función para crear la clase en el backen
-             setMensaje('clase creada con éxito!');
+             setMensaje('clase creada exitosamente');
              setTimeout(() => {
                 Navigate("/"); 
             }, 2000);
             }
             catch (error) {
-                setMensaje("profesor ocupado");
+                setMensaje("Error por profesor no disponiblr en la fecha");
                 return;
             }} 
             CargarClase();  
