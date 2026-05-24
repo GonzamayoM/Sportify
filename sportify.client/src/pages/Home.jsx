@@ -87,7 +87,7 @@ const Home = () => {
                     </article>
                     <article className="class-card">
                         <h3>Yoga</h3>
-                        <p>A través de posturas, respiración y mditación, buscamos el bienestar integral, la flexibilidad, la fuerza y la reducción del estrés.</p>
+                        <p>A través de posturas, respiración y meditación, buscamos el bienestar integral, la flexibilidad, la fuerza y la reducción del estrés.</p>
                         <div className="hero-images-group">
                           <img src={yogaPersonas} alt="Entrenamiento Sportify" className="home-img" />
                           <img src={yogaPersonas2} alt="Entrenamiento Sportify" className="home-img" />
