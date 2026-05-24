@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { LoginUser } from '../services/apiService';
 import { jwtDecode } from 'jwt-decode'; // Importamos el decodificador
 import '../Styles/FormularioLogin.css';
+import logoSportify from '../assets/logoSportify.png';
+
 
 const FormularioLogin = () => {
     const[formData, setFormData] = useState({
@@ -69,6 +71,9 @@ const FormularioLogin = () => {
 
     return (
         <div className="login-form-container">
+            <div className="logo-container">
+                <img src={logoSportify} alt="Sportify Logo" className="form-logo" />
+            </div>
             <h2>Iniciar Sesión</h2>
 
             {mensaje && (
@@ -116,7 +121,7 @@ const FormularioLogin = () => {
             </form>
             
             <p className="switch-auth">
-                ¿No tenés cuenta? <span onClick={() => navigate('/register')}>Registrate acá</span>
+                ¿No tenés cuenta? <span onClick={() => navigate('/registro')}>Registrate acá</span>
             </p>
         </div>
     );

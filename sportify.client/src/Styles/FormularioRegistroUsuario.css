@@ -125,6 +125,20 @@
     color: #FFFFFF;
 }
 
+/* Contenedor del logo para centrarlo */
+.logo-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 0.25rem; /* Espacio de 16px antes del título h2 */
+}
+
+/* Estilo de la imagen del logo */
+.form-logo {
+    width: 10rem; /* Equivale a 150px de ancho, un tamaño fino y prolijo */
+    height: auto;    /* Mantiene la proporción perfecta de la mancuerna */
+    object-fit: contain;
+}
+
 /* Animación suave para la aparición de la tarjeta */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(1.25rem); } /* 20px */

@@ -105,6 +105,20 @@
     text-decoration: underline;
 }
 
+/* Contenedor del logo para centrarlo */
+.logo-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem; /* Espacio de 16px antes del título h2 */
+}
+
+/* Estilo de la imagen del logo */
+.form-logo {
+    width: 12rem; /* Equivale a 150px de ancho, un tamaño fino y prolijo */
+    height: auto;    /* Mantiene la proporción perfecta de la mancuerna */
+    object-fit: contain;
+}
+
 /* Animación de entrada */
 @keyframes fadeInLogin {
     from { opacity: 0; transform: translateY(1.25rem); }

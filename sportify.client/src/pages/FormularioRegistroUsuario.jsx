@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Registrar } from '../services/apiService';
 import '../Styles/FormularioRegistroUsuario.css';
-
+import logoSportify from '../assets/logoSportify.png';
 
 
 const FormularioRegistroUsuario = () => {
@@ -61,7 +61,7 @@ const FormularioRegistroUsuario = () => {
         }
 
         if (formData.contraseña.length < 6) {
-            setMensaje('La contraseña debe tener al menos 6 caracteres');
+            setMensaje('La contraseña debe tener al menos 6 caracteres.');
             return false;
         }
 
@@ -127,6 +127,9 @@ const FormularioRegistroUsuario = () => {
 
     return (
         <div className="registrar-usuario-form">
+            <div className="logo-container">
+                <img src={logoSportify} alt="Sportify Logo" className="form-logo" />
+            </div>
             <h2>Registro de Usuario</h2>
 
             {/* Mostramos el mensaje general si tiene texto */}
@@ -209,7 +212,7 @@ const FormularioRegistroUsuario = () => {
 
                 {/* Campo: Planilla (Archivo) */}
                 <div className="form-group">
-                    <label htmlFor="planilla">Planilla</label>
+                    <label htmlFor="planilla">Certificado médico</label>
                     <input 
                         type="file" 
                         id="planilla" 
