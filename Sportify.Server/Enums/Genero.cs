@@ -1,7 +1,7 @@
 namespace Sportify.Server.Enums;
 
 public enum Genero{
-    hombre,
-    mujer,
+    femenino,
+    masculino,
     otro
 }

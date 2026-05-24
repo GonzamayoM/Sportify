@@ -18,17 +18,30 @@ builder.Services.AddDbContext<SportifyDB>(options =>
 builder.Services.AddIdentity<Sportify.Server.Models.Usuario, Microsoft.AspNetCore.Identity.IdentityRole<int>>(options =>
 {
     options.Password.RequiredLength = 6;
-
     options.Password.RequireDigit = false;
     options.Password.RequireLowercase = false;
     options.Password.RequireUppercase = false;
     options.Password.RequireNonAlphanumeric = false;
-
     options.Password.RequiredUniqueChars = 0;
 })
     .AddEntityFrameworkStores<SportifyDB>()
     .AddDefaultTokenProviders();
 
+// 1. UNIFICAMOS CORS: Ponemos todas tus URLs posibles (con HTTP y HTTPS)
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp", policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:50199", 
+                "https://localhost:50199", // El de tu captura actual
+                "http://localhost:5173",  // Por si volvés a usar Vite común
+                "http://localhost:3000"
+              ) 
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
 builder.Services.AddAuthentication(options =>
 {
@@ -53,43 +66,28 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddScoped<Sportify.Server.Services.EmailService>();
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("EnableReact", app =>
-    {
-        app.WithOrigins("http://localhost:3000", "http://localhost:5173") // Puertos del front
-           .AllowAnyHeader()
-           .AllowAnyMethod();
-    });
-});
-
 // Añade los controladores
 builder.Services.AddControllers();
 
-// Comienza a construir CORTE minecraft
 var app = builder.Build();
 
 
+// 1. SIEMPRE PRIMERO: Ataja el Preflight del navegador y le clava las cabeceras CORS
+app.UseCors("AllowReactApp"); 
+
+// 2. Redirección y archivos estáticos
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+// 3. Enrutamiento
 app.UseRouting();
 
-app.UseCors("EnableReact");
-
-// Redirige el http -> https
-app.UseHttpsRedirection();
-
-// Para la autentiicacion
-app.UseAuthorization();
-
-// Habilita los controllers
-app.MapControllers();
-
-// Si no encuentra un endpoint, es redirigido a esta pagina, ver a futuro
-app.MapFallbackToFile("/index.html");
-
+// 4. Seguridad (Primero quién sos, después qué podés hacer)
 app.UseAuthentication();
 app.UseAuthorization();
 
+// 5. Mapeo de endpoints finales
+app.MapControllers();
+app.MapFallbackToFile("/index.html");
+
 app.Run();
-
-
-

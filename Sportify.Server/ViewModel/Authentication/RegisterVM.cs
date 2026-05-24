@@ -25,9 +25,11 @@ namespace Sportify.Server.ViewModel.Authentication
         public string ContraseniaConfirmada { get; set; }
 
         [Required(ErrorMessage = "El género es obligatorio.")]
-        public Genero genero { get; set; }
+        public Genero Genero { get; set; }
 
         [Required(ErrorMessage = "La fecha de nacimiento es obligatoria.")]
+        [DataType(DataType.Date)]
+        [DisplayFormat(ApplyFormatInEditMode = true, DataFormatString = "{0:yyyy-MM-dd}")]
         public DateTime Nacimiento { get; set; }
     }
 }

@@ -16,7 +16,7 @@ using System.Security.Cryptography;
 
 namespace Sportify.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("/[controller]")]
     [ApiController]
 
     public class AuthController : ControllerBase
@@ -59,17 +59,17 @@ namespace Sportify.Controllers
             var extension = Path.GetExtension(request.Planilla.FileName).ToLower();
             if (!allowedExtensions.Contains(extension))
             {
-                return BadRequest(new { message = "Formato de archivo no permitido. Solo se permiten PDF, JPG y PNG." });
+                return BadRequest(new { message = "Archivo no permitido. Solo se permiten PDF, PNG y JPG." });
             }
 
             // Valido que la primera contraseña coincida con la contraseña confirmada.
             if (request.Contrasenia != request.ContraseniaConfirmada)
             {
-                return BadRequest(new { message = "Las contraseñas ingresadas no coinciden." });
+                return BadRequest(new { message = "Las contraseñas no coinciden." });
             }
 
             // Valido que la contraseña tenga como mínimo 6 caracteres.
-            if (request.Contrasenia.Length <= 6)
+            if (request.Contrasenia.Length < 6)
             {
                 return BadRequest(new { message = "La contraseña debe tener al menos 6 caracteres." });
             }
@@ -77,7 +77,7 @@ namespace Sportify.Controllers
             // Valido que la edad corresponda a una persona mayor de 12 años.
             var today = DateTime.Today;
             var age = today.Year - request.Nacimiento.Year;
-            if (age < 12) // Arreglar! Para tener en cuenta mes y día.
+            if (request.Nacimiento.Date > today.AddYears(-age)) // Si la fecha de nacimiento es mayor a la fecha actual menos la edad calculada, entonces no tiene la edad mínima requerida.
             {
                 return BadRequest(new { message = "Debes tener al menos 12 años para registrarte." });
             }
@@ -90,7 +90,7 @@ namespace Sportify.Controllers
                 Apellido = request.Apellido,
                 Planilla = request.Planilla.FileName,
                 Nacimiento = request.Nacimiento,
-                Genero = request.genero,
+                Genero = request.Genero,
                 Rol = Rol.usuario
             };
 
@@ -142,12 +142,12 @@ namespace Sportify.Controllers
             var user = await _userManager.FindByEmailAsync(request.Email);
 
             if (user == null)
-                return BadRequest(new { message = "Usuario no encontrado" });
+                return BadRequest(new { message = "La contraseña o el correo ingresado es incorrecto" });
 
             var passwordCheck = await _userManager.CheckPasswordAsync(user, request.Contrasenia);
 
             if (!passwordCheck)
-                return BadRequest(new { message = "Contraseña incorrecta" });
+                return BadRequest(new { message = "La contraseña o el correo ingresado es incorrecto" });
 
             var tokenValue = await GenerateJwtToken(user);
             return Ok(tokenValue);
