@@ -2,7 +2,7 @@
 import React, { useState , useEffect } from 'react';
 import { getProfesores } from '../services/apiService';
 import { crearClase } from '../services/apiService';
-import '../Style/CrearClase.css'; 
+import '../assets/styles/CrearClase.css'; 
 import { useNavigate } from 'react-router-dom';
 import { getDias, getActividades } from '../services/apiService';
 export default function CrearClase() {

@@ -1,7 +1,10 @@
-﻿main{
+﻿.main-cronograma{
+    width: 100%;
+    min-height: 100vh;
     padding: 2.5rem;
     display: flex;
     justify-content: space-evenly;
+    margin-bottom: 2.5rem;
 }
 
 /* PROXIMAS CLASES */

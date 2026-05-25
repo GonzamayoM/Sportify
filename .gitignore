@@ -38,3 +38,5 @@ sportify.client/package-lock.json
 sportify.client/package.json
 sportify.client/sportify.client.esproj
 Sportify.Server/Sportify.Server.csproj
+/node_modules
+/Sportify.Server/Migrations

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { editarClase, getProfesores, getClase, getDias, getActividades } from '../services/apiService';
-import '../Style/EditarClase.css';
+import '../assets/styles/EditarClase.css';
 
 export default function EditarClase() {
     const [mensaje, setMensaje] = useState('');

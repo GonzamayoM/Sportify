@@ -29,7 +29,7 @@ builder.Services.AddIdentity<Sportify.Server.Models.Usuario, Microsoft.AspNetCor
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowReactApp", policy =>
+    options.AddPolicy("EnableReact", policy =>
     {
         policy.WithOrigins("https://localhost:50199") // Puertos del front
            .AllowAnyHeader()
@@ -93,6 +93,7 @@ var app = builder.Build();
 
 app.UseRouting();
 
+app.UseCors("EnableReact");
 // 4. Seguridad (Primero quién sos, después qué podés hacer)
 app.UseAuthentication();
 // Redirige el http -> https
@@ -104,7 +105,6 @@ app.UseAuthorization();
 // 5. Mapeo de endpoints finales
 app.MapControllers();
 
-app.UseCors("EnableReact");
 
 // Si no encuentra un endpoint, es redirigido a esta pagina, ver a futuro
 app.MapFallbackToFile("/index.html");

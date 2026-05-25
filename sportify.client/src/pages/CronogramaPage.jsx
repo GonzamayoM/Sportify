@@ -66,7 +66,7 @@ export default function CronogramaPage() {
     }, [actividad, disponibles, semanal]);
     
     return(
-        <>
+        <div className={"main-cronograma"}>
             <section className={"proximas-container"}>
                 <ProximasClasesComponent/>
             </section>
@@ -152,7 +152,7 @@ export default function CronogramaPage() {
                     }
                 </article>
             </section>
-        </>
+        </div>
     )
     
 }

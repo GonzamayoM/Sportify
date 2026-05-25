@@ -1,7 +1,7 @@
-import '../style/Footer.css'
+import '../assets/styles/Footer.css'
 import React from "react";
 import { FaInstagram, FaEnvelope, FaWhatsapp } from 'react-icons/fa'
-import miLogo from '../assets/imageSportify.png';
+import miLogo from '../assets/img/imageSportify.png';
 import { useNavigate } from 'react-router-dom';
 
 function Footer() {

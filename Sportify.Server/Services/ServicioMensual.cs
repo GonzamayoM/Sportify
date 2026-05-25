@@ -2,7 +2,7 @@ using Sportify.Server.Context;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
-namespace Sportify.Server.Service;
+namespace Sportify.Server.Services;
 public class ServicioMensual
 {
     private SportifyDB _context;

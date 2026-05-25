@@ -1,10 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Repositories;
-using Sportify.Server.Context;
 using Sportify.Server.Models;
-using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Enums;
-using Sportify.Server.Service;
+using Sportify.Server.Repository;
+using Sportify.Server.Services;
 
 namespace Sportify.Server.Controllers;
 
@@ -43,10 +42,11 @@ public class ClaseController : ControllerBase
 
     // Utilizado para testear
     
+    /*
     [HttpPost]
     public async Task<IActionResult> CrearClase()
     {
-        ClaseCronograma id = _claseRepo.AddUsuario();
+        /*ClaseCronograma id = _claseRepo.AddUsuario();#1#
         
         _claseRepo.crearclasepqelwachindeemiliotardaunabanda(new ClaseReal
         {
@@ -129,7 +129,7 @@ public class ClaseController : ControllerBase
         });
 
         return Ok();
-    }
+    }*/
 
 
 

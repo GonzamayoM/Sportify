@@ -1,9 +1,5 @@
 using Quartz;
-using System;
-using System.Threading.Tasks;
-using System.Xml.Serialization;
-using Sportify.Server.Controllers;
-using Sportify.Server.Service;
+using Sportify.Server.Services;
 namespace Sportify.Server.Job;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
