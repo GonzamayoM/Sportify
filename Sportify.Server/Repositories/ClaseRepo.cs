@@ -99,7 +99,7 @@ public class ClaseRepo
         {
             Rol = Rol.admin,
             Nacimiento = DateTime.Now,
-            Genero = Genero.hombre,
+            Genero = Genero.masculino,
             Eliminado = false
         };
         

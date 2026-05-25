@@ -1,17 +1,17 @@
 // Importar el Nav-bar, Header y Footer!!!
 import { useNavigate } from 'react-router-dom';
-import '../Styles/Home.css';
+import '../assets/styles/Home.css';
 // Imágenes.
-import funcional1 from '../assets/funcional1.jpg';
-import PersonaCelu1 from '../assets/PersonaCelu1.webp';
-import personas1 from '../assets/personas1.jpg';
-import pilates1 from '../assets/pilates1.jpg';
-import pilatesPersonas from '../assets/pilatesPersonas.webp';
-import sede1 from '../assets/sede1.jpg';
-import sede2 from '../assets/sede2.jpg';
-import yogaPersonas from '../assets/yogaPersonas.jpg';
-import yogaPersonas2 from '../assets/yogaPersonas2.avif';
-import funcional2 from '../assets/funcional2.jpg';
+import funcional1 from '../assets/img/funcional1.jpg';
+import PersonaCelu1 from '../assets/img/PersonaCelu1.webp';
+import personas1 from '../assets/img/personas1.jpg';
+import pilates1 from '../assets/img/pilates1.jpg';
+import pilatesPersonas from '../assets/img/pilatesPersonas.webp';
+import sede1 from '../assets/img/sede1.jpg';
+import sede2 from '../assets/img/sede2.jpg';
+import yogaPersonas from '../assets/img/yogaPersonas.jpg';
+import yogaPersonas2 from '../assets/img/yogaPersonas2.avif';
+import funcional2 from '../assets/img/funcional2.jpg';
 
 const Home = () => {
   const navigate = useNavigate();

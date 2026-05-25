@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Registrar } from '../services/apiService';
-import '../Styles/FormularioRegistroUsuario.css';
-import logoSportify from '../assets/logoSportify.png';
+import '../assets/styles/FormularioRegistroUsuario.css';
+import logoSportify from '../assets/img/logoSportify.png';
 
 
 const FormularioRegistroUsuario = () => {

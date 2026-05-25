@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LoginUser } from '../services/apiService';
 import { jwtDecode } from 'jwt-decode'; // Importamos el decodificador
-import '../Styles/FormularioLogin.css';
-import logoSportify from '../assets/logoSportify.png';
+import '../assets/styles/FormularioLogin.css';
+import logoSportify from '../assets/img/logoSportify.png';
 
 
 const FormularioLogin = () => {
