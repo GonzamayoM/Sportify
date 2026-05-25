@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Sportify.Server.Repositories;
+using Quartz;
+using Sportify.Server.Job;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,14 +58,36 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-builder.Services.AddScoped<Sportify.Server.Services.EmailService>();
 
-builder.Services.AddControllers();
-
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    // Esto le da a C# el superpoder de entender Enums en formato de texto ("Lunes", "Yoga", etc.)
+    options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+});
 
 builder.Services.AddScoped<ClaseRepo>();
 builder.Services.AddScoped<TurnoRepo>();
+builder.Services.AddScoped<Sportify.Server.Services.EmailService>();
+builder.Services.AddScoped<Sportify.Server.Repository.UsuarioRepo>();
+builder.Services.AddScoped<Sportify.Server.Services.ServicioMensual>();
 
+builder.Services.AddQuartz(q =>
+{
+    var jobKey = new JobKey("TareaMensual");
+    
+    // Registramos el Job
+    q.AddJob<TareaMensualJob>(opts => opts.WithIdentity(jobKey));
+    
+    // Creamos el Trigger para que se ejecute el día 1 de cada mes a las 00:00:00
+    q.AddTrigger(opts => opts
+        .ForJob(jobKey)
+        .WithIdentity("TareaMensual-trigger")
+        .WithCronSchedule("0 0 0 1 * ?")); 
+});
+
+// Agregamos Quartz como un servicio en segundo plano
+builder.Services.AddQuartzHostedService(q => q.WaitForJobsToComplete = true);
+// Comienza a construir CORTE minecraft
 var app = builder.Build();
 
 
@@ -71,10 +95,18 @@ app.UseRouting();
 
 // 4. Seguridad (Primero quién sos, después qué podés hacer)
 app.UseAuthentication();
+// Redirige el http -> https
+app.UseHttpsRedirection();
+
+// Para la autentiicacion
 app.UseAuthorization();
 
 // 5. Mapeo de endpoints finales
 app.MapControllers();
+
+app.UseCors("EnableReact");
+
+// Si no encuentra un endpoint, es redirigido a esta pagina, ver a futuro
 app.MapFallbackToFile("/index.html");
 
 app.Run();

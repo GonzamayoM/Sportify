@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Sportify.Server", "Sportify.Server\Sportify.Server.csproj", "{EDF7ED27-A069-7AC8-14A4-F92187715F3E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EDF7ED27-A069-7AC8-14A4-F92187715F3E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EDF7ED27-A069-7AC8-14A4-F92187715F3E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EDF7ED27-A069-7AC8-14A4-F92187715F3E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EDF7ED27-A069-7AC8-14A4-F92187715F3E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {288E21C2-515A-452A-890D-220975DC831E}
+	EndGlobalSection
+EndGlobal

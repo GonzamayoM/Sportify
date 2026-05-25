@@ -21,6 +21,14 @@ public class Usuario : IdentityUser<int> {
 
     public Rol Rol { get; set; }
     public Genero Genero { get; set; }
-
+    public Usuario(string nombre, string email, string contrasenia, Rol rol, Genero genero)
+    {
+        Nombre = nombre;
+        Apellido= "hola";
+        Email = email;
+        Contrasenia = contrasenia;
+        Rol = rol;
+        Genero = genero;
+    }
 }
 

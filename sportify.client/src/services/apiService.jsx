@@ -30,3 +30,43 @@ export const getProximasClases = (idUsuario) => api.get(`/turno/proximos/${idUsu
 
 
 export const createClass = () => api.post("/Clase");
+// 1. OBTENER PROFESORES
+export const getProfesores = async () => {
+    const response = await api.get('/profesor/profesores');
+    return response.data; // Extraemos la info real del cascarón de Axios
+};
+
+// 2. OBTENER DÍAS
+export const getDias = async () => {
+    const response = await api.get('/enum/getDias');
+    return response.data;
+};
+
+// 3. OBTENER ACTIVIDADES
+export const getActividades = async () => {
+    const response = await api.get('/enum/getActividades');
+    return response.data;
+};
+
+// 4. OBTENER CLASE POR ID
+export const getClase = async (id) => {
+    const response = await api.get(`/clase/${id}`);
+    return response.data;
+};
+
+// 5. CREAR CLASE
+// (Para POST y PUT a veces devolvemos todo el response por si necesitamos ver el status)
+export const crearClase = async (datosClase) => {
+    const response = await api.post('/clase/crearClase', datosClase);
+    return response.data; 
+};
+
+// 6. EDITAR CLASE
+export const editarClase = async (datosClase) => {
+    const response = await api.put('/clase/editar', datosClase);
+    return response.data;
+};
+// Aca van los endpoints que llamamos desde las paginas. Por ejemplo:
+//
+// Registra el usuario con los datos pasados
+// export const registerUser = (userData) => api.post('/registro', userData);

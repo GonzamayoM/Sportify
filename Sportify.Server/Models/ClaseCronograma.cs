@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Sportify.Server.Enums;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Sportify.Server.Models;
 public class ClaseCronograma{
@@ -19,5 +20,27 @@ public class ClaseCronograma{
     
     [ForeignKey(nameof(UsuarioId))]
     public Usuario? Usuario { get; set; }
-
-}
+    
+    public ClaseCronograma(int cupo, string descripcion, string nombreActividad, double precio, TimeOnly hora, Dia dia, int usuarioId)
+    {
+        Cupo = cupo;
+        Descripcion = descripcion;
+        NombreActividad = nombreActividad;
+        Precio = precio;
+        Hora = hora;
+        Dia = dia;
+        UsuarioId = usuarioId;
+    }
+    public ClaseCronograma(int cupo, string descripcion, string nombreActividad, double precio, TimeOnly hora, Dia dia)
+    {
+        Cupo = cupo;
+        Descripcion = descripcion;
+        NombreActividad = nombreActividad;
+        Precio = precio;
+        Hora = hora;
+        Dia = dia;
+    }
+    public ClaseCronograma() { }
+    
+        
+    }

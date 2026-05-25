@@ -1,0 +1,175 @@
+
+import React, { useState , useEffect } from 'react';
+import { getProfesores } from '../services/apiService';
+import { crearClase } from '../services/apiService';
+import '../Style/CrearClase.css'; 
+import { useNavigate } from 'react-router-dom';
+import { getDias, getActividades } from '../services/apiService';
+export default function CrearClase() {
+    const [Clase, setClase] = useState({
+        nombreActividad: "",
+        descripcion: "",
+        precio: "",
+        cupo: "",
+        dia: "",
+        hora: "",
+        usuarioId:""
+    });
+    // estado para mostrar mensajes
+    const [mensaje, setMensaje] = useState('');
+    // etado para los usuarios que son profesores, es un vector y permite mostrar un dropdown con los profesores disponibles
+    const [Profesores, setProfesores] = useState([]); 
+    //estados para los dias y actividade, mas facil ya estan definidos
+    const [Dias, setDias] = useState([]);
+    const [Actividad, setActividad] = useState([]);
+    const Navigate = useNavigate();
+    //carga los profesores disponibles al vector
+    useEffect(() => {
+       const cargarProfesores = async () => {
+        try {
+            const datos = await getProfesores(); 
+            setProfesores(datos); 
+        } catch(error) {
+            setMensaje('Error al cargar los profesores disponibles.');
+            return;
+        }
+       };
+        cargarProfesores();
+        const cargarDias = async () => {
+            try {
+                const datos = await getDias();
+                setDias(datos);
+            }
+            catch(error){
+                setMensaje('Error al cargar los dias de la semana.');
+                return;
+            }
+        }
+        cargarDias();
+        const cargarActividades = async () => {
+            try {
+                const datos = await getActividades();
+                setActividad(datos);
+            }
+            catch(error){
+                setMensaje('Error al cargar las actividades disponibles.');
+                return;
+            }
+        }
+        cargarActividades();
+    }, []);
+
+    // maneja loccambios en los campos del formulario y actualiza el estado de Clase
+   const handleinsercion = async (e) => {
+        const { name, value } = e.target; 
+        
+        // convierte a num los campos que deben ser numéricos (usuarioId, precio, cupo) y solo si el valor no está vacío
+        const parsedValue = (name === "usuarioId" || name === "precio" || name === "cupo") && value !== "" 
+            ? Number(value) 
+            : value;
+
+        setClase(prevState => ({ ...prevState, [name]: parsedValue }));  // Actualiza el estado de Clase con el nuevo valor
+    }
+    
+    // 
+    const handleCrearclase = async (e) => {
+        e.preventDefault();
+    
+        if (!Clase.nombreActividad || !Clase.descripcion || !Clase.dia || !Clase.hora || !Clase.usuarioId) {
+            setMensaje('Por favor, complete todos los campos.');
+            return;
+        }
+        if (Clase.precio <= 0 ) {
+            setMensaje('El precio no puede ser negativo.');
+            return;
+        }
+        if (Clase.cupo <= 0 ) {
+            setMensaje('El cupo no puede ser negativo.');
+            return;
+        }
+        // validacion de la hora (Para TimeOnly en C#)
+    // Este Regex verifica el formato HH:mm en 24 horas (ej. "09:30" o "14:45")
+    const regexHora = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
+     
+    if (!regexHora.test(Clase.hora)) {
+        setMensaje('La hora ingresada no es válida. Use el formato HH:MM (ej. 14:30).');
+        return;
+    }
+    const CargarClase = async () => {
+        try {
+             await crearClase(Clase); // Llama a la función para crear la clase en el backen
+             setMensaje('clase creada exitosamente');
+             setTimeout(() => {
+                Navigate("/"); 
+            }, 2000);
+            }
+            catch (error) {
+                setMensaje("Error por profesor no disponiblr en la fecha");
+                return;
+            }} 
+            CargarClase();  
+    }
+    
+   return (
+        <div className = "creat-clase-page">
+            <article className='sportify'> Sportify </article>
+                <div className='mensaje'>
+                    <strong>{mensaje}</strong>
+                </div>
+            <form onSubmit={handleCrearclase} className ="creat-clase">
+                <select name="nombreActividad" value={Clase.nombreActividad} onChange={handleinsercion}>
+                    <option value="" disabled>Seleccione una actividad...</option>
+                    {Actividad?.map(act => (
+                        <option key={act} value={act}>
+                            {act}
+                        </option>
+                    ))}
+                </select>
+                <article className='descripcion'>   
+                <input type="text" placeholder="Descripción" value={Clase.descripcion} onChange={handleinsercion} name="descripcion" />
+                </article> 
+                 <article className='precio'>
+                <input type="number" placeholder="Precio" value={Clase.precio} onChange={handleinsercion} name="precio" />
+                </article>
+                    <article className='cupo'>
+                <input type="number" placeholder="Cupo" value={Clase.cupo} onChange={handleinsercion} name="cupo" />
+                </article>
+                {/* opciones de dias */}
+                <select name="dia" value={Clase.dia} onChange={handleinsercion} >
+                    <option value="" disabled>Seleccione un día...</option>
+                    {Dias?.map(dia => (
+                        <option key={dia} value={dia}>
+                            {dia}
+                        </option>
+                    ))}
+                </select>
+                {/* valida el formato de la hora con type="time" para que el usuario solo pueda ingresar horas válidas */}
+                <article className='hora'>
+                <input 
+                    type="time" 
+                    placeholder="Hora" 
+                    value={Clase.hora} 
+                    onChange={handleinsercion} 
+                    name="hora" 
+                    style={{ padding: '5px' }}
+                />
+                </article>
+                {/* seleccionar el profesor actualiza automáticamente Clase.usuarioId */}
+                <select name="usuarioId" value={Clase.usuarioId} onChange={handleinsercion} >
+                    <option value="" disabled>Seleccione un Profesor</option>
+                {Profesores?.length === 0 && (
+                        <option value="" disabled>No hay profesores disponibles</option>
+                    )}
+                    {Profesores.map(Profesor => (
+                        <option key={Profesor.id} value={Profesor.id}>
+                             {Profesor.nombre} {Profesor.apellido}
+                        </option>
+                    ))}
+                </select>
+                
+                <button className='boton-crear' type='submit'>Crear Clase</button>
+            </form>
+            <button className='boton-volver' onClick={() => Navigate("/")}>Volver al Inicio</button>
+        </div>
+    )
+}
