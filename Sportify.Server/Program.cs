@@ -16,6 +16,7 @@ builder.Services.AddScoped<Sportify.Server.Repository.ClassRepo>();
 builder.Services.AddScoped<Sportify.Server.Service.ServicioMensual>();
 builder.Services.AddScoped<Sportify.Server.Service.EmailService>();
 
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("EnableReact", app =>

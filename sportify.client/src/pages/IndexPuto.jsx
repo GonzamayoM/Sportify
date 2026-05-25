@@ -5,7 +5,6 @@ export default function IndexPuto() {
   const navigate = useNavigate();
 
   return (
-    // Envolvemos todo en un solo div principal
     <div className="IndexPuto" style={{ textAlign: "center", marginTop: "50px" }}>
       <h1>¡Hello world!</h1>
       <p>Bienvenido al índice básico</p>

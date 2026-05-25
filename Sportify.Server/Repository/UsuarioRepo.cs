@@ -18,7 +18,6 @@ public class UsuarioRepo
         {
             agregar();
         }
-       
        return _context.Usuarios.Where(u => !u.Eliminado && u.Rol == Rol.profe ).ToList();
     }
     private void agregar(){

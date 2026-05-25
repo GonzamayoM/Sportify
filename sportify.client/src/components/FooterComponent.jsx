@@ -18,7 +18,7 @@ function Footer() {
                 </button>
                 
                 <div className="footer-socials">
-                    {/* 2. Cambiamos los <a> internos por <span> */}
+                    
                     <a href="https://instagram.com/sportifylaplata" target="_blank" rel="noopener noreferrer" className="social-link1">
                        <span className='letra'>sportifylaplata </span><FaInstagram />
                     </a>

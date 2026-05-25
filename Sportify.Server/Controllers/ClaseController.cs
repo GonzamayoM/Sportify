@@ -25,7 +25,7 @@ public class ClaseController : ControllerBase
     }
 
     [HttpPost("crearClase")]
-    public IActionResult CrearClase([FromBody] ClaseCronograma claseCronograma)
+    public async Task<IActionResult> CrearClase([FromBody] ClaseCronograma claseCronograma)
     {
         try {
          var clases= _classRepo.ClasesCronogramaActivas();
@@ -57,7 +57,8 @@ public class ClaseController : ControllerBase
             }
         }
             Usuario profe= _usuariorepo.getUsuario(claseCronograma.UsuarioId);
-           try{ _email.mandarMensajeClaseAsignada(profe.Email, profe.Nombre,profe.Apellido,claseCronograma.Dia,claseCronograma.Hora);}
+           try{ 
+            await _email.mandarMensajeClaseAsignada(profe.Email, profe.Nombre,profe.Apellido,claseCronograma.Dia,claseCronograma.Hora);}
            catch(Exception ex)
             {
                 Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");

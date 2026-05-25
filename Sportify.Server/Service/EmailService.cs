@@ -69,16 +69,15 @@ namespace Sportify.Server.Service
             email.Subject = "Fuiste Asignado a una Clase"; // El asunto del mensaje.
 
             var bodyBuilder = new BodyBuilder();
-            var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
-            var image = bodyBuilder.LinkedResources.Add(rutaLogo);
-            image.ContentId = MimeUtils.GenerateMessageId();
+            //var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+            //var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+            //image.ContentId = MimeUtils.GenerateMessageId();
 
-            
             bodyBuilder.HtmlBody = $@"
                 <h1>Hola {Nombre} {Apellido}, fuiste asignado como profesor a una clase!</h1>
-                <p>El dia {dia} a las {hora}, contamos contigo!.</p>
-                <img src=""cid:{image.ContentId}"" alt='Sportify Logo' width='200' />
-            ";
+                <p>El dia {dia} a las {hora}, contamos contigo!.</p>";
+              //  <img src=""cid:{image.ContentId}"" alt='Sportify Logo' width='200' />
+            //";
 
             email.Body = bodyBuilder.ToMessageBody();
 
