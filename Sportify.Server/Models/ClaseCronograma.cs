@@ -30,6 +30,7 @@ public class ClaseCronograma{
         Hora = hora;
         Dia = dia;
         UsuarioId = usuarioId;
+        Eliminado=false;
     }
     public ClaseCronograma(int cupo, string descripcion, string nombreActividad, double precio, TimeOnly hora, Dia dia)
     {
@@ -39,6 +40,7 @@ public class ClaseCronograma{
         Precio = precio;
         Hora = hora;
         Dia = dia;
+        Eliminado=false;
     }
     public ClaseCronograma() { }
     

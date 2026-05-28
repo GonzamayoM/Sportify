@@ -95,7 +95,7 @@ export default function EditarClase() {
             setMensaje(respuesta.mensaje || "Clase editada con éxito");
             
             setTimeout(() => {
-                navigate("/");//CAMBIAR ESTOOOOOOOOOOOOOOOOOOOOOOO
+                navigate("/Listar-clases");//CAMBIAR ESTOOOOOOOOOOOOOOOOOOOOOOO
             }, 1500);
 
         } catch (error) {
@@ -164,7 +164,7 @@ export default function EditarClase() {
                 <button className='boton-Editar' type='submit'>Guardar Cambios</button>
             </form>
 
-            <button className='boton-volver' onClick={() => navigate("/")}>Volver al Inicio</button>
+            <button className='boton-volver' onClick={() => navigate("/listar-clases")}>Volver Atras</button>
         </div>
     );
 }

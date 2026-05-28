@@ -66,10 +66,12 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 });
 
 builder.Services.AddScoped<ClaseRepo>();
+builder.Services.AddScoped<ClassRepo>();
 builder.Services.AddScoped<TurnoRepo>();
 builder.Services.AddScoped<Sportify.Server.Services.EmailService>();
-builder.Services.AddScoped<Sportify.Server.Repository.UsuarioRepo>();
+builder.Services.AddScoped<Sportify.Server.Repositories.UsuarioRepo>();
 builder.Services.AddScoped<Sportify.Server.Services.ServicioMensual>();
+builder.Services.AddScoped<Sportify.Server.Repositories.ClaseHistorialRepo>();
 
 builder.Services.AddQuartz(q =>
 {

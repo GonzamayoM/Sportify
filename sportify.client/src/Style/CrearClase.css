@@ -1,0 +1,114 @@
+.creat-clase-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #1F1F1F;
+  padding: 1.25rem; /* 20px */
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.sportify {
+  font-size: 3.125rem; /* 50px */
+  color: #5BB031;
+  padding: 1.875rem; /* 30px */
+  font-weight: 700;
+  text-shadow: 0.125rem 0.125rem 0.4375rem #5BB031; /* 2px 2px 7px */
+}
+
+/* Estilos para el mensaje de alerta */
+.mensaje {
+  font-size: 1.5625rem; /* 25px */
+  margin-bottom: 1.25rem; /* 20px */
+  padding: 0.9375rem; /* 15px */
+  background-color: #1F1F1F !important;
+  color: #5BB031 !important;
+  text-align: center;
+}
+
+/* Oculta el contenedor del mensaje si está vacío */
+.mensaje:empty {
+  display: none;
+}
+
+/* El contenedor principal del formulario (estilo Tarjeta) */
+.creat-clase {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9375rem; /* 15px */
+  background: #336518;
+  padding: 1.875rem; /* 30px */
+  border-radius: 0.375rem; /* 6px */
+  box-shadow: 0 0.25rem 0.625rem rgba(0, 0, 0, 0.1); /* 0 4px 10px */
+  width: 100%;
+  max-width: 28.125rem; /* 450px */
+  box-sizing: border-box;
+}
+
+/* Reseteamos los margenes de los article por si acaso */
+.creat-clase article {
+  margin: 0;
+  width: 100%;
+}
+
+/* Estilos compartidos para inputs y selects */
+.creat-clase input,
+.creat-clase select {
+  width: 100%;
+  padding: 0.75rem 0.9375rem; /* 12px 15px */
+  border: 0.0625rem solid #d1d5db; /* 1px */
+  border-radius: 0.5rem; /* 8px */
+  font-size: 1.25rem; /* 20px */
+  color: #374151;
+  background-color: #f9fafb;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+/* Efecto visual cuando el usuario hace clic en un input */
+.creat-clase input:focus,
+.creat-clase select:focus {
+  border-color: #3b82f6;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 0.1875rem rgba(59, 130, 246, 0.2); /* 0 0 0 3px */
+}
+
+/* Estilo del botón */
+.creat-clase button {
+  margin-top: 0.625rem; /* 10px */
+  padding: 0.875rem; /* 14px */
+  background-color: #0a0a0a;
+  color: rgb(255, 255, 255);
+  font-size: 1rem; /* 16px */
+  font-weight: bold;
+  border: none;
+  border-radius: 0.5rem; /* 8px */
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+/* Efecto al pasar el mouse por el botón */
+.creat-clase button:hover {
+  background-color: #06b989;
+  text-shadow: 0.125rem 0.125rem 0.25rem #01680a; /* 2px 2px 4px */
+}
+
+.boton-volver {
+  margin-top: 1.25rem; /* 20px */
+  padding: 0.875rem; /* 14px */
+  background-color: #0a0a0a;
+  color: rgb(255, 255, 255);
+  font-size: 1rem; /* 16px */
+  font-weight: bold;
+  border: none;
+  border-radius: 0.5rem; /* 8px */
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.boton-volver:hover {
+  background-color: #06b989;
+  text-shadow: 0.125rem 0.125rem 0.25rem #01680a; /* 2px 2px 4px */
+}

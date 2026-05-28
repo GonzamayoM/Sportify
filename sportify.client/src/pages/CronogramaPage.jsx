@@ -1,5 +1,5 @@
 ﻿import {useState, useEffect, useRef} from "react";
-import {getCronograma} from "@/services/apiService.jsx";
+import {getCronograma, getProfesores} from "@/services/apiService.jsx";
 import "../assets/styles/CronogramaPage.css"
 import ProximasClasesComponent from "@/components/ProximasClasesComponent.jsx";
 import calendario_icon from "../assets/img/calendar.svg"
@@ -15,7 +15,6 @@ export default function CronogramaPage() {
     const [actividad, setActividad] = useState("");
     const [semanal, setSemanal] = useState(true);
     const [disponibles, setDisponibles] = useState(false);
-    
     
     const [cronograma, setCronograma] = useState([]);
     
@@ -36,6 +35,11 @@ export default function CronogramaPage() {
         }
         while (new Date(Date.now()).getDate()+7 > dia)
         setDiasSemana(dias);
+       const  CargarProfes = async () => {
+            const data = await getProfesores();
+            setProfes(data);
+        };
+        CargarProfes();
     }, [])
     
     useEffect(() => {
@@ -64,7 +68,6 @@ export default function CronogramaPage() {
         
         fetchCronograma();
     }, [actividad, disponibles, semanal]);
-    
     return(
         <div className={"main-cronograma"}>
             <section className={"proximas-container"}>
@@ -118,7 +121,8 @@ export default function CronogramaPage() {
 
                 </article>
                 <article className={"cronograma-calendario-container"}>
-                    {cronograma.map(clase => (
+                    {cronograma.map(clase => { 
+                         return(
                             <div key={clase.id} className={(clase.today ? "cronograma-clase-today" : clase.full ? "cronograma-clase-full" : undefined) + " cronograma-clase"}>
                                 <div className={"cronograma-pin"}></div>
                                 <div>
@@ -129,12 +133,13 @@ export default function CronogramaPage() {
                                     </div>
                                 </div>
                                 <div><p className={"cronograma-descripcion"}>{clase.descripcion}</p></div>
-                                <div className={"cronograma-boton-container"}><button className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton"}>VER DETALLES</button></div>
-                            </div>
-                        )
+                                <div className={"cronograma-boton-container"}><button className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton" }>VER DETALLES</button></div>
+                            </div>)}
                     )
                     }
-                    {cronograma.map(clase => (
+                    {cronograma.map(clase => {
+                         const profe = profes.find( p => p.id === clase.usuarioId);
+                     (
                             <div key={clase.id} className={(clase.today ? "cronograma-clase-today" : clase.full ? "cronograma-clase-full" : undefined) + " cronograma-clase"}>
                                 <div className={"cronograma-pin"}></div>
                                 <div>
@@ -145,9 +150,9 @@ export default function CronogramaPage() {
                                     </div>
                                 </div>
                                 <div><p className={"cronograma-descripcion"}>{clase.descripcion}</p></div>
-                                <div className={"cronograma-boton-container"}><button className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton"}>VER CLASE</button></div>
+                                <div className={"cronograma-boton-container"}><button className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton" }>VER CLASE</button></div>
                             </div>
-                        )
+                        )}
                     )
                     }
                 </article>

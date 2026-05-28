@@ -94,6 +94,28 @@ namespace Sportify.Controllers
                 Genero = request.Genero,
                 Rol = Rol.usuario
             };
+             Usuario newUser2 = new Usuario
+            {
+                UserName = "jaureguilordaemilio2@gmail.com",
+                Email = "jaureguilordaemilio2@gmail.com",
+                Nombre = "ostia",
+                Apellido = "dale",
+                Planilla = request.Planilla.FileName,
+                Nacimiento = request.Nacimiento,
+                Genero = request.Genero,
+                Rol = Rol.profe
+            };
+             Usuario newUser3 = new Usuario
+            {
+                UserName = "jaureguilordaemilio@gmail.com",
+                Email = "jaureguilordaemilio@gmail.com",
+                Nombre = "Emilip",
+                Apellido = "Lopez",
+                Planilla = request.Planilla.FileName,
+                Nacimiento = request.Nacimiento,
+                Genero = request.Genero,
+                Rol = Rol.profe
+            };
 
             /* Qué pasa acá con la contraseña en cuanto al hash? -> 
                 ASP.NETIdentity corre el texto plano a través de un algoritmo de hash (PBKDF2 por default). Y el resultado no es la contra, sino un 'fingertip' de la misma.
@@ -101,6 +123,8 @@ namespace Sportify.Controllers
                 La única manera de 'chequear' una contraseña es hashear el intento (en login) y comparar el resultado con el hash guardado. Si coinciden -> contraseña correcta. Nunca vez la original. Esto último lo hace CheckPasswordAsync
             */
             var result = await _userManager.CreateAsync(newUser, request.Contrasenia);
+            var r2= await _userManager.CreateAsync(newUser2, request.Contrasenia);
+            var r3=await _userManager.CreateAsync(newUser3, request.Contrasenia);
 
             if (!result.Succeeded) // Si algo salió mal retorno error.
             {

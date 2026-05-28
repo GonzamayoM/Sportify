@@ -6,7 +6,7 @@ namespace Sportify.Server.Models;
 
 public class Usuario : IdentityUser<int> {
 
-    //public int Id { get; set; }
+  //  public int Id { get; set; }
     //public string Email { get; set; } = "";
     public string Nombre { get; set; } = "";
     public string Apellido { get; set; } = "";
@@ -21,6 +21,14 @@ public class Usuario : IdentityUser<int> {
 
     public Rol Rol { get; set; }
     public Genero Genero { get; set; }
+
+    /*public Usuario(String nombre, String mail, String contrtasenia, Rol rol, Genero genro)
+    {
+        Nombre=nombre;
+        Apellido="lopez";
+        Email=mail;
+
+    }*/
 
 }
 

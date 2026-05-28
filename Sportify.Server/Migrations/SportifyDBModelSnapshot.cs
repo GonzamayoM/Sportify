@@ -189,6 +189,9 @@ namespace Sportify.Server.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Cancelado")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<int>("ClaseRealId")
                         .HasColumnType("int");
 
@@ -197,6 +200,9 @@ namespace Sportify.Server.Migrations
 
                     b.Property<int?>("Posicion")
                         .HasColumnType("int");
+
+                    b.Property<bool>("Seniado")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<int>("UsuarioId")
                         .HasColumnType("int");
@@ -241,7 +247,12 @@ namespace Sportify.Server.Migrations
                     b.Property<double>("Precio")
                         .HasColumnType("double");
 
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
 
                     b.ToTable("ClaseCronogramas");
                 });
@@ -299,12 +310,18 @@ namespace Sportify.Server.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<int>("Inscriptos")
+                        .HasColumnType("int");
+
                     b.Property<string>("NombreActividad")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<double>("Precio")
                         .HasColumnType("double");
+
+                    b.Property<int>("SigListaPos")
+                        .HasColumnType("int");
 
                     b.Property<int>("UsuarioId")
                         .HasColumnType("int");
@@ -567,7 +584,7 @@ namespace Sportify.Server.Migrations
 
             modelBuilder.Entity("Sportify.Server.Models.Anotado", b =>
                 {
-                    b.HasOne("Sportify.Server.Models.Usuario", "Clase")
+                    b.HasOne("Sportify.Server.Models.ClaseReal", "Clase")
                         .WithMany()
                         .HasForeignKey("ClaseRealId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -580,6 +597,17 @@ namespace Sportify.Server.Migrations
                         .IsRequired();
 
                     b.Navigation("Clase");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Sportify.Server.Models.ClaseCronograma", b =>
+                {
+                    b.HasOne("Sportify.Server.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Usuario");
                 });

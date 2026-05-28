@@ -1,0 +1,52 @@
+using Sportify.Server.Context;
+using Microsoft.AspNetCore.Mvc;
+using Sportify.Server.Models;
+using Sportify.Server.Enums;
+namespace Sportify.Server.Service;
+public class ServicioMensual
+{
+    private SportifyDB _context;
+    public ServicioMensual(SportifyDB context)
+    {
+        this._context=context;
+    }
+    public void RestaurarClases()
+    {
+        List<ClaseCronograma> clasesaCrear= _context.ClaseCronogramas.Where( c => !c.Eliminado ).ToList();
+        clasesaCrear.ForEach(c => this.CrearClasesReales(c));
+    }
+    private void CrearClasesReales(ClaseCronograma claseCronograma)
+    {   
+        DayOfWeek? diaObjetivo = ObtenerDayOfWeek(claseCronograma.Dia);
+        if (diaObjetivo != null){
+        DateTime hoy = DateTime.Today;
+        int añoActual = hoy.Year;
+        int mesActual = hoy.Month;
+        int ultimoDiaMes = DateTime.DaysInMonth(añoActual, mesActual);
+        for (int dia = hoy.Day; dia <= ultimoDiaMes; dia++)
+        {
+            DateTime fechaEvaluar = new DateTime(añoActual, mesActual, dia);
+            if (fechaEvaluar.DayOfWeek == diaObjetivo.Value)
+            {
+                DateTime fechaYHoraClase = new DateTime(añoActual, mesActual, dia, claseCronograma.Hora.Hour, claseCronograma.Hora.Minute, 0);
+                ClaseReal nuevaClase = new ClaseReal(claseCronograma.NombreActividad,claseCronograma.Descripcion,claseCronograma.Precio,claseCronograma.Cupo,claseCronograma.UsuarioId,fechaYHoraClase,claseCronograma.Id);
+                _context.ClaseReales.Add(nuevaClase);
+            }
+        }
+        _context.SaveChanges();
+         }
+    }
+    private DayOfWeek? ObtenerDayOfWeek(Dia dia)
+    {
+        
+    if (dia==Dia.domingo){ return DayOfWeek.Sunday;}
+    if (dia==Dia.lunes) {return DayOfWeek.Monday;}
+    if (dia==Dia.martes) return DayOfWeek.Tuesday;
+    if (dia==Dia.miercoles) return DayOfWeek.Wednesday;
+    if (dia==Dia.jueves) return DayOfWeek.Thursday;
+    if (dia==Dia.viernes) return DayOfWeek.Friday;
+    if (dia==Dia.sabado) return DayOfWeek.Saturday;
+    return null;
+        
+    }
+}

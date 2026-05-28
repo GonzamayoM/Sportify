@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Sportify.Server.Repository;
+using Sportify.Server.Repositories;
 using Sportify.Server.Models;
 namespace Sportify.Server.Controllers;
 [ApiController]

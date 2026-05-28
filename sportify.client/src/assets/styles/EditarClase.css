@@ -33,7 +33,7 @@
   display: none;
 }
 
-/* El contenedor principal del formulario (estilo Tarjeta) */
+/* El contenedor principal del formulario  */
 .editar-clase {
   display: flex;
   flex-direction: column;
@@ -47,7 +47,7 @@
   box-sizing: border-box;
 }
 
-/* Reseteamos los margenes de los article por si acaso */
+
 .editar-clase article {
   margin: 0;
   width: 100%;

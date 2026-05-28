@@ -66,7 +66,19 @@ export const editarClase = async (datosClase) => {
     const response = await api.put('/clase/editar', datosClase);
     return response.data;
 };
-// Aca van los endpoints que llamamos desde las paginas. Por ejemplo:
+export const getClasesCronograma = async () => {
+    const response = await api.get('/clase/clasesCronograma');
+    return response.data;
+}
+export const eliminarClase = async (id) => {
+    const response = await api.put('/clase/eliminar',id);
+    return response.data;
+} 
+export const getClaseReal = async (id) => {
+    const response = await api.get('/clase/getreal',id);
+    return response.data;
+}
+//  Aca van los endpoints que llamamos desde las paginas. Por ejemplo:
 //
 // Registra el usuario con los datos pasados
 // export const registerUser = (userData) => api.post('/registro', userData);
