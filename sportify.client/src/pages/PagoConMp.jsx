@@ -1,0 +1,225 @@
+import { useEffect, useMemo, useState, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { initMercadoPago, Payment } from "@mercadopago/sdk-react";
+import { createMercadoPagoPreference, onFailResto } from "../services/apiService";
+import { getPrecioAPagarResto } from "../services/apiService";
+import { getRestoPaymentStatus } from "../services/apiService";
+
+initMercadoPago("APP_USR-791e111a-735c-45de-99a1-ed7b89c45c28");
+
+export default function PagoConMpPage (){
+    const [preferenceId, setPreferenceId] = useState("");
+    const [isLoadingPreference, setIsLoadingPreference] = useState(true);
+    const [error, setError] = useState("");
+
+    const location = useLocation();
+    const navigate = useNavigate();
+    const data = location.state;
+    const [montoReal, setMontoReal] = useState(0);
+    const from = data?.from ?? sessionStorage.getItem("paymentFrom");
+
+    const timeLimit = 5000; // 5 segundos 
+    const timeoutIdRef = useRef(null);
+    const statusPollingIdRef = useRef(null);
+
+    const returnToOriginPage = () => {
+        sessionStorage.removeItem("paymentFrom");
+        navigate(from || "/", { replace: true });
+    };
+    const clearPaymentTimeout = () => {
+        if (timeoutIdRef.current !== null) {
+            window.clearTimeout(timeoutIdRef.current);
+            timeoutIdRef.current = null;
+        }
+    };
+    const clearStatusPolling = () => {
+        if (statusPollingIdRef.current !== null) {
+            window.clearInterval(statusPollingIdRef.current);
+            statusPollingIdRef.current = null;
+        }
+    };
+    useEffect(()=>{
+         // Si faltan datos de pago, volvemos al origen guardado.
+        if (!data || data.monto == null || !data.selectedIds || data.operacion == null) {
+            returnToOriginPage();
+            return undefined;
+        }
+
+        // Reemplazamos el state en el historial para eliminar datos sensibles,
+        // pero preservamos la referencia `from` para redirecciones posteriores.
+        window.history.replaceState({ from }, "", window.location.href);
+
+        // inicio timeout 
+        timeoutIdRef.current = window.setTimeout(() => {
+            void onTimeout();
+        }, timeLimit);
+
+        // el return solo se ejecuta al despontar la pagina o cuando hay un cambio en las dependencias  [data, from, navigate]
+        return () => {
+            clearPaymentTimeout();
+            clearStatusPolling();
+        };
+
+    }, [data, from, navigate]);
+    useEffect(() => {
+
+        const getPrecioRealAPagar = async () => {
+            const idUsuario = 1 // temporal
+            if (data.operacion == 1){
+                const url = new URLSearchParams();
+
+                data.selectedIds.forEach(id => url.append("claseRealIds", id));
+                url.append("userId", idUsuario);
+
+                const response = await getPrecioAPagarResto(url);
+                return response.data;
+            }
+            else{
+                //TODO: aca va lo de gonza
+            }
+
+            return data.monto;
+        };
+
+        const createPreference = async () => {
+            try {
+                const montoCalculado = await getPrecioRealAPagar();
+                setMontoReal(montoCalculado);
+                const response = await createMercadoPagoPreference({
+                    amount: montoCalculado,
+                    userId: 1, // temporal
+                    claseRealIds: data.selectedIds ?? [],
+                    operation: data.operacion,
+                    title: data.operacion === 1 ? "Pago de resto" : "Pago de seña",
+                    description: data.operacion === 1 ? "Pago del resto de clases pendientes" : "Pago de seña de clase reservada",
+                    currencyId: "ARS",
+                });
+
+                setPreferenceId(response.data.preferenceId);
+            } catch (requestError) {
+                console.error("Error al crear la preferencia de Mercado Pago:", requestError);
+                setError("No se pudo crear la preferencia de pago.");
+            } finally {
+                setIsLoadingPreference(false);
+            }
+        };
+
+        // Si faltan datos de pago, volvemos al origen guardado.
+        if (!data || data.monto == null || !data.selectedIds || data.operacion == null || data.pagoTodo == null) {
+            returnToOriginPage();
+            return undefined;
+        }else createPreference();
+    }, [data, navigate]);
+    //chequea constantemente (cada 2s) si se completo el pago desde mp, ya sea con fallo o exito
+    // en cualquier caso para el timer y para este chequeo 
+    useEffect(() => {
+        if (!preferenceId) {
+            return undefined;
+        }
+
+        const stopTimerIfPaymentFinished = async () => {
+            try {
+                const response = await getRestoPaymentStatus(preferenceId);
+                const status = response?.data?.status;
+
+                // dios que triste estos if
+                if (status === "approved" || status === "failed" || status === "ignored") {
+                    clearPaymentTimeout();
+                    clearStatusPolling();
+                    
+                    if (status === "approved"){
+                        // si se pago todo, volves al inicio
+                        if(data.pagoTodo == 1){
+                            sessionStorage.removeItem("paymentFrom");
+                            navigate("/", { replace: true });
+                        }else{
+                            // vuelvo a la pagina origen 
+                            returnToOriginPage();
+                        }
+                    }
+                }
+            } catch (requestError) {
+                console.error("Error al consultar el estado del pago:", requestError);
+            }
+        };
+        // chequea cada 1 segundos
+        statusPollingIdRef.current = window.setInterval(() => {
+            void stopTimerIfPaymentFinished();
+        }, 1000);
+
+        return () => {
+            clearStatusPolling();
+        };
+    }, [preferenceId]);
+
+    const onTimeout = async () => {
+        clearPaymentTimeout();
+        clearStatusPolling();
+
+        // chequeo la operacion recivida y llamo al endpoint onFail correspondiente 
+        if (data.operacion == 1) {
+            try {
+                await onFailResto(preferenceId);
+            } catch (error) {
+                console.error("Error al notificar el fallo del pago:", error);
+            }
+        }
+
+        // vuelvo a la pagina origen 
+        returnToOriginPage();
+    };
+
+    const initialization = useMemo(() => ({
+        amount: montoReal ?? 0,
+        preferenceId,
+    }), [montoReal, preferenceId]);
+
+    const customization = {
+        paymentMethods: {
+        mercadoPago: "all",
+        },
+    };
+
+    const onSubmit = async () => {
+        //clearPaymentTimeout();
+        Promise.resolve();
+    }
+    const onError = async (brickError) => {
+        clearPaymentTimeout();
+        clearStatusPolling();
+
+        console.log(brickError);
+
+        if (data?.operacion === 1) {
+            try {
+                await onFailResto(preferenceId);
+            } catch (requestError) {
+                console.error("Error al notificar el fallo del pago:", requestError);
+            }
+        }
+    };
+
+    // evita renderizar contenido si data esta vacia (si se refresco o se entro directo desde la ruta)
+    if (!data || data.monto == null || !data.selectedIds || data.operacion == null) {
+        return null;
+    }
+
+    if (isLoadingPreference) {
+        return <p>Cargando preferencia de Mercado Pago...</p>;
+    }
+
+    if (error) {
+        return <p>{error}</p>;
+    }
+    
+    return (
+        <>
+            <Payment
+                initialization={initialization}
+                customization={customization}
+                onSubmit={onSubmit}
+                onError={onError}
+            />
+        </>
+    );
+} 
