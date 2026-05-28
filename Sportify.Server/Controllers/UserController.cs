@@ -4,9 +4,11 @@ using Sportify.Server.ViewModel;
 using Microsoft.AspNetCore.Identity;
 using Sportify.Server.Models;
 using Sportify.Server.ViewModel.User;
+using Sportify.Server.ViewModel.Clases;
+using Sportify.Server.Enums;
 using System.Security.Claims;
 using Sportify.Server.Context;
-
+using Microsoft.EntityFrameworkCore;
 //de la planilla
 using Microsoft.AspNetCore.Http;
 using System.IO;
@@ -68,14 +70,8 @@ namespace Sportify.server.controllers
                 };
 
                 return Ok(perfil);
-            }
-            catch (Exception ex) //ir viendo como se devuelve el mensaje de error y modificarlo
-            {
-                return StatusCode(500, new
-                {
-                    mensaje = "Error al obtener perfil",
-                    error = ex.Message
-                });
+            } catch (Exception e) {
+                return StatusCode(500, new { mensaje = e.Message });
             }
             
         }
@@ -86,95 +82,105 @@ namespace Sportify.server.controllers
         [HttpPut("nombre-apellido")]
         public async Task<IActionResult> EditarUsuarioNombreYApellido([FromBody] UserEditVM userEditVM)
         {
-            // var usuario = await _context.Usuarios.FindAsync(id);
-            var usuario = await _userManager.GetUserAsync(User);
+            try{
+                //var usuario = await _userManager.GetUserAsync(User);
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
 
-            if(usuario == null)
-            {
-                return NotFound(new { mensaje = "Usuario no encontrado" });
-            }
+                var usuario = await _context.Usuarios.FindAsync(usuarioId);
 
-            //caso en el que los dos sean vacios
-
-            if(!string.IsNullOrWhiteSpace(userEditVM.Nombre))
-            {
-                if(userEditVM.Nombre == usuario.Nombre)
+                if(usuario == null)
                 {
-                    return BadRequest(new { mensaje = "El nuevo nombre no puede ser igual al actual" });
+                    return NotFound(new { mensaje = "Usuario no encontrado" });
+                }
+
+                //caso en el que los dos sean vacios
+                if(string.IsNullOrWhiteSpace(userEditVM.Nombre) || string.IsNullOrWhiteSpace(userEditVM.Apellido))
+                {
+                    return BadRequest(new { mensaje = "El nombre y el apellido no pueden estar vacios" });
                 }
                 usuario.Nombre = userEditVM.Nombre;
-            }
-
-            if(!string.IsNullOrWhiteSpace(userEditVM.Apellido))
-            {
-                if(userEditVM.Apellido == usuario.Apellido)
-                {
-                    return BadRequest(new { mensaje = "El nuevo apellido no puede ser igual al actual" });
-                }
+                
                 usuario.Apellido = userEditVM.Apellido;
+
+                var resultadoUpdate = await _userManager.UpdateAsync(usuario);
+
+                if (resultadoUpdate.Succeeded)
+                {
+                    return Ok(new { mensaje = "Usuario actualizado correctamente" });                    
+                } else {
+                    var errores = resultadoUpdate.Errors.Select(e => e.Description);
+                    return BadRequest(new { mensaje = "Error al actualizar usuario", errores });
+                }
+
+            } catch(Exception e) {
+                return StatusCode(500, new { mensaje = e.Message });
             }
-
-            var resultadoUpdate = await _userManager.UpdateAsync(usuario);
-
-            if (!resultadoUpdate.Succeeded)
-            {
-                var errores = resultadoUpdate.Errors.Select(e => e.Description);
-
-                return BadRequest(new { mensaje = "Error al actualizar usuario", errores });
-            }
-
-            return Ok(new { mensaje = "Usuario actualizado correctamente" });
+            
 
         }
 
         [HttpPut("contrasenia")]
         public async Task<IActionResult> EditarUsuarioContrasenia([FromBody] UserEditVM userEditVM)
         {
-            var usuario = await _userManager.GetUserAsync(User);
+            try {
+                //var usuario = await _userManager.GetUserAsync(User);
 
-            if (usuario == null)
-            {
-                return NotFound(new { mensaje = "Usuario no encontrado" });
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
+
+                var usuario = await _context.Usuarios.FindAsync(usuarioId);
+
+                if (usuario == null)
+                {
+                    return NotFound(new { mensaje = "Usuario no encontrado" });
+                }
+
+                if (string.IsNullOrWhiteSpace(userEditVM.ContraseniaNueva) || 
+                    string.IsNullOrWhiteSpace(userEditVM.ContraseniaRepetir))
+                {
+                    return BadRequest(new { mensaje = "Todos los campos son obligatorios" });
+                }
+
+                // modificar todo esto
+                /*var passwordCheck = await _userManager.CheckPasswordAsync(usuario, userEditVM.ContraseniaActual);
+
+                if(!passwordCheck)
+                {
+                    return BadRequest(new { mensaje = "La contraseña actual no es correcta" });
+                }
+                */
+                if(userEditVM.ContraseniaNueva.Length < 6)
+                {
+                    return BadRequest(new { mensaje = "La contraseña debe tener al menos 6 caracteres" });
+                }
+
+                if (userEditVM.ContraseniaNueva != userEditVM.ContraseniaRepetir)
+                {
+                    return BadRequest(new { mensaje = "Las nuevas contraseñas ingresadas no coinciden" });
+                }
+
+            // var resultadoCambio = await _userManager.ChangePasswordAsync(usuario, userEditVM.ContraseniaActual, userEditVM.ContraseniaNueva);
+
+                var token = await _userManager.GeneratePasswordResetTokenAsync(usuario);
+
+                var result = await _userManager.ResetPasswordAsync(
+                    usuario,
+                    token,
+                    userEditVM.ContraseniaNueva
+                );
+
+                if (result.Succeeded)
+                {
+                    return Ok(new { mensaje = "Contraseña actualizada correctamente" });
+                } else {
+                    var errores = result.Errors.Select(e => e.Description);
+                    return BadRequest(new { mensaje = "Error al actualizar contraseña", errores });
+                }
+
+            } catch(Exception e) {
+                return StatusCode(500, new { mensaje = e.Message });
+
             }
-
-            if (string.IsNullOrWhiteSpace(userEditVM.ContraseniaActual) || 
-                string.IsNullOrWhiteSpace(userEditVM.ContraseniaNueva) || 
-                string.IsNullOrWhiteSpace(userEditVM.ContraseniaRepetir))
-            {
-                return BadRequest(new { mensaje = "Todos los campos de contraseña son obligatorios" });
-            }
-
-            var passwordCheck = await _userManager.CheckPasswordAsync(usuario, userEditVM.ContraseniaActual);
-
-            if(!passwordCheck)
-            {
-                return BadRequest(new { mensaje = "Contraseña actual incorrecta" });
-            }
-
-            if(userEditVM.ContraseniaNueva == userEditVM.ContraseniaActual)
-            {
-                return BadRequest(new { mensaje = "La nueva contraseña no puede ser igual a la actual" });
-            }
-
-            if(userEditVM.ContraseniaNueva.Length < 6)
-            {
-                return BadRequest(new { mensaje = "La contraseña debe tener al menos 6 caracteres" });
-            }
-
-            if (userEditVM.ContraseniaNueva != userEditVM.ContraseniaRepetir)
-            {
-                return BadRequest(new { mensaje = "La nueva contraseña y la repetición no coinciden" });
-            }
-
-            var resultadoCambio = await _userManager.ChangePasswordAsync(usuario, userEditVM.ContraseniaActual, userEditVM.ContraseniaNueva);
-
-            if (!resultadoCambio.Succeeded)
-            {
-                var errores = resultadoCambio.Errors.Select(e => e.Description);
-                return BadRequest(new { mensaje = "Error al cambiar contraseña", errores });
-            }
-
-            return Ok(new { mensaje = "Contraseña actualizada correctamente" });
+            
         }
 
 
@@ -184,71 +190,191 @@ namespace Sportify.server.controllers
         // poner en program.cs para que funcione app.UseStaticFiles(); antes de authorization
         public async Task<IActionResult> EditarUsuarioPlanilla([FromForm] IFormFile planilla)
         {
-            var usuario = await _userManager.GetUserAsync(User);
+            try {
+                var usuario = await _userManager.GetUserAsync(User);
 
-            if (usuario == null)
-            {
-                return NotFound(new { mensaje = "Usuario no encontrado" });
+                if (usuario == null)
+                {
+                    return NotFound(new { mensaje = "Usuario no encontrado" });
+                }
+
+                if (planilla == null || planilla.Length == 0)
+                {
+                    return BadRequest(new { mensaje = "Archivo de planilla es obligatorio" });
+                }
+
+                // Valido la extensión de la planilla.
+                var allowedExtensions = new[] { ".pdf", ".jpg", ".png" };
+                var extension = Path.GetExtension(planilla.FileName).ToLower();
+
+                if (!allowedExtensions.Contains(extension))
+                {
+                    return BadRequest(new { mensaje = "Formato de archivo no permitido. Solo se permiten PDF, JPG y PNG." });
+                }
+                
+                // Crear nombre único
+                var nombreArchivo = $"{Guid.NewGuid()}{extension}";
+
+                // Ruta carpeta
+                var carpeta = Path.Combine(
+                    Directory.GetCurrentDirectory(),
+                    "wwwroot",
+                    "uploads",
+                    "planillas"
+                );
+
+                // Crear carpeta si no existe
+                if (!Directory.Exists(carpeta))
+                {
+                    Directory.CreateDirectory(carpeta);
+                }
+
+                // Ruta final archivo
+                var rutaCompleta = Path.Combine(carpeta, nombreArchivo);
+
+                // Guardar archivo
+                using (var stream = new FileStream(rutaCompleta, FileMode.Create))
+                {
+                    await planilla.CopyToAsync(stream);
+                }
+
+                // Guardar URL en DB
+                usuario.Planilla = $"/uploads/planillas/{nombreArchivo}";
+
+                var resultadoUpdate = await _userManager.UpdateAsync(usuario);
+
+                if (resultadoUpdate.Succeeded)
+                {
+                    return Ok(new { mensaje = "Planilla actualizada correctamente" });
+                } else {
+                    var errores = resultadoUpdate.Errors.Select(e => e.Description);
+                    return BadRequest(new { mensaje = "Error al actualizar planilla", errores });
+                }
+            } catch(Exception e) {
+                return StatusCode(500, new { mensaje = e.Message });
             }
+        }
 
-            // esto servira de algo?
-            if (planilla == null || planilla.Length == 0)
-            {
-                return BadRequest(new { mensaje = "Archivo de planilla es obligatorio" });
+        [HttpGet("historial-clases")]
+        public async Task<IActionResult> ObtenerHistorial([FromQuery] EstadoHistorial filtro = EstadoHistorial.Todas) {
+            try {
+                //var usuario = await _userManager.GetUserAsync(User);
+                
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
+
+                var usuario = await _context.Usuarios.FindAsync(usuarioId);
+
+                if (usuario == null)
+                {
+                    return NotFound(new { mensaje = "Usuario no encontrado" });
+                }
+
+                var clasesUser = _context.ClaseHistorial
+                    .Include(h => h.Clase)
+                        .ThenInclude(c => c.ClaseCronograma)
+                    .Where(h => h.UsuarioId == usuario.Id)
+                    .AsQueryable();
+
+                switch (filtro)
+                {
+                    case EstadoHistorial.Canceladas:
+                        clasesUser = clasesUser.Where(h =>
+                            h.Clase != null &&
+                            h.Clase.Cancelado);
+                        break;
+
+                    case EstadoHistorial.Proximas:
+                        clasesUser = clasesUser.Where(h =>
+                            h.Clase != null &&
+                            !h.Clase.Cancelado &&
+                            h.Clase.Fecha > DateTime.Now);
+                        break;
+
+                    case EstadoHistorial.Finalizadas:
+                        clasesUser = clasesUser.Where(h =>
+                            h.Clase != null &&
+                            !h.Clase.Cancelado &&
+                            h.Clase.Fecha <= DateTime.Now);
+                        break;
+
+                    case EstadoHistorial.Todas:
+                    default:
+                        break;
+                }
+                //deberia devolver todo y en frontend manejarlo segun detalle o no
+                var historial = await clasesUser
+                    .OrderByDescending(h => h.Clase!.Fecha)
+                    .Select(h => new ClaseHistorialVM
+                    {
+                        Id = h.Id,
+                        NombreActividad = h.Clase.NombreActividad,
+                        Estado = (h.Clase.Cancelado) ? "cancelada" : ( (h.Clase.Fecha <= DateTime.Now) ? "Finalizada" :"Programada"),
+                        Descripcion = h.Clase.Descripcion,
+                        Fecha = h.Clase.Fecha,
+                        Hora = h.Clase.ClaseCronograma.Hora,
+                        Cancelado = h.Clase.Cancelado,
+                        Asistio = h.Asistio,
+                        Pagada = h.Pagada,
+                        Precio = h.Clase.Precio
+                    })
+                    .ToListAsync();
+                return Ok(historial);
+            } catch (Exception e) {
+                return StatusCode(500, new { mensaje = e.Message });
             }
+            
+        }
 
-            // Valido la extensión de la planilla.
-            var allowedExtensions = new[] { ".pdf", ".jpg", ".png" };
-            var extension = Path.GetExtension(planilla.FileName).ToLower();
-
-            if (!allowedExtensions.Contains(extension))
+        [HttpPost("crear-prueba")]
+        public async Task<IActionResult> CrearPrueba()
+        {
+            var cronograma = new ClaseCronograma
             {
-                return BadRequest(new { mensaje = "Formato de archivo no permitido. Solo se permiten PDF, JPG y PNG." });
-            }
-            // usuario.Planilla = planilla.FileName; // Esto es solo un placeholder creo
-            // Crear nombre único
-            var nombreArchivo = $"{Guid.NewGuid()}{extension}";
+                Cupo = 20,
+                Descripcion = "Clase cronograma de prueba 3",
+                NombreActividad = "Pilates",
+                Eliminado = false,
+                Precio = 2500,
+                Hora = new TimeOnly(17, 0),
+                Dia = Dia.martes
+            };
 
-            // Ruta carpeta
-            var carpeta = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "wwwroot",
-                "uploads",
-                "planillas"
-            );
+            _context.ClaseCronogramas.Add(cronograma);
+            await _context.SaveChangesAsync();
 
-            // Crear carpeta si no existe
-            if (!Directory.Exists(carpeta))
+            var clase = new ClaseReal
             {
-                Directory.CreateDirectory(carpeta);
-            }
+                Cupo = 15,
+                Cancelado = true,
+                Descripcion = "Clase real de prueba 3",
+                NombreActividad = "Yoga",
+                UsuarioId = 2,
+                ClaseCronogramaId = cronograma.Id,
+                Precio = 2500,
+                Fecha = DateTime.Now.AddDays(2)
+            };
 
-            // Ruta final archivo
-            var rutaCompleta = Path.Combine(carpeta, nombreArchivo);
+            _context.ClaseReales.Add(clase);
+            await _context.SaveChangesAsync();
 
-            // Guardar archivo
-            using (var stream = new FileStream(rutaCompleta, FileMode.Create))
+            var historial = new ClaseHistorial
             {
-                await planilla.CopyToAsync(stream);
-            }
+                UsuarioId = 2,
+                ClaseRealId = clase.Id,
+                Asistio = false,
+                Pagada = true
+            };
 
-            // Guardar URL en DB
-            usuario.Planilla = $"/uploads/planillas/{nombreArchivo}";
+            _context.ClaseHistorial.Add(historial);
+            await _context.SaveChangesAsync();
 
-            var resultadoUpdate = await _userManager.UpdateAsync(usuario);
-
-            if (!resultadoUpdate.Succeeded)
-            {
-                var errores = resultadoUpdate.Errors.Select(e => e.Description);
-
-                return BadRequest(new { mensaje = "Error al actualizar planilla", errores });
-            }
             return Ok(new
             {
-                mensaje = "Planilla actualizada correctamente",
-                archivo = usuario.Planilla
+                mensaje = "Datos de prueba creados correctamente",
+                cronogramaId = cronograma.Id,
+                claseId = clase.Id,
+                historialId = historial.Id
             });
-                    
         }
     }
 }

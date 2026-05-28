@@ -36,6 +36,7 @@ namespace Sportify.server.controllers
                 var usuariosListar = usuarios
                     .Select(u => new UserListarVM
                     {
+                        Id = u.Id,
                         Nombre = u.Nombre,
                         Apellido = u.Apellido,
                         Email = u.Email
@@ -44,13 +45,9 @@ namespace Sportify.server.controllers
 
                 return Ok(usuariosListar);
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
-                return StatusCode(500, new
-                {
-                    mensaje = "Error al obtener usuarios",
-                    error = ex.Message
-                });
+                return StatusCode(500, new { mensaje = e.Message });
             }
         }    
     }

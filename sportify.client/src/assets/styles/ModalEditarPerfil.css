@@ -1,0 +1,71 @@
+
+.modal-overlay-editar-perfil{
+    position: fixed;
+    inset: 0;
+
+    background-color: rgba(0,0,0,0.6);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    z-index: 1000;
+}
+
+.modal-content-editar-perfil{
+    width: 60%;
+    max-width: 500px;
+    position: relative;
+    background-color: #3a3a3b;
+    padding: 0.5rem;
+    color: #b2b2b2;
+}
+
+.editar-perfil-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.editar-campos-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.editar-nombre-container, .editar-apellido-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+}
+
+.nombre-label, .apellido-label {
+    font-weight: bold;
+}
+
+.nombre-input, .apellido-input {
+    padding: 0.5rem;
+    border: 1px solid #c4c4c4;
+    border-radius: 3px;
+    font-size: 1rem;
+}
+
+.editar-botones-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+}
+
+.cancel, .submit, .submit:disabled {
+    border: none;
+    background-color: #c4c4c4;
+    color: #fff;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.submit, .submit:disabled {
+    background-color: #0bad20;
+}

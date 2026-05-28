@@ -7,6 +7,7 @@ import Layout from './layouts/Layout.jsx';
 import AppRoutes from './routes/index.jsx';
 
 import 'bootstrap-icons/font/bootstrap-icons.css'
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 //Futuro
 //import './assets/styles/main.css';

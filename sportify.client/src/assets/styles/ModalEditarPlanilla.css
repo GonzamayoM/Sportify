@@ -1,0 +1,18 @@
+
+
+.editar-planilla-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+}
+
+.planilla-label {
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.planilla-input {
+    padding: 0.5rem;
+    font-size: 1rem;
+}

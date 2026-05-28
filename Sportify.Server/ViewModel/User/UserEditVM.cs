@@ -7,8 +7,6 @@ namespace Sportify.Server.ViewModel.User
 
         public string? Apellido { get; set; }
 
-        public string? ContraseniaActual { get; set; }
-
         public string? ContraseniaNueva { get; set; }
 
         public string? ContraseniaRepetir { get; set; }

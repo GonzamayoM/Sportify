@@ -585,7 +585,7 @@ namespace Sportify.Server.Migrations
 
             modelBuilder.Entity("Sportify.Server.Models.ClaseHistorial", b =>
                 {
-                    b.HasOne("Sportify.Server.Models.Usuario", "Clase")
+                    b.HasOne("Sportify.Server.Models.ClaseReal", "Clase")
                         .WithMany()
                         .HasForeignKey("ClaseRealId")
                         .OnDelete(DeleteBehavior.Cascade)
