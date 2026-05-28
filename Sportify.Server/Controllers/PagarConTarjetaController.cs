@@ -1,4 +1,5 @@
 using System;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Repositories;
 
@@ -24,14 +25,37 @@ public class PagarConTarjetaController : ControllerBase
     [HttpPost("pagar")]
     public IActionResult RealizarPago([FromBody] PagoTarjetaDto dto)
     {
-        // chequea datos de tarjeta 
-        int idTarjeta = _pagarConTarjetaRepo.GetIdTarjeta(dto);
-        if (idTarjeta == 0) return NotFound(new {message = "Los datos ingresados no pertenecen a ninguna tarjeta registrada"});
-        
-        // chequea fondos suficientes 
-        double fondos = _pagarConTarjetaRepo.GetFondosTarjeta(idTarjeta);
-        if (fondos < dto.Monto) return BadRequest(new { message = "Fondos insuficientes en la tarjeta de credito" });
+        try
+        {
+            // chequea datos de tarjeta 
+            int idTarjeta = _pagarConTarjetaRepo.GetIdTarjeta(dto);
+            if (idTarjeta == 0) return NotFound(new {message = "Los datos ingresados no pertenecen a ninguna tarjeta registrada"});
+            
+            // chequea fondos suficientes 
+            double fondos = _pagarConTarjetaRepo.GetFondosTarjeta(idTarjeta);
+            if (fondos < dto.Monto) return BadRequest(new { message = "Fondos insuficientes en la tarjeta de credito" });
 
-        return Ok(new { message = "Pago realizado con exito" });
+            return Ok(new { message = "Pago realizado con exito" });
+        } catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
     }
+
+    [HttpPost("descontarMonto")]
+    public 
+    IActionResult DescontarMonto([FromBody] PagoTarjetaDto dto)
+    {
+        try
+        {
+            _pagarConTarjetaRepo.DescontarMonto(dto);
+            return Ok();
+        }catch(Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
 }

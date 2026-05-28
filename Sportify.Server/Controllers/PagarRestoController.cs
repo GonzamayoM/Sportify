@@ -17,32 +17,44 @@ public class PagarRestoController : ControllerBase
     }
 
     // TODO: se le deberia indicar al user la cantidad de clases a pagar que tiene al entrar en esta pestaña
-    [HttpGet]
+    [HttpGet("CantidadClases")]
     public IActionResult getCantClasesAPagar(int id)
     {
-        int clasesAPagar = _pagarRestoRepo.GetClasesAPagar(id).Count; 
+        try{
+            int clasesAPagar = _pagarRestoRepo.GetClasesAPagar(id).Count; 
 
-        if (clasesAPagar <= 0)
+            if (clasesAPagar <= 0)
+            {
+                return NotFound();
+            }
+            return Ok(clasesAPagar);
+        } catch (Exception e)
         {
-            return NotFound();
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
         }
-        return Ok(clasesAPagar);
     }
 
-    // retorna una lista de clasesHistorial pertenecientes al user actual y sin pagar
+    // retorna una lista de clasesReal pertenecientes al user actual y sin pagar
     // TODO: en frontend, esto deberia ser una check list o algo asi, donde el user seleccione las clases que quiere 
     // pagar y luego, al presionar un boton, lo rediriga al sistema de pago 
-    [HttpGet]
+    [HttpGet("ClasesPagar")]
     public IActionResult getClasesAPagar(int id)
     {
-        List<ClaseHistorial> clasesAPagar = _pagarRestoRepo.GetClasesAPagar(id); 
+        try {
+            List<ClaseReal?> clasesAPagar = _pagarRestoRepo.GetClasesAPagar(id); 
 
-        if (clasesAPagar.Count <= 0)
+            if (clasesAPagar.Count <= 0)
+            {
+                return NotFound();
+            }
+
+            return Ok(clasesAPagar);
+        } catch (Exception e)
         {
-            return NotFound();
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
         }
-
-        return Ok(clasesAPagar);
     }
 
    

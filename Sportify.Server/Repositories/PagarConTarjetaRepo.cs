@@ -31,4 +31,17 @@ public class PagarConTarjetaRepo
 
         return fondos;
     }
+
+    public void DescontarMonto(PagoTarjetaDto dto)
+    {
+        var tarjeta = _context.Tarjetas.FirstOrDefault(t =>
+            t.NroTarjeta == dto.CardNumber &&
+            t.Cvv == dto.Cvv &&
+            t.ExpMonth == dto.ExpMonth &&
+            t.ExpYear == dto.ExpYear);
+
+
+        tarjeta?.MontoDisponible -= dto.Monto;
+        _context.SaveChanges();
+    }
 }

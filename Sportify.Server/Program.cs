@@ -1,12 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
+using Sportify.Server.Repositories;
+using Sportify.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var serverVersion = new MySqlServerVersion(new Version(8, 0, 36));
 
 builder.Services.AddDbContext<SportifyDB>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+    options.UseMySql(connectionString, serverVersion));
+
+builder.Services.AddScoped<PagarRestoRepo>();
+builder.Services.AddScoped<PagarRestoPaymentService>();
+
+builder.Services.AddHttpClient();
 
 
 builder.Services.AddCors(options =>
