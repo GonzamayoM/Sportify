@@ -10,6 +10,7 @@ public class ClaseReal{
     public string Descripcion { get; set; } = "";
     public string NombreActividad { get; set; } = "";
     public int UsuarioId { get; set; }
+    public int Inscriptos { get; set; }
     
     [ForeignKey(nameof(UsuarioId))]
     public Usuario? Usuario { get; set; }

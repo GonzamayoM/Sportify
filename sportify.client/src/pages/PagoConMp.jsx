@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { initMercadoPago, Payment } from "@mercadopago/sdk-react";
-import { createMercadoPagoPreference, onFailResto, onFailRestoNormal } from "../services/apiService";
+import { createMercadoPagoPreference, onFailResto, onFailRestoNormal, onFailSeñaNormal } from "../services/apiService";
 import { getPrecioAPagarResto } from "../services/apiService";
 import { getRestoPaymentStatus } from "../services/apiService";
 
@@ -18,6 +18,7 @@ export default function PagoConMpPage (){
     const [montoReal, setMontoReal] = useState(0);
     const from = data?.from ?? sessionStorage.getItem("paymentFrom");
     const op = data?.operacion ?? sessionStorage.getItem("paymentOp");
+    const selectedIds = data?.selectedIds ?? sessionStorage.getItem("paymentSelectedIds");
 
     const timeLimit = 5000; // 5 segundos 
     const timeoutIdRef = useRef(null);
@@ -50,7 +51,7 @@ export default function PagoConMpPage (){
 
         // Reemplazamos el state en el historial para eliminar datos sensibles,
         // pero preservamos la referencia `from` para redirecciones posteriores.
-        window.history.replaceState({ from, op }, "", window.location.href);
+        window.history.replaceState({ from, op, selectedIds }, "", window.location.href);
 
         // inicio timeout 
         timeoutIdRef.current = window.setTimeout(() => {
@@ -164,6 +165,9 @@ export default function PagoConMpPage (){
             if (op == 1) {
                 // esto ejecuta la logica de fallo normal, que en el caso de operacion == 1 es hacer nda
                 await onFailRestoNormal();
+            }
+            else if (op == 2){
+                await onFailSeñaNormal(selectedIds);
             }
             returnToOriginPage();
         } catch (error) {

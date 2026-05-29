@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getPrecioAPagarResto } from "../services/apiService";
-import { onFailRestoNormal } from "../services/apiService";
-import { onSuccessResto } from "../services/apiService";
+import { getPrecioAPagarResto, onFailSeñaNormal } from "../services/apiService";
+import { onFailRestoNormal, onFailResto } from "../services/apiService";
+import { onSuccessResto, onSuccessSeña } from "../services/apiService";
 import { realizarPago } from "../services/apiService";
 import { descontarMonto } from "../services/apiService";
 import '../assets/styles/PagarConTarjetaPage.css'
@@ -25,6 +25,7 @@ export default function PagoConTarjetaPage() {
     const data = location.state;
     const from = data?.from ?? sessionStorage.getItem("paymentFrom");
     const op = data?.operacion ?? sessionStorage.getItem("paymentOp");
+    const selectedIds = data?.selectedIds ?? sessionStorage.getItem("paymentSelectedIds");
     const timeLimit = 100000; // 5 segundos 
     // IMPORTANTE: tienen que guardar en session storage "paymentFrom" con la direccion de donde viene el pago
     
@@ -57,7 +58,7 @@ export default function PagoConTarjetaPage() {
 
         // Reemplazamos el state en el historial para eliminar datos sensibles,
         // pero preservamos la referencia `from` para redirecciones posteriores.
-        window.history.replaceState({ from, op }, "", window.location.href);
+        window.history.replaceState({ from, op, selectedIds }, "", window.location.href);
 
         // inicio timeout 
         timeoutIdRef.current = window.setTimeout(() => {
@@ -99,7 +100,10 @@ export default function PagoConTarjetaPage() {
         try{
             // chequeo la operacion recivida y llamo al endpoint onFail correspondiente 
             if (op == 1) {
-                
+                await onFailRestoNormal();
+            }
+            else if(op == 2){
+                await onFailSeñaNormal(selectedIds);
             }
 
             // vuelvo a la pagina origen 
@@ -126,6 +130,9 @@ export default function PagoConTarjetaPage() {
             // chequeo la operacion recivida y llamo al endpoint onSuccess correspondiente 
             if (data.operacion == 1) {
                 await onSuccessResto(data.selectedIds); // clasese reales
+            }
+            else if (data.operacion == 2){
+                await onSuccessSeña(data.selectedIds);
             }
 
             // reducir de la tarjeta el monto pagado
@@ -156,8 +163,8 @@ export default function PagoConTarjetaPage() {
     const handleinsercion = async (e) => {
         const { name, value } = e.target; 
         
-        // convierte a num los campos que deben ser numéricos (cvv, expMonth y expYear) y solo si el valor no está vacío
-        const parsedValue = (name === "cvv" || name === "expMonth" || name === "expYear") && value !== "" 
+        // convierte a número solo mes y año; CVV se mantiene como string
+        const parsedValue = (name === "expMonth" || name === "expYear") && value !== "" 
             ? Number(value) 
             : value;
 
@@ -174,7 +181,7 @@ export default function PagoConTarjetaPage() {
         }
 
         try {
-            const resposne = await realizarPago({
+            await realizarPago({
                 monto: precioPagar,
                 cardNumber: tarjeta.nroTarjeta,
                 expMonth: tarjeta.expMonth,
@@ -188,7 +195,9 @@ export default function PagoConTarjetaPage() {
                 onSuccess(); 
             }, 2000)
         }catch (error){
-            setMensaje(error);
+            const backendMessage = error?.response?.data?.message;
+            const genericMessage = error?.message;
+            setMensaje(backendMessage || genericMessage || "No se pudo procesar el pago.");
             return;
         }
     }

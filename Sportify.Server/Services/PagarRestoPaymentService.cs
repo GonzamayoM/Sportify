@@ -6,21 +6,31 @@ namespace Sportify.Server.Services;
 public class PagarRestoPaymentService
 {
     private readonly PagarRestoRepo _pagarRestoRepo;
+    private readonly PagarSeñaRepo _pagarSeñaRepo;
     private readonly ConcurrentDictionary<string, string> _preferenceStates = new();
 
-    public PagarRestoPaymentService(PagarRestoRepo pagarRestoRepo)
+    public PagarRestoPaymentService(PagarRestoRepo pagarRestoRepo, PagarSeñaRepo pagarSeñaRepo)
     {
         _pagarRestoRepo = pagarRestoRepo;
+        _pagarSeñaRepo = pagarSeñaRepo;
     }
 
     public Task OnSuccessAsync(List<int> claseRealIds)
     {
         return _pagarRestoRepo.SetClasesPagadas(claseRealIds);
     }
+    public Task OnSuccessSeñaAsync(List<int> claseRealIds)
+    {
+        return _pagarSeñaRepo.SetClasesSeñadas(claseRealIds);
+    }
 
     public Task OnFailAsync()
     {
         return Task.CompletedTask;
+    }
+     public Task OnFailSeñaAsync(List<int> claseRealIds, int userId)
+    {
+        return _pagarSeñaRepo.onPagoSeñaFail(claseRealIds, userId);
     }
     // esto se llama cuando el timer se termina y la operacion falla, le va a indicar al webhook que aborte 
     public Task OnFailAsync(string preferenceId)

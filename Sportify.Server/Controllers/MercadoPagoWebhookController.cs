@@ -146,6 +146,10 @@ public class MercadoPagoWebhookController : ControllerBase
             {
                 await _pagarRestoPaymentService.OnSuccessAsync(clasesRealIds);
             }
+            else if (operation == 2)
+            {
+                await _pagarRestoPaymentService.OnSuccessSeñaAsync(clasesRealIds);
+            }
 
             return Ok();
         }
@@ -155,10 +159,11 @@ public class MercadoPagoWebhookController : ControllerBase
         if (isTerminalFailure)
         {
             _pagarRestoPaymentService.UpdatePreferenceStatusFromWebhook(preferenceId, "failed");
-
+            // esto se ejecuta para todas las operaciones
+            await _pagarRestoPaymentService.OnFailAsync();
             if (operation == 1)
             {
-                await _pagarRestoPaymentService.OnFailAsync();
+                
             }
 
             return Ok();

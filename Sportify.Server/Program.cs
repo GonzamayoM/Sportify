@@ -12,6 +12,8 @@ builder.Services.AddDbContext<SportifyDB>(options =>
     options.UseMySql(connectionString, serverVersion));
 
 builder.Services.AddScoped<PagarRestoRepo>();
+builder.Services.AddScoped<PagarSeñaRepo>();
+builder.Services.AddScoped<PagarConTarjetaRepo>();
 builder.Services.AddScoped<PagarRestoPaymentService>();
 
 builder.Services.AddHttpClient();
