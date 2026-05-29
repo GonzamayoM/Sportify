@@ -20,7 +20,7 @@ public class PagarRestoRepo
     {
         var deudas = _context.ClaseHistorial
             .Include(ch => ch.Clase)
-            .Where(ch => ch.UsuarioId == userId && !ch.Pagada)
+            .Where(ch => ch.UsuarioId == userId && !ch.Pagada && ch.Clase != null && !ch.Clase.Cancelado)
             .Select(ch => ch.Clase)
             .ToList();
 
