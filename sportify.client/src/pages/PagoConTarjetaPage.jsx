@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getPrecioAPagarResto } from "../services/apiService";
-import { onFailResto } from "../services/apiService";
+import { onFailRestoNormal } from "../services/apiService";
 import { onSuccessResto } from "../services/apiService";
 import { realizarPago } from "../services/apiService";
 import { descontarMonto } from "../services/apiService";
@@ -24,6 +24,7 @@ export default function PagoConTarjetaPage() {
     const navigate = useNavigate();
     const data = location.state;
     const from = data?.from ?? sessionStorage.getItem("paymentFrom");
+    const op = data?.operacion ?? sessionStorage.getItem("paymentOp");
     const timeLimit = 100000; // 5 segundos 
     // IMPORTANTE: tienen que guardar en session storage "paymentFrom" con la direccion de donde viene el pago
     
@@ -49,13 +50,14 @@ export default function PagoConTarjetaPage() {
     useEffect(() => {
         // Si faltan datos de pago, volvemos al origen guardado.
         if (!data || data.monto == null || !data.selectedIds || data.operacion == null) {
-            returnToOriginPage();
+            clearPaymentTimeout();
+            void onFail();
             return undefined;
         }
 
         // Reemplazamos el state en el historial para eliminar datos sensibles,
         // pero preservamos la referencia `from` para redirecciones posteriores.
-        window.history.replaceState({ from }, "", window.location.href);
+        window.history.replaceState({ from, op }, "", window.location.href);
 
         // inicio timeout 
         timeoutIdRef.current = window.setTimeout(() => {
@@ -85,7 +87,7 @@ export default function PagoConTarjetaPage() {
         };
         // Si faltan datos de pago, volvemos al origen guardado.
         if (!data || data.monto == null || !data.selectedIds || data.operacion == null || data.pagoTodo == null) {
-            returnToOriginPage();
+           // returnToOriginPage();
             return undefined;
         }else {
             getPrecioRealAPagar();
@@ -94,13 +96,17 @@ export default function PagoConTarjetaPage() {
 
     // el unico momento en que se puede "fallar" es cuando hay timeout o el usuario presiona "volver"
     const onFail = async () => {
-        // chequeo la operacion recivida y llamo al endpoint onFail correspondiente 
-        if (data.operacion == 1) {
-            
-        }
+        try{
+            // chequeo la operacion recivida y llamo al endpoint onFail correspondiente 
+            if (op == 1) {
+                
+            }
 
-        // vuelvo a la pagina origen 
-        returnToOriginPage();
+            // vuelvo a la pagina origen 
+            returnToOriginPage();
+        }catch(error){
+            console.error("Error al notificar el fallo del pago:", error);
+        }
     } ;
 
     const onTimeout = async () => {

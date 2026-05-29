@@ -33,7 +33,15 @@ public class PagarRestoHelperController : ControllerBase
             return StatusCode(500, new { message = e.Message });
         }
     }
+
+    [HttpPost("failNormal")]
+    public async Task<IActionResult> OnFailNormal()
+    {
+        return Ok();
+    }
     // cuando el pago del resto no se realiza correctamente, se ejecuta este metodo
+    // esto se ejecuta especificamente cuando hay timeout en pagar con mp (es lo mismo para pago de resto
+    // y pago de seña)
     [HttpPost("fail")]
     public async Task<IActionResult> OnFail([FromBody] MarkPreferenceIgnoredDto dto)
     {

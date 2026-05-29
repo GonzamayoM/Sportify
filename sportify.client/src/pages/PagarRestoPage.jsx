@@ -99,6 +99,8 @@ export default function PagarRestoPage() {
     }
 
     sessionStorage.setItem("paymentFrom", location.pathname);
+    sessionStorage.setItem("paymentOp", operacion);
+    // aca tambien tendremos que agregar las id seleccionadas imagino, para lo de gonza
     navigate("/PagoConMp", {
       state: {
         selectedIds,
@@ -119,6 +121,8 @@ export default function PagarRestoPage() {
     }
     
     sessionStorage.setItem("paymentFrom", location.pathname);
+    sessionStorage.setItem("paymentOp", operacion);
+    // aca tambien tendremos que agregar las id seleccionadas imagino, para lo de gonza
     navigate("/PagoConTarjeta", {
       state: {
         selectedIds, // clases reales

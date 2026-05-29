@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { initMercadoPago, Payment } from "@mercadopago/sdk-react";
-import { createMercadoPagoPreference, onFailResto } from "../services/apiService";
+import { createMercadoPagoPreference, onFailResto, onFailRestoNormal } from "../services/apiService";
 import { getPrecioAPagarResto } from "../services/apiService";
 import { getRestoPaymentStatus } from "../services/apiService";
 
@@ -17,6 +17,7 @@ export default function PagoConMpPage (){
     const data = location.state;
     const [montoReal, setMontoReal] = useState(0);
     const from = data?.from ?? sessionStorage.getItem("paymentFrom");
+    const op = data?.operacion ?? sessionStorage.getItem("paymentOp");
 
     const timeLimit = 5000; // 5 segundos 
     const timeoutIdRef = useRef(null);
@@ -41,13 +42,15 @@ export default function PagoConMpPage (){
     useEffect(()=>{
          // Si faltan datos de pago, volvemos al origen guardado.
         if (!data || data.monto == null || !data.selectedIds || data.operacion == null) {
-            returnToOriginPage();
+            clearPaymentTimeout();
+            clearStatusPolling();
+            void onFail();
             return undefined;
         }
 
         // Reemplazamos el state en el historial para eliminar datos sensibles,
         // pero preservamos la referencia `from` para redirecciones posteriores.
-        window.history.replaceState({ from }, "", window.location.href);
+        window.history.replaceState({ from, op }, "", window.location.href);
 
         // inicio timeout 
         timeoutIdRef.current = window.setTimeout(() => {
@@ -106,7 +109,7 @@ export default function PagoConMpPage (){
 
         // Si faltan datos de pago, volvemos al origen guardado.
         if (!data || data.monto == null || !data.selectedIds || data.operacion == null || data.pagoTodo == null) {
-            returnToOriginPage();
+            //returnToOriginPage();
             return undefined;
         }else createPreference();
     }, [data, navigate]);
@@ -152,21 +155,28 @@ export default function PagoConMpPage (){
         };
     }, [preferenceId]);
 
+    const onFail = async () => {
+        try { 
+            // esto le indica a mercado pago que no haga caso a ningun pago porque se termino el tiempo
+            // esto es igual tanto para pago de resto como pago de seña
+            // chequeo la operacion recivida y llamo al endpoint onFail correspondiente
+            await onFailResto(preferenceId);
+            if (op == 1) {
+                // esto ejecuta la logica de fallo normal, que en el caso de operacion == 1 es hacer nda
+                await onFailRestoNormal();
+            }
+            returnToOriginPage();
+        } catch (error) {
+            console.error("Error al notificar el fallo del pago:", error);
+        }
+    }
+
     const onTimeout = async () => {
         clearPaymentTimeout();
         clearStatusPolling();
 
-        // chequeo la operacion recivida y llamo al endpoint onFail correspondiente 
-        if (data.operacion == 1) {
-            try {
-                await onFailResto(preferenceId);
-            } catch (error) {
-                console.error("Error al notificar el fallo del pago:", error);
-            }
-        }
-
-        // vuelvo a la pagina origen 
-        returnToOriginPage();
+        // onFail tambien vuelve a la pagina origen 
+        onFail();
     };
 
     const initialization = useMemo(() => ({
