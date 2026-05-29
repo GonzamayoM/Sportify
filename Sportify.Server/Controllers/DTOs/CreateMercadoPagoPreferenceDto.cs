@@ -3,7 +3,7 @@ namespace Sportify.Server.Controllers.DTOs;
 public class CreateMercadoPagoPreferenceDto
 {
     public decimal Amount { get; set; }
-    public int UserId { get; set; }
+    //public int UserId { get; set; }
     public List<int> ClaseRealIds { get; set; } = [];
     // 1 = pagar resto, 2 = pagar seña, etc.
     public int Operation { get; set; } = 1;

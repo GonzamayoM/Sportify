@@ -31,6 +31,8 @@ public class PagarConTarjetaController : ControllerBase
             int idTarjeta = _pagarConTarjetaRepo.GetIdTarjeta(dto);
             if (idTarjeta == 0) return NotFound(new {message = "Los datos ingresados no pertenecen a ninguna tarjeta registrada"});
             
+            
+
             // chequea fondos suficientes 
             double fondos = _pagarConTarjetaRepo.GetFondosTarjeta(idTarjeta);
             if (fondos < dto.Monto) return BadRequest(new { message = "Fondos insuficientes en la tarjeta de credito" });
