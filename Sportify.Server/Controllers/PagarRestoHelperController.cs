@@ -78,6 +78,7 @@ public class PagarRestoHelperController : ControllerBase
             if (precio <= 0)
                 return NotFound();
 
+            precio = precio/2;
             // no existen los descuentos no? al menos no estan en la base de datos
             //bool descuento = _pagarRestoRepo.GetDescuento();
 
