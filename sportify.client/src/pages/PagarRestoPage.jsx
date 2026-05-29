@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { getCantClasesAPagar } from "../services/apiService";
 import { getClasesAPagar } from "../services/apiService";
 import { getPrecioAPagarResto } from "../services/apiService";
-import { useNavigate } from "react-router-dom";
-import { useLocation } from "react-router-dom";
 import PopupComponent from "../components/PopupComponent";
 import '../assets/styles/PagarRestoPage.css'
 
@@ -13,9 +11,6 @@ export default function PagarRestoPage() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [monto, setMonto] = useState(0);
-
-  const navigate = useNavigate();
-  const location = useLocation();
 
   useEffect(() => {
     const cargarCantidad = async () => {
@@ -90,48 +85,13 @@ export default function PagarRestoPage() {
     setIsOpen(true);
   };
 
-  const irAPagoConMp = () => {
-    const operacion = 1; // 1 representa pago de resto
 
+  const getIfPagoTodo = () => {
     var pagoTodo = 0;
     if (selectedIds.length == clasesAPagar.length){
       pagoTodo = 1;
     }
-
-    sessionStorage.setItem("paymentFrom", location.pathname);
-    sessionStorage.setItem("paymentOp", operacion);
-    // aca tambien tendremos que agregar las id seleccionadas imagino, para lo de gonza
-    navigate("/PagoConMp", {
-      state: {
-        selectedIds,
-        monto,
-        from: location.pathname,
-        operacion,
-        pagoTodo,
-      },
-    });
-  };
-
-  const irAPagoConTarjeta = () => {
-    const operacion = 1; // 1 representa pago de resto
-
-    var pagoTodo = 0;
-    if (selectedIds.length == clasesAPagar.length){
-      pagoTodo = 1;
-    }
-    
-    sessionStorage.setItem("paymentFrom", location.pathname);
-    sessionStorage.setItem("paymentOp", operacion);
-    // aca tambien tendremos que agregar las id seleccionadas imagino, para lo de gonza
-    navigate("/PagoConTarjeta", {
-      state: {
-        selectedIds, // clases reales
-        monto,
-        from: location.pathname,
-        operacion,
-        pagoTodo,
-      },
-    });
+    return pagoTodo
   };
 
   // funcion que se llamara al precionar "pagar"
@@ -200,8 +160,9 @@ export default function PagarRestoPage() {
             open={isOpen} 
             onClose={()=>setIsOpen(false)} 
             monto={monto}
-            onPagoConTarjeta={irAPagoConTarjeta}
-            onPagoConMp={irAPagoConMp} >
+            operacion={1}
+            selectedIds={selectedIds}
+            pagoTodo={getIfPagoTodo()}>
           </PopupComponent>
         </div>
       </section>
