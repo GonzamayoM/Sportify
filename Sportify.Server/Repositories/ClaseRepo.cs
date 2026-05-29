@@ -210,7 +210,7 @@ public class ClaseRepo
 
     public List<ClaseReal> getClasesReales(int id)
     {
-        return _context.ClaseReales.Where( c => c.ClaseCronogramaId == id).ToList();
+        return _context.ClaseReales.Where( c => c.ClaseCronogramaId == id && !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0).ToList();
     }
     public List<ClaseReal> getClasesOrdenadas(int id)
     {

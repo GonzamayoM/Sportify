@@ -75,6 +75,22 @@ export const getClaseReal = async (id) => {
     const response = await api.get('/clase/getreal', { params: { id } });
     return response.data;
 }
+export const reservarTurno = async (id) =>{
+    const response = await api.post(`/turno/reservar/${id}`);
+    return response.data;
+}
+export const agegarEspera = async (id) =>{
+    const response = await api.post(`/turno/lista-espera/${id}`);
+    return response.data; 
+}
+export const reservarMembresia = async (id) =>{
+    const response = await api.post(`/turno/reservar/${id}`);
+    return response.data;
+}
+export const getClasesReales = async (id) => {
+    const response = await api.get('/clase/clasesreales', {params: { id }});
+    return response.data;
+}
 
 import axios from "axios";
 import { useEffect, useRef, useState } from "react";
