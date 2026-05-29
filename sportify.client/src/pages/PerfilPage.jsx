@@ -406,7 +406,7 @@ export default function PerfilPage() {
                 showModalEditarPlanilla && (
                     <ModalEditarPlanilla
                         onClose={() => setShowModalEditarPlanilla(false)}
-                        onUpdate={(planillaInputValue) => actualizarPassword(planillaInputValue)}
+                        onUpdate={(planillaInputValue) => actualizarPlanilla(planillaInputValue)}
                     />
                 )
             }

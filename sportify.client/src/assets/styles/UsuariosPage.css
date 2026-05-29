@@ -1,0 +1,28 @@
+
+.usuarios-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    background-color: #252525;
+    color: #bdbdbe;
+}
+
+.tabla-container {
+    padding: 0.5rem;
+    width: 100%;
+}
+
+.tabla-usuarios {
+    background-color: #3a3a3b;
+    width: 100%;
+}
+
+.tabla-fila, .tabla-fila-header {
+    border-bottom: 1px lightgray solid;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+
+

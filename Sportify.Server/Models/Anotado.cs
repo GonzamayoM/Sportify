@@ -15,7 +15,7 @@ public class Anotado{
     public int ClaseRealId { get; set; }
     
     [ForeignKey(nameof(ClaseRealId))]
-    public Usuario? Clase { get; set; }
+    public ClaseReal? Clase { get; set; }
     
     public int? Posicion { get; set; }
 

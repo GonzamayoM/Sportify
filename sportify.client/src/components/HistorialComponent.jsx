@@ -132,23 +132,25 @@ export default function HistorialClases() {
                                     <span className="detalle-value">{claseSeleccionada.precio}</span>
                                 </div>
 
-                                <div className="detalle-fila">
-                                    <span className="detalle-label">Pagada:</span>
-                                    <span className="detalle-value">{claseSeleccionada.pagada ? "Sí" : "No"}</span>
-                                </div>
+                                {
+                                    (claseSeleccionada.pagada !== undefined && claseSeleccionada.pagada !== null) &&
+                                    <div className="detalle-fila">
+                                        <span className="detalle-label">Pagada:</span>
+                                        <span className="detalle-value">
+                                            {claseSeleccionada.pagada ? "Sí" : "No"}
+                                        </span>
+                                    </div>
+                                }
 
-                                <div className="detalle-fila">
-                                    <span className="detalle-label">Asistió:</span>
-                                    <span className="detalle-value">
-                                        {
-                                            claseSeleccionada.asistio === null
-                                                ? "Pendiente"
-                                                : claseSeleccionada.Asistio
-                                                    ? "Sí"
-                                                    : "No"
-                                        }
-                                    </span>
-                                </div>
+                                {
+                                    (claseSeleccionada.asistio !== undefined && claseSeleccionada.asistio !== null) &&
+                                    <div className="detalle-fila">
+                                        <span className="detalle-label">Asistió:</span>
+                                        <span className="detalle-value">
+                                            {claseSeleccionada.Asistio ? "Sí" : "No"}
+                                        </span>
+                                    </div>
+                                }
                                 
                                 <div className="detalle-fila">
                                     <span className="detalle-label">Descripción</span>

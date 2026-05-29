@@ -13,11 +13,9 @@ public class ClaseHistorialVM {
 
     public TimeOnly Hora {get; set;}
 
-    public bool Cancelado { get; set; }
+    public bool? Asistio { get; set; }
 
-    public bool Asistio { get; set; }
-
-    public bool Pagada { get; set; }
+    public bool? Pagada { get; set; }
 
     public double Precio { get; set; }
 }

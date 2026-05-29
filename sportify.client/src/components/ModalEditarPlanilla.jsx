@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import '../assets/styles/ModalEditarPlanilla.css';
 
-export default function ModalEditarPerfil({onClose, onUpdate}) {
+export default function ModalEditarPlanilla({onClose, onUpdate}) {
 
     const [planillaInputValue, setPlanillaInputValue] = useState(null);
 
