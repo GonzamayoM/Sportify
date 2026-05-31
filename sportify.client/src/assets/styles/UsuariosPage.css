@@ -5,23 +5,44 @@
     gap: 1.5rem;
     background-color: #252525;
     color: #bdbdbe;
+    padding: 1.5rem;
 }
 
 .tabla-container {
-    padding: 0.5rem;
     width: 100%;
+    overflow-x: auto;
+    
 }
 
 .tabla-usuarios {
     background-color: #3a3a3b;
     width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
 }
 
-.tabla-fila, .tabla-fila-header {
-    border-bottom: 1px lightgray solid;
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
+.tabla-usuarios th,
+.tabla-usuarios td {
+    padding: 1rem;
+    text-align: left;
+}
+
+.tabla-usuarios th {
+    font-weight: 600;
+    border-bottom: 2px solid #727272;
+}
+
+.tabla-usuarios td {
+    border-bottom: 1px solid #555;
+}
+
+.tabla-usuarios tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla-usuarios tr:hover {
+    background-color: #454546;
 }
 
 

@@ -3,15 +3,18 @@
 .perfil-page,
 .loading-item,
 .error-item {
-  padding: 10px;
-  font-family: sans-serif;
-  background-color: #252525;
-  color: #bdbdbe;
+    padding: 10px;
+    font-family: sans-serif;
+    background-color: #252525;
+    color: #bdbdbe;
+    gap: 1rem;
+    display: flex;
+    flex-direction: column;
 }
 
 .loading-item, .error-item {
-  text-align: center;
-  font-size: 1.2rem;
+    text-align: center;
+    font-size: 1.2rem;
 }
 /* padding, display, flexdirection, width,height, justify-content 
 margin top y bottom, align-items, border, border-radius, box-shadow
@@ -160,6 +163,30 @@ margin top y bottom, align-items, border, border-radius, box-shadow
     display: flex;
     margin: 1.2rem 0;
     flex-direction: column;
+}
+
+.acreditacion-data-container {
+    margin: 10px 0;
+    padding: 20px;
+    width: 100%;
+    /* max-width: 450px; */
+    border-radius: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6rem;
+    align-items: center;
+    justify-content: center;
+    background-color: #323332;
+}
+
+.penalizaciones-container {
+    font-size: 1.2rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.p-acreditacion {
+    font-weight: 600;
 }
 
 /* a chequear */

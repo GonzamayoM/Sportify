@@ -323,59 +323,6 @@ namespace Sportify.server.controllers
                         })
                         .ToListAsync();
                         return Ok(clasesUser);
-
-                    case EstadoHistorial.Todas:
-                        var proximas = await _context.Anotados
-                        .Include(a => a.Clase)
-                            .ThenInclude(c => c.ClaseCronograma)
-                        .Where(a =>
-                            a.UsuarioId == usuario.Id &&
-                            a.Clase != null &&
-                            !a.Clase.Cancelado &&
-                            a.Clase.Fecha > DateTime.Now)
-                        .OrderByDescending(h => h.Clase!.Fecha)
-                        .Select(h => new ClaseHistorialVM
-                        {
-                            Id = h.Clase.Id,
-                            NombreActividad = h.Clase.NombreActividad,
-                            Estado = "programada",
-                            Descripcion = h.Clase.Descripcion,
-                            Fecha = h.Clase.Fecha,
-                            Hora = h.Clase.ClaseCronograma.Hora,
-                            Precio = h.Clase.Precio
-                        })
-                        .ToListAsync();
-
-                        var finalizadas = await _context.ClaseHistorial
-                        .Include(h => h.Clase)
-                            .ThenInclude(c => c.ClaseCronograma)
-                        .Where(h => 
-                            h.UsuarioId == usuario.Id &&
-                            h.Clase != null &&
-                            !h.Clase.Cancelado &&
-                            h.Clase.Fecha <= DateTime.Now)
-                        .OrderByDescending(h => h.Clase!.Fecha)
-                        .Select(h => new ClaseHistorialVM
-                        {
-                            Id = h.Clase.Id,
-                            NombreActividad = h.Clase.NombreActividad,
-                            Estado = "finalizada",
-                            Descripcion = h.Clase.Descripcion,
-                            Fecha = h.Clase.Fecha,
-                            Hora = h.Clase.ClaseCronograma.Hora,
-                            Precio = h.Clase.Precio,
-                            Asistio = h.Asistio,
-                            Pagada = h.Pagada
-                        })
-                        .ToListAsync();
-
-                        var todas = finalizadas
-                        .Concat(proximas)
-                        .OrderByDescending(c => c.Fecha)
-                        .ToList();
-
-                        return Ok(todas);
-
                     default:
                         return BadRequest(new { mensaje = "Filtro inválido" });
                 }
@@ -384,6 +331,62 @@ namespace Sportify.server.controllers
             }
             
         }
+
+        [HttpGet("clases-faltadas-recargo")]
+        public async Task<IActionResult> ObtenerClasesFaltadasYRecargo() {
+            try {
+                // var usuario = await _userManager.GetUserAsync(User);
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
+
+                var usuario = await _context.Usuarios.FindAsync(usuarioId);
+
+                if (usuario == null)
+                {
+                    return NotFound(new { mensaje = "Usuario no encontrado" });
+                }
+
+                var datosUser = await _context.Acreditaciones
+                                .Where(a => a.UsuarioId == usuario.Id)
+                                .Select(a => new {a.Recargo, a.Penalizaciones})
+                                .SingleOrDefaultAsync();
+                return Ok(datosUser);
+
+            } catch (Exception e) {
+                return StatusCode(500, new { mensaje = e.Message });
+            }
+        }
+
+        [HttpPost("crear-acreditacion-prueba")]
+        public async Task<IActionResult> CrearAcreditacionPrueba()
+        {
+
+            var existeAcreditacion = await _context.Acreditaciones
+                .AnyAsync(a => a.UsuarioId == 2);
+
+            if (existeAcreditacion)
+            {
+                return BadRequest(new { mensaje = "El usuario ya tiene una acreditación" });
+            }
+
+            var acreditacion = new Acreditacion
+            {
+                UsuarioId = 2,
+                Cupones = 0,
+                Penalizaciones = 0,
+                Recargo = false
+            };
+
+            _context.Acreditaciones.Add(acreditacion);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                mensaje = "Acreditación creada correctamente",
+                acreditacion
+            });
+        }
+
+        
 
         [HttpPost("crear-prueba")]
         public async Task<IActionResult> CrearPrueba()

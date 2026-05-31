@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { getPerfilUsuario, putEditarNombreApellido, putEditarContrasenia, putEditarPlanilla, getHistorial} from "../services/apiService";
+import { getPerfilUsuario, putEditarNombreApellido, putEditarContrasenia, putEditarPlanilla, getHistorial, getClasesFaltadasRecargo} from "../services/apiService";
 import '../assets/styles/PerfilPage.css';
 // Componente a implementar
 import ModalEditarPerfil from "../components/ModalEditarPerfil.jsx";
@@ -17,6 +17,8 @@ export default function PerfilPage() {
     const [loading, setLoading] = useState(true);
 
     const [usuario, setUsuario] = useState(null);
+
+    const [acreditacionData, setAcreditacionData] = useState(null);
 
     // Modal de planilla
     const [modalPlanillaAbierto, setModalPlanillaAbierto] = useState(false);
@@ -39,6 +41,7 @@ export default function PerfilPage() {
     useEffect(() => {
 
         getPerfil();
+        obtenerAcreditacion();
 
     }, []); // poner filtro despues entre []
 
@@ -71,6 +74,33 @@ export default function PerfilPage() {
             setError(true);
         } finally {
             setLoading(false);
+        }
+    }
+
+    const obtenerAcreditacion = async() => {
+
+        try {
+
+            // Requests
+            let responseAcreditacion = await getClasesFaltadasRecargo();
+
+            if( responseAcreditacion.status === 200) {
+                setAcreditacionData(responseAcreditacion.data);
+            } else {
+                console.log(responseAcreditacion);
+                generalError = "Ocurrio un error al cargar las penalizaciones y recargo";
+                notify();
+            }
+            
+
+        } catch (error) {
+            if(error.response && error.response.data && error.response.data.mensaje) {
+                generalError = error.response.data.mensaje;
+            } else {
+                generalError = "Ocurrió un error al cargar las penalizaciones y recargo";
+            }
+            notify();
+            console.log(error);
         }
     }
     
@@ -174,7 +204,7 @@ export default function PerfilPage() {
                     planilla: responseEditarPlanilla.data.planilla
                 }));
             } else {
-                generalError = "Ocurrio un error al cargar al actualizar la planilla";
+                generalError = "Ocurrio un error al actualizar la planilla";
                 notify();
             }
         } catch (error) {
@@ -348,6 +378,20 @@ export default function PerfilPage() {
 
                     </article>
                 </section>
+
+                { acreditacionData && (
+                    <section className="acreditacion-data-container">
+                        <div className="penalizaciones-container">
+                            <p className="p-acreditacion">Cantidad de penalizaciones:</p>
+                            <span>{acreditacionData.penalizaciones}</span>
+                        </div>
+                        <div className="penalizaciones-container">
+                            <p className="p-acreditacion">Recargo en la proxima clase pagada:</p>
+                            <span>{acreditacionData.recargo ? "Si" : "No"}</span>
+                        </div>
+
+                    </section>
+                )}
 
                 <HistorialComponent/>
             </div>
