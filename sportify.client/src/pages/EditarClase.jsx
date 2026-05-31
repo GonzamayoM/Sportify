@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { editarClase, getProfesores, getClase, getDias, getActividades } from '../services/apiService';
+import { editarClase, getProfesores, getClase, getDias, getActividades,getAnotados } from '../services/apiService';
 import '../assets/styles/EditarClase.css';
 
 export default function EditarClase() {
@@ -9,11 +9,15 @@ export default function EditarClase() {
     const [Dias, setDias] = useState([]);
     const [Actividad, setActividad] = useState([]);
     const [Clase, setClase] = useState(null); // Iniciamos en null
-    const [cupoantiguo, setCupoAntiguo] = useState();
+    const [anotados, setAnotados] = useState([]);
     const [cargando, setCargando] = useState(true); 
     
     const navigate = useNavigate(); 
     const { id } = useParams();
+    const horasDisponibles = [
+    "08:00", "09:00", "10:00", "11:00", "12:00", 
+    "13:00", "14:00", "15:00", "16:00", "17:00", 
+    "18:00", "19:00", "20:00"];
 
     useEffect(() => {
         const cargarTodo = async () => {
@@ -23,24 +27,23 @@ export default function EditarClase() {
                     getProfesores(),
                     getClase(id),
                     getDias(),
-                    getActividades()
+                    getActividades(),
                 ]);
-
+                const diasSinDomingo = datosDias.filter(d => d.toLowerCase() !== "domingo");
+                    setDias(diasSinDomingo);
                 setProfesores(dataprofesores);
-                setDias(datosDias);
                 setActividad(datosActividades);
 
-                // 2. C# a veces manda la hora como "14:30:00", pero HTML necesita "14:30". Lo cortamos aquí.
+                
                 if (datosclase && datosclase.hora && datosclase.hora.length > 5) {
                     datosclase.hora = datosclase.hora.substring(0, 5);
                 }
 
                 setClase(datosclase);
-                setCupoAntiguo(datosclase.cupo);
 
             } catch (error) {
                 console.error("Error al cargar la API:", error);
-                setMensaje('Error al cargar la información. Revisa la consola.');
+                setMensaje('Error al cargar la información.');
             } finally {
                 setCargando(false);
             }
@@ -48,6 +51,17 @@ export default function EditarClase() {
 
         cargarTodo();
     }, [id]);
+    const cargarAnotados = async () => {
+        try{const datosAnotados= await getAnotados();
+
+            setAnotados(datosAnotados);
+        }
+        catch(error){
+            setMensaje('Error en cargar anotados');
+            return;
+        }
+
+    }
 
     const handleactualizar = (e) => {
         const { name, value } = e.target; 
@@ -60,6 +74,7 @@ export default function EditarClase() {
 
     const handleEditarclase = async (e) => {
         e.preventDefault();
+        cargarAnotados();
     
         if (!Clase.nombreActividad || !Clase.descripcion || !Clase.dia || !Clase.hora || !Clase.usuarioId) {
             setMensaje('Por favor, complete todos los campos.');
@@ -73,8 +88,8 @@ export default function EditarClase() {
             setMensaje('El cupo no puede ser negativo ni cero.');
             return;
         }
-        if (Clase.cupo < cupoantiguo ){
-            setMensaje('El cupo no puede ser menor al cupo antiguo : ' + cupoantiguo);
+        if (Clase.cupo < anotados.length ){
+            setMensaje('El cupo no puede ser menor a los anotados : ' + anotados.length);
             return;
         }
 
@@ -95,11 +110,11 @@ export default function EditarClase() {
             setMensaje(respuesta.mensaje || "Clase editada con éxito");
             
             setTimeout(() => {
-                navigate("/");//CAMBIAR ESTOOOOOOOOOOOOOOOOOOOOOOO
+                navigate("/listar-clases");
             }, 1500);
 
         } catch (error) {
-            setMensaje("Error al guardar los cambios: " + (error.response?.data?.mensaje || error.message));
+            setMensaje("Error por profesor no disponible en la fecha");
         }
     }
 
@@ -146,7 +161,14 @@ export default function EditarClase() {
                 </select>
 
                 <article className='hora'>
-                    <input type="time" placeholder="Hora" value={Clase.hora} onChange={handleactualizar} name="hora" style={{ padding: '5px' }} />
+              <select name="hora" value={Clase.hora} onChange={handleactualizar}>
+               <option value="" disabled>Seleccione un horario...</option>
+                {horasDisponibles.map(hora => (
+                    <option key={hora} value={hora}>
+                 {hora} hs
+                 </option>
+                   ))}
+              </select>
                 </article>
 
                 <select name="usuarioId" value={Clase.usuarioId} onChange={handleactualizar} >
@@ -164,7 +186,7 @@ export default function EditarClase() {
                 <button className='boton-Editar' type='submit'>Guardar Cambios</button>
             </form>
 
-            <button className='boton-volver' onClick={() => navigate("/")}>Volver al Inicio</button>
+            <button className='boton-volver' onClick={() => navigate("/listar-clases")}>Volver Atras</button>
         </div>
     );
 }

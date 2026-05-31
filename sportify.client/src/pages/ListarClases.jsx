@@ -7,6 +7,8 @@ export default function ListarClases() {
     const [mensaje , setMensaje]= useState('');
     const navigate= useNavigate();
     const [Profesores, setProfesores] = useState([]);
+    const [mostrarCartel, setMostrarCartel] = useState(false); 
+const [claseABorrar, setClaseABorrar] = useState(null); 
 
     const CargarClases = async () => {
         try{
@@ -32,22 +34,47 @@ export default function ListarClases() {
         };
         cargarProfesores();
     }, []);
-    const handleEliminar = async (id) => {
-        try{
-            await eliminarClase(id);
-            setMensaje('clase borrada exitosamente');
-            CargarClases();
-            return;
-        }
-        catch(error){
-            setMensaje('error al eliminar clase')
-            return;
-        }
-
+    const handleEliminar = async () => {
+    try {
+        await eliminarClase(claseABorrar); 
+        setMensaje('Clase borrada exitosamente');
+        
+        setClasesCronograma(clasesCronograma.filter(clase => clase.id !== claseABorrar));
+        
+        setMostrarCartel(false); 
+        setClaseABorrar(null);
+    } catch(error) {
+        setMensaje('Error al eliminar clase');
     }
+};
     return (
         <div className='main2'>
             <section className='contenedor'>
+                {mostrarCartel && (
+             <div className="cartel-fondo-oscuro">
+                <div className="cartel-modal">
+                    <h3>¡Atención!</h3>
+                    <p>¿Estás seguro de que deseas eliminar esta clase?</p>
+            
+                 <div className="cartel-botones">
+                    <button 
+                        className="btn-cancelar" 
+                      onClick={() => {
+                         setMostrarCartel(false);
+                         setClaseABorrar(null);
+                         }}
+                         >
+                         Cancelar
+                     </button>
+                      <button 
+                           className="btn-confirmar" 
+                           onClick={handleEliminar}
+                       >
+                           Sí, eliminar
+                       </button>
+                      </div>
+                 </div>
+              </div>)}
                 {clasesCronograma.length == 0 ? (
                     <div className="mensaje-vacio">
                         <h1>No hay clases cargadas en este momento </h1>
@@ -64,7 +91,7 @@ export default function ListarClases() {
                                 <span className="cupo">Cupos: {clases.cupo}</span>
                                 <span className="precio">precio: {clases.precio}</span>
                                 <button className='boton-editar' onClick={() => navigate(`/editar-clase/${clases.id}`)}>EDITAR</button>
-                                <button className='boton-eliminar' onClick={() => handleEliminar(clases.id) }> ELIMINAR CLASE </button>
+                               <button className='boton-eliminar' onClick={() => {setClaseABorrar(clases.id); setMostrarCartel(true);}}>ELIMINAR CLASE </button>
                             </div>
                         </article>
                     )

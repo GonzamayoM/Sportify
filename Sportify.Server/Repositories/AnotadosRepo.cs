@@ -13,9 +13,9 @@ public class AnotadosRepo
     }
     public List<int> getInscriptos(int idclase)
     {
-        List<ClaseHistorial> historial= _context.ClaseHistorial.Where( c => c.ClaseRealId == idclase ).ToList();
+        List<Anotado> historial= _context.Anotados.Where( c => c.ClaseRealId == idclase ).ToList();
         List<int> usuarios= new List<int>();
-        foreach(ClaseHistorial histo in historial)
+        foreach(Anotado histo in historial)
         {
             usuarios.Add(histo.UsuarioId);
         }

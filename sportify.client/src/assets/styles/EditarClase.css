@@ -24,7 +24,7 @@
   margin-bottom: 1.25rem; /* 20px */
   padding: 0.9375rem; /* 15px */
   background-color: #1F1F1F; /* Azul clarito */
-  color: #5BB031; /* Azul oscuro */
+  color: #5BB031 !important; /* Azul oscuro */
   text-align: center;
 }
 

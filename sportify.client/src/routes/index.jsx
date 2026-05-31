@@ -5,7 +5,7 @@ import { Routes, Route } from "react-router-dom";
 import PagarRestoPage from "../pages/PagarRestoPage.jsx";
 import PagoConTarjetaPage from "../pages/PagoConTarjetaPage.jsx";
 import PagoConMpPage from "../pages/PagoConMp.jsx";
-
+import ListarEliminadas from "../pages/ListarEliminadas.jsx";
 
 import FormularioRegistroUsuario from '../pages/FormularioRegistroUsuario';
 import FormularioLogin from '../pages/FormularioLogin';
@@ -30,6 +30,7 @@ const AppRoutes = () => {
           <Route path="/PagarResto" element={<PagarRestoPage/>}/>
           <Route path="/PagoConTarjeta" element={<PagoConTarjetaPage/>}/>
           <Route path="/PagoConMp" element={<PagoConMpPage/>}/>
+          <Route path="/listar-eliminadas" element={<ListarEliminadas/>}/>
       </Routes>
     );
   }; 

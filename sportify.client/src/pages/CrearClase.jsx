@@ -23,6 +23,11 @@ export default function CrearClase() {
     const [Dias, setDias] = useState([]);
     const [Actividad, setActividad] = useState([]);
     const Navigate = useNavigate();
+const horasDisponibles = [
+    "08:00", "09:00", "10:00", "11:00", "12:00", 
+    "13:00", "14:00", "15:00", "16:00", "17:00", 
+    "18:00", "19:00", "20:00"
+];
     //carga los profesores disponibles al vector
     useEffect(() => {
        const cargarProfesores = async () => {
@@ -37,8 +42,9 @@ export default function CrearClase() {
         cargarProfesores();
         const cargarDias = async () => {
             try {
-                const datos = await getDias();
-                setDias(datos);
+               const datos = await getDias();
+               const diasSinDomingo = datos.filter(d => d.toLowerCase() !== "domingo");
+                    setDias(diasSinDomingo);
             }
             catch(error){
                 setMensaje('Error al cargar los dias de la semana.');
@@ -144,15 +150,15 @@ export default function CrearClase() {
                     ))}
                 </select>
                 {/* valida el formato de la hora con type="time" para que el usuario solo pueda ingresar horas válidas */}
-                <article className='hora'>
-                <input 
-                    type="time" 
-                    placeholder="Hora" 
-                    value={Clase.hora} 
-                    onChange={handleinsercion} 
-                    name="hora" 
-                    style={{ padding: '5px' }}
-                />
+               <article className='hora'>
+              <select name="hora" value={Clase.hora} onChange={handleinsercion}>
+               <option value="" disabled>Seleccione un horario...</option>
+                {horasDisponibles.map(hora => (
+                    <option key={hora} value={hora}>
+                 {hora} hs
+                 </option>
+                   ))}
+              </select>
                 </article>
                 {/* seleccionar el profesor actualiza automáticamente Clase.usuarioId */}
                 <select name="usuarioId" value={Clase.usuarioId} onChange={handleinsercion} >

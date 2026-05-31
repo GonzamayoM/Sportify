@@ -226,6 +226,24 @@ public class ClaseController : ControllerBase
         {
             return NotFound(new { mensaje = "No se encontró la clase a eliminar." });
         }
+         List<ClaseReal> clasesreales=  _claseRepo.getClasesReales(clase.Id);
+         foreach (ClaseReal clasere in clasesreales)
+            {
+                var usuarios= _anotadosRepo.getInscriptos(clasere.Id);
+                foreach (int idu in usuarios)
+                {
+                    Usuario usuario= _usuariorepo.getUsuario(idu);
+                    if (usuario != null)
+                    {
+                        _usuariorepo.agregarCupones(usuario.Id);
+                        try{_email.mandarMensajeClaseEliminada(usuario.Email,usuario.Nombre,usuario.Apellido,clase.NombreActividad);}
+                        catch(Exception ex)
+                        {
+                            Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
+                        }
+                    }
+                }
+            }
         _claseRepo.EliminarClaseCronograma(id);
         return Ok(new { mensaje = "Clase eliminada exitosamente" });
         }
@@ -377,6 +395,17 @@ public class ClaseController : ControllerBase
             return BadRequest(new {message="error al conseguir las clases"});
         }
     }
+    [HttpGet("clasesEliminadas")]
+    public ActionResult<ClaseCronograma> GetClasesEliminadas()
+    {
+        try{
+           var clases =_claseRepo.ClasesCronogramaEliminadas();
+        return Ok(clases);}
+        catch(Exception ex)
+        {
+            return BadRequest(new {message="error al conseguir las clases"});
+        }
+    }
     [HttpGet("clasesReales")]
     public ActionResult<List<ClaseReal>> getClasesReales([FromBody] int id)
     {
@@ -388,4 +417,10 @@ public class ClaseController : ControllerBase
             return BadRequest(new {message="No se pudieron cargar las clases"});
         }
     } 
+     [HttpGet("getAnotados")]
+    public ActionResult<List<int>> getAnotados([FromBody] int id)
+    {
+       return _anotadosRepo.getInscriptos(id);
+    }
+
 }

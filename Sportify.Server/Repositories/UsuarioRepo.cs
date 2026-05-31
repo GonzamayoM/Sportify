@@ -26,4 +26,10 @@ public class UsuarioRepo
     {
         return _context.Usuarios.FirstOrDefault(u => u.Id == id && !u.Eliminado);
     }
+    public void agregarCupones(int id)
+    {  
+       Acreditacion user= _context.Acreditaciones.FirstOrDefault(u => u.Id == id );
+       user.Cupones+=1; 
+       _context.SaveChanges();
+    }
 }

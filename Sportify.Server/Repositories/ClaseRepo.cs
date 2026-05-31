@@ -216,5 +216,9 @@ public class ClaseRepo
     {
         return _context.ClaseReales.Where(c => c.ClaseCronogramaId == id && c.Fecha.CompareTo(DateTime.Now) >= 0).OrderBy(c => c.Fecha).ToList();
     }
+    public List<ClaseCronograma> ClasesCronogramaEliminadas()
+    {
+        return _context.ClaseCronogramas.Where(c => c.Eliminado).ToList();
+    }
 
 }
