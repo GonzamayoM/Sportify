@@ -78,10 +78,11 @@ namespace Sportify.Controllers
                 return BadRequest(new { message = "La contraseña debe tener al menos 6 caracteres." });
             }
 
-            // Valido que la edad corresponda a una persona mayor de 12 años.
-            var today = DateTime.Today;
-            var age = today.Year - request.Nacimiento.Year;
-            if (request.Nacimiento.Date > today.AddYears(-age)) // Si la fecha de nacimiento es mayor a la fecha actual menos la edad calculada, entonces no tiene la edad mínima requerida.
+            // 1. Calculamos la fecha máxima permitida para alguien de 12 años (Hoy menos 12 años)
+            var fechaLimite = DateTime.Today.AddYears(-12);
+
+            // 2. Si la fecha de nacimiento es posterior (mayor) a la fecha límite, es menor de 12 años.
+            if (request.Nacimiento.Date > fechaLimite)
             {
                 return BadRequest(new { message = "Debes tener al menos 12 años para registrarte." });
             }
