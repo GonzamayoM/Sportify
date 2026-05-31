@@ -4,6 +4,8 @@ import { Registrar } from '../services/apiService';
 import '../assets/styles/FormularioRegistroUsuario.css';
 import logoSportify from '../assets/img/logoSportify.png';
 
+import { FiEye, FiEyeOff } from 'react-icons/fi';
+
 
 const FormularioRegistroUsuario = () => {
     const [formData, setFormData] = useState({
@@ -16,6 +18,19 @@ const FormularioRegistroUsuario = () => {
         genero: '',
         fechaNacimiento: ''
     });
+
+    const [mostrarContraseña, setMostrarContraseña] = useState({
+        contraseña: false,
+        confirmarContraseña: false
+    });
+
+    // Función para alternar la visibilidad de las contraseñas.
+    const toggleMostrarContraseña = (campo) => {
+        setMostrarContraseña(prevState => ({
+            ...prevState,
+            [campo]: !prevState[campo]
+        }))
+    };
 
     const navigate = useNavigate();
 
@@ -189,25 +204,62 @@ const FormularioRegistroUsuario = () => {
                 {/* Campo: Contraseña */}
                 <div className="form-group">
                     <label htmlFor="contraseña">Contraseña</label>
-                    <input 
-                        type="password" 
-                        id="contraseña" 
-                        name="contraseña" 
-                        value={formData.contraseña} 
-                        onChange={handleChange}
-                    />
+                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                        <input 
+                            type={mostrarContraseña.contraseña ? "text" : "password"} 
+                            id="contraseña" 
+                            name="contraseña" 
+                            value={formData.contraseña} 
+                            onChange={handleChange}
+                            style={{ width: '100%', paddingRight: '40px' }} // Espacio para que el ojo no pise el texto
+                        />
+                        <button
+                            type="button"
+                            onClick={() => toggleMostrarContraseña('contraseña')}
+                            style={{
+                                position: 'absolute',
+                                right: '10px',
+                                background: 'none',
+                                border: 'none',
+                                cursor: 'pointer',
+                                color: '#666',
+                                display: 'flex',
+                                alignItems: 'center'
+                            }}
+                        >
+                        {mostrarContraseña.contraseña ? <FiEye size={20} /> : <FiEyeOff size={20} />}                        </button>
+                    </div>
                 </div>
 
                 {/* Campo: Confirmar Contraseña */}
                 <div className="form-group">
                     <label htmlFor="confirmarContraseña">Confirmar Contraseña</label>
-                    <input 
-                        type="password" 
-                        id="confirmarContraseña" 
-                        name="confirmarContraseña" 
-                        value={formData.confirmarContraseña} 
-                        onChange={handleChange}
-                    />
+                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                        <input 
+                            type={mostrarContraseña.confirmarContraseña ? "text" : "password"} 
+                            id="confirmarContraseña" 
+                            name="confirmarContraseña" 
+                            value={formData.confirmarContraseña} 
+                            onChange={handleChange}
+                            style={{ width: '100%', paddingRight: '40px' }}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => toggleMostrarContraseña('confirmarContraseña')}
+                            style={{
+                                position: 'absolute',
+                                right: '10px',
+                                background: 'none',
+                                border: 'none',
+                                cursor: 'pointer',
+                                color: '#666',
+                                display: 'flex',
+                                alignItems: 'center'
+                            }}
+                        >
+                            {mostrarContraseña.confirmarContraseña ? <FiEye size={20} /> : <FiEyeOff size={20} />}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Campo: Planilla (Archivo) */}
