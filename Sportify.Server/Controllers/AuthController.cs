@@ -171,12 +171,12 @@ namespace Sportify.Controllers
             var user = await _userManager.FindByEmailAsync(request.Email);
 
             if (user == null)
-                return BadRequest(new { message = "La contraseña o el correo ingresado es incorrecto" });
+                return BadRequest(new { message = "La contraseña o el correo ingresado son incorrectos" });
 
             var passwordCheck = await _userManager.CheckPasswordAsync(user, request.Contrasenia);
 
             if (!passwordCheck)
-                return BadRequest(new { message = "La contraseña o el correo ingresado es incorrecto" });
+                return BadRequest(new { message = "La contraseña o el correo ingresado son incorrectos" });
 
             var tokenValue = await GenerateJwtToken(user);
             return Ok(tokenValue);
