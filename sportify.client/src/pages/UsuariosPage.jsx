@@ -7,9 +7,10 @@ import { getUsuarios} from "../services/apiService";
 export default function UsuariosPage() {
 
     const [usuarios, setUsuarios] = useState([]);
-    //const [loading, setLoading] = useState(true);
-    //const [error, setError] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
 
+    /*
     const usuariosHardcodeados = [
         {
             id: 1,
@@ -48,7 +49,7 @@ export default function UsuariosPage() {
             email: "tomasmartinez@gmail.com"
         }
     ];
-    /*
+    */
     let generalError = "";
     const notify = () => toast.error(`${generalError}`, {theme:"colored"});
     
@@ -102,7 +103,7 @@ export default function UsuariosPage() {
                 <button onClick={getPerfil} className="error-button">Retry</button>
             </div>
         )
-    } */
+    }
 
     return(
         <section className="usuarios-container">
