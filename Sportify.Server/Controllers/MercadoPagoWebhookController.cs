@@ -2,6 +2,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Services;
+using Microsoft.AspNetCore.Identity;
+using Sportify.Server.Models;
 
 namespace Sportify.Server.Controllers;
 
@@ -12,15 +14,18 @@ public class MercadoPagoWebhookController : ControllerBase
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly PagarRestoPaymentService _pagarRestoPaymentService;
+    private readonly UserManager<Usuario> _userManager;
 
     public MercadoPagoWebhookController(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
-        PagarRestoPaymentService pagarRestoPaymentService)
+        PagarRestoPaymentService pagarRestoPaymentService,
+        UserManager<Usuario> userManager)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _pagarRestoPaymentService = pagarRestoPaymentService;
+        _userManager = userManager;
     }
 
     [HttpPost]
@@ -101,8 +106,10 @@ public class MercadoPagoWebhookController : ControllerBase
             return Ok();
         }
 
-        // extrae operación desde metadata (opcional)
+        // extrae datos desde metadata (opcional)
         int operation = 0;
+        List<int> clasesRealIds = [];
+
         if (paymentJson.TryGetProperty("metadata", out var metadataProp) && metadataProp.ValueKind == JsonValueKind.Object)
         {
             if (metadataProp.TryGetProperty("operation", out var opProp))
@@ -112,19 +119,9 @@ public class MercadoPagoWebhookController : ControllerBase
                 else if (opProp.ValueKind == JsonValueKind.String && int.TryParse(opProp.GetString(), out var opParsed))
                     operation = opParsed;
             }
-        }
 
-        // si el pago fue exitoso, cambia el estado a aprobado para que el polling del frontend detenga el timer
-        // ademas ejecuta el codigo de exito
-        if (status == "approved")
-        {
-            _pagarRestoPaymentService.UpdatePreferenceStatusFromWebhook(preferenceId, "approved");
 
-            List<int> clasesRealIds = [];
-
-            if (paymentJson.TryGetProperty("metadata", out var mdProp)
-                && mdProp.ValueKind == JsonValueKind.Object
-                && mdProp.TryGetProperty("clase_real_ids", out var idsProp)
+            if (metadataProp.TryGetProperty("clase_real_ids", out var idsProp)
                 && idsProp.ValueKind == JsonValueKind.Array)
             {
                 foreach (var item in idsProp.EnumerateArray())
@@ -135,6 +132,13 @@ public class MercadoPagoWebhookController : ControllerBase
                     }
                 }
             }
+        }
+
+        // si el pago fue exitoso, cambia el estado a aprobado para que el polling del frontend detenga el timer
+        // ademas ejecuta el codigo de exito
+        if (status == "approved")
+        {
+            _pagarRestoPaymentService.UpdatePreferenceStatusFromWebhook(preferenceId, "approved");
 
             if (clasesRealIds.Count == 0)
             {
@@ -153,17 +157,29 @@ public class MercadoPagoWebhookController : ControllerBase
 
             return Ok();
         }
+
+        var user = await _userManager.GetUserAsync(User);
+            
+        if (user == null)
+        {
+            return Unauthorized();
+        }
+
+
         // si por otro lado la operacion fue fail, tambien actualiza el estado para que el polling detenga el timer
         // y ejecuta la logica de fallo
         var isTerminalFailure = status is "rejected" or "cancelled";
         if (isTerminalFailure)
         {
             _pagarRestoPaymentService.UpdatePreferenceStatusFromWebhook(preferenceId, "failed");
-            // esto se ejecuta para todas las operaciones
-            await _pagarRestoPaymentService.OnFailAsync();
+            
             if (operation == 1)
             {
-                
+                await _pagarRestoPaymentService.OnFailAsync();
+            }
+            else if (operation == 2 && clasesRealIds.Count > 0)
+            {
+                await _pagarRestoPaymentService.OnFailSeñaAsync(clasesRealIds, user.Id);
             }
 
             return Ok();

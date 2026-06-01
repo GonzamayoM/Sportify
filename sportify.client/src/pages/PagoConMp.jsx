@@ -69,7 +69,7 @@ export default function PagoConMpPage (){
 
         const getPrecioRealAPagar = async () => {
             const idUsuario = 1 // temporal
-            if (data.operacion == 1){
+            
                 const url = new URLSearchParams();
 
                 data.selectedIds.forEach(id => url.append("claseRealIds", id));
@@ -77,10 +77,6 @@ export default function PagoConMpPage (){
 
                 const response = await getPrecioAPagarResto(url);
                 return response.data;
-            }
-            else{
-                //TODO: aca va lo de gonza
-            }
 
             return data.monto;
         };

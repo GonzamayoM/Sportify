@@ -3,7 +3,7 @@ using Sportify.Server.Models;
 using Sportify.Server.Services;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Controllers.DTOs;
-
+using Microsoft.AspNetCore.Identity;
 namespace Sportify.Server.Controllers;
 
 [ApiController]
@@ -12,10 +12,12 @@ public class PagarRestoHelperController : ControllerBase
 {
     private readonly PagarRestoPaymentService _pagarRestoPaymentService;
     private const double recargoPorcentaje = 0.25;
+    private readonly UserManager<Usuario> _userManager;
 
-    public PagarRestoHelperController(PagarRestoPaymentService pagarRestoPaymentService)
+    public PagarRestoHelperController(PagarRestoPaymentService pagarRestoPaymentService, UserManager<Usuario> userManager)
     {
         _pagarRestoPaymentService = pagarRestoPaymentService;
+        _userManager = userManager;
     }
     
     // cuando el pago del resto se realize correctamente, se ejecuta este metodo
@@ -68,21 +70,27 @@ public class PagarRestoHelperController : ControllerBase
 
 
     [HttpGet("precio")]
-    public IActionResult getPrecioAPagar([FromQuery] int[] claseRealIds, [FromQuery] int userId)
+    public async Task<IActionResult> getPrecioAPagar([FromQuery] int[] claseRealIds)
     {
         try {
-            Console.WriteLine("osea que aca llega como minimo: " + claseRealIds.Length);
-            Console.WriteLine("osea que aca llega como minimo 2: " + userId);
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+            
             double precio = _pagarRestoPaymentService.GetPrecioClases(claseRealIds);
 
             if (precio <= 0)
                 return NotFound();
 
+            precio = precio/2;
             // no existen los descuentos no? al menos no estan en la base de datos
             //bool descuento = _pagarRestoRepo.GetDescuento();
 
             // obtiene si el usuario tiene recargo o no 
-            bool recargo = _pagarRestoPaymentService.GetRecargo(userId);
+            bool recargo = _pagarRestoPaymentService.GetRecargo(user.Id);
 
             if (recargo) precio += precio * recargoPorcentaje;
 

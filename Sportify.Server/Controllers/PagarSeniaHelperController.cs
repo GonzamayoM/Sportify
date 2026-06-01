@@ -17,7 +17,6 @@ public class PagarSeniaHelperController : ControllerBase
     // imaginate que PagarRestoPaymentService se llama PagarPaymentService y es usado por senia y resto
     private readonly PagarRestoPaymentService _pagarPaymentService;
     private readonly UserManager<Usuario> _userManager;
-    private const double recargoPorcentaje = 0.25;
 
     public PagarSeniaHelperController(PagarRestoPaymentService pagarPaymentService, UserManager<Usuario> userManager)
     {

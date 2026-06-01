@@ -1,5 +1,6 @@
 using System;
 using Sportify.Server.Models;
+using Microsoft.AspNetCore.Identity;
 using Sportify.Server.Repositories;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,18 +11,27 @@ namespace Sportify.Server.Controllers;
 public class PagarRestoController : ControllerBase
 {
     private readonly PagarRestoRepo _pagarRestoRepo;
+    private readonly UserManager<Usuario> _userManager;
 
-    public PagarRestoController(PagarRestoRepo pagarRestoRepo)
+    public PagarRestoController(PagarRestoRepo pagarRestoRepo, UserManager<Usuario> userManager)
     {
         _pagarRestoRepo = pagarRestoRepo;
+        _userManager = userManager;
     }
 
     // TODO: se le deberia indicar al user la cantidad de clases a pagar que tiene al entrar en esta pestaña
     [HttpGet("CantidadClases")]
-    public IActionResult getCantClasesAPagar(int id)
+    public async Task<IActionResult> getCantClasesAPagar()
     {
         try{
-            int clasesAPagar = _pagarRestoRepo.GetClasesAPagar(id).Count; 
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            int clasesAPagar = _pagarRestoRepo.GetClasesAPagar(user.Id).Count; 
 
             if (clasesAPagar <= 0)
             {
@@ -39,10 +49,17 @@ public class PagarRestoController : ControllerBase
     // TODO: en frontend, esto deberia ser una check list o algo asi, donde el user seleccione las clases que quiere 
     // pagar y luego, al presionar un boton, lo rediriga al sistema de pago 
     [HttpGet("ClasesPagar")]
-    public IActionResult getClasesAPagar(int id)
+    public async Task<IActionResult> getClasesAPagar()
     {
         try {
-            List<ClaseReal?> clasesAPagar = _pagarRestoRepo.GetClasesAPagar(id); 
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            List<ClaseReal?> clasesAPagar = _pagarRestoRepo.GetClasesAPagar(user.Id); 
 
             if (clasesAPagar.Count <= 0)
             {

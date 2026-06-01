@@ -74,7 +74,6 @@ export default function PagoConTarjetaPage() {
     useEffect(() => {
         const getPrecioRealAPagar = async () => {
             const userId = 1 // temporal
-            if (data.operacion == 1){
                 const url = new URLSearchParams();
 
                 data.selectedIds.forEach(id => url.append("claseRealIds", id));
@@ -82,7 +81,6 @@ export default function PagoConTarjetaPage() {
 
                 const response = await getPrecioAPagarResto(url);
                 setPrecioPagar(response.data);
-            }
 
             setPrecioPagar(data.monto);
         };
