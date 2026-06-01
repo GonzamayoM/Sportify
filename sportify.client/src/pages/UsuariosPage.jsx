@@ -124,7 +124,7 @@ export default function UsuariosPage() {
 
                     <tbody className="tabla-body">
 
-                        {usuariosHardcodeados.map((usuario) => (
+                        {usuarios.map((usuario) => (
                             <tr key={usuario.id} className="tabla-fila">
 
                                 <td>{usuario.nombre}</td>

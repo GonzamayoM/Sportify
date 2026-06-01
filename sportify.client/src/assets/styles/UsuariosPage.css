@@ -2,24 +2,33 @@
 .usuarios-container {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
     background-color: #252525;
     color: #bdbdbe;
-    padding: 1.5rem;
+    /*padding: 1.5rem;*/
+}
+
+.page-title {
+    color: #2e7505;
+    padding: 1.5rem 1.5rem 1rem 1.5rem;
+    text-shadow: 2px 2px 2px rgba(4, 235, 16, 0.404);
 }
 
 .tabla-container {
     width: 100%;
     overflow-x: auto;
-    
+    padding: 1rem 1.5rem 1.5rem 1.5rem;
+    background-color: #073806;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
 
 .tabla-usuarios {
-    background-color: #3a3a3b;
+    background-color: #131313a2;
     width: 100%;
     border-collapse: collapse;
     border-radius: 8px;
     overflow: hidden;
+    box-shadow: 2px 4px 12px rgba(4, 235, 16, 0.404);
 }
 
 .tabla-usuarios th,
@@ -42,7 +51,8 @@
 }
 
 .tabla-usuarios tr:hover {
-    background-color: #454546;
+    background-color: #052b037c;
+    box-shadow: 1px 1px 8px rgba(4, 235, 16, 0.404);
 }
 
 
