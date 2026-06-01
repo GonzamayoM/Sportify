@@ -148,7 +148,7 @@ public class MercadoPagoWebhookController : ControllerBase
             }
             else if (operation == 2)
             {
-                await _pagarRestoPaymentService.OnSuccessSeñaAsync(clasesRealIds);
+                await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds);
             }
 
             return Ok();

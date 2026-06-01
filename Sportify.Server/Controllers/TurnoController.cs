@@ -40,7 +40,7 @@ public class TurnoController : ControllerBase
             if (await _claseRepo.VencioClase(idClaseReal))
                 return BadRequest("Clase ya cerrada");
             
-            Usuario user = await _userManager.GetUserAsync(HttpContext.User);
+            Usuario user = await _userManager.GetUserAsync(User);
             
             // Verifico que no haya reservado antes
             if (await _turnoRepo.IsUsuarioAnotado(idClaseReal, user.Id))
@@ -103,7 +103,6 @@ public class TurnoController : ControllerBase
     {
         try
         {
-            
             // Verifico que la id existe
             if (await _claseRepo.NotExisteClase(idClaseReal))
                 return NotFound("No se encontro la clase");

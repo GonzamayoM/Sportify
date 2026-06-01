@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { initMercadoPago, Payment } from "@mercadopago/sdk-react";
-import { createMercadoPagoPreference, onFailResto, onFailRestoNormal, onFailSeñaNormal } from "../services/apiService";
+import { createMercadoPagoPreference, onFailResto, onFailRestoNormal, onFailSeniaNormal } from "../services/apiService";
 import { getPrecioAPagarResto } from "../services/apiService";
 import { getRestoPaymentStatus } from "../services/apiService";
 
@@ -91,11 +91,10 @@ export default function PagoConMpPage (){
                 setMontoReal(montoCalculado);
                 const response = await createMercadoPagoPreference({
                     amount: montoCalculado,
-                    userId: 1, // temporal
                     claseRealIds: data.selectedIds ?? [],
                     operation: data.operacion,
-                    title: data.operacion === 1 ? "Pago de resto" : "Pago de seña",
-                    description: data.operacion === 1 ? "Pago del resto de clases pendientes" : "Pago de seña de clase reservada",
+                    title: data.operacion === 1 ? "Pago de resto" : "Pago de senia",
+                    description: data.operacion === 1 ? "Pago del resto de clases pendientes" : "Pago de senia de clase reservada",
                     currencyId: "ARS",
                 });
 
@@ -159,7 +158,7 @@ export default function PagoConMpPage (){
     const onFail = async () => {
         try { 
             // esto le indica a mercado pago que no haga caso a ningun pago porque se termino el tiempo
-            // esto es igual tanto para pago de resto como pago de seña
+            // esto es igual tanto para pago de resto como pago de senia
             // chequeo la operacion recivida y llamo al endpoint onFail correspondiente
             await onFailResto(preferenceId);
             if (op == 1) {
@@ -167,7 +166,7 @@ export default function PagoConMpPage (){
                 await onFailRestoNormal();
             }
             else if (op == 2){
-                await onFailSeñaNormal(selectedIds);
+                await onFailSeniaNormal(selectedIds);
             }
             returnToOriginPage();
         } catch (error) {

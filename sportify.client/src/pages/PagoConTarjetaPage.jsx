@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getPrecioAPagarResto, onFailSeñaNormal } from "../services/apiService";
+import { getPrecioAPagarResto, onFailSeniaNormal } from "../services/apiService";
 import { onFailRestoNormal, onFailResto } from "../services/apiService";
-import { onSuccessResto, onSuccessSeña } from "../services/apiService";
+import { onSuccessResto, onSuccessSenia } from "../services/apiService";
 import { realizarPago } from "../services/apiService";
 import { descontarMonto } from "../services/apiService";
 import '../assets/styles/PagarConTarjetaPage.css'
@@ -30,7 +30,7 @@ export default function PagoConTarjetaPage() {
     // IMPORTANTE: tienen que guardar en session storage "paymentFrom" con la direccion de donde viene el pago
     
     const currentYear = new Date().getFullYear();
-    // los años validos seran desde el actual hasta 20 en el futuro
+    // los anios validos seran desde el actual hasta 20 en el futuro
     const validYears = Array.from({ length: 21 }, (_, index) => currentYear + index);
     // los meses validos son desde el 1 al 12
     const validMonths = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -103,7 +103,7 @@ export default function PagoConTarjetaPage() {
                 await onFailRestoNormal();
             }
             else if(op == 2){
-                await onFailSeñaNormal(selectedIds);
+                await onFailSeniaNormal(selectedIds);
             }
 
             // vuelvo a la pagina origen 
@@ -126,13 +126,14 @@ export default function PagoConTarjetaPage() {
     const onSuccess = async () => {
         try{
             clearPaymentTimeout();
-
+            console.log(data);
+            
             // chequeo la operacion recivida y llamo al endpoint onSuccess correspondiente 
             if (data.operacion == 1) {
                 await onSuccessResto(data.selectedIds); // clasese reales
             }
             else if (data.operacion == 2){
-                await onSuccessSeña(data.selectedIds);
+                await onSuccessSenia(data.selectedIds);
             }
 
             // reducir de la tarjeta el monto pagado
@@ -163,7 +164,7 @@ export default function PagoConTarjetaPage() {
     const handleinsercion = async (e) => {
         const { name, value } = e.target; 
         
-        // convierte a número solo mes y año; CVV se mantiene como string
+        // convierte a número solo mes y anio; CVV se mantiene como string
         const parsedValue = (name === "expMonth" || name === "expYear") && value !== "" 
             ? Number(value) 
             : value;
@@ -227,7 +228,7 @@ export default function PagoConTarjetaPage() {
                     </article>
                     <article className='expYear'>   
                         <select name="expYear" value={tarjeta.expYear} onChange={handleinsercion}>
-                            <option value="">Año</option>
+                            <option value="">Anio</option>
                                 {validYears.map((year) => (
                                 <option key={year} value={year}>
                                     {year}

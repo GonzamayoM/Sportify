@@ -34,7 +34,7 @@ public class MercadoPagoController : ControllerBase
 
         // crea el cliente de forma segura 
         var client = _httpClientFactory.CreateClient();
-        // añade autorizacion al cliente, usando el esquema Bearer y dandole nuestro accessToken
+        // aniade autorizacion al cliente, usando el esquema Bearer y dandole nuestro accessToken
         // asi mercado pago puede autenticar el backend
         client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
 

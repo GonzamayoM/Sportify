@@ -34,7 +34,7 @@ export default function CartelDetalle({ claseId, onClose }) {
         async function profesores() {
             try {
                 const listaProfes = await getProfesores();
-                const profeEncontrado = listaProfes.find(p => p.id === clase.usuarioId);
+                const profeEncontrado = listaProfes.find(p => p.id === clase?.usuarioId);
                 setProfe(profeEncontrado);
             } catch (error) {
                 console.error("Error al cargar los detalles del cartel");
@@ -49,14 +49,6 @@ export default function CartelDetalle({ claseId, onClose }) {
         try{
             await reservarTurno(clase.id);
             setIsOpen(true);
-            <PopupComponent 
-            open={isOpen} 
-            onClose={()=>setIsOpen(false)} 
-            monto={clase.precio}
-            operacion={2}
-            selectedIds={clase.id} // la id o las ids de las clases que se van a reservar (id de clase real)
-            pagoTodo={1}>
-          </PopupComponent>
         }
         catch(error){
             setMensaje("No se pudo reservar la clase : ",error.message);
@@ -95,14 +87,6 @@ export default function CartelDetalle({ claseId, onClose }) {
         try{
             await reservarMembresia();
              setIsOpen(true);
-            <PopupComponent 
-            open={isOpen} 
-            onClose={()=>setIsOpen(false)} 
-            monto={clase.precio}
-            operacion={2}
-            selectedIds={clasesreales} // la id o las ids de las clases que se van a reservar (id de clase real)
-            pagoTodo={1}>
-          </PopupComponent>
         }
         catch(error){
             setMensaje("Error al cargar la membresia");
@@ -151,7 +135,7 @@ export default function CartelDetalle({ claseId, onClose }) {
                     onClose={() => setIsOpen(false)} 
                     monto={clase.precio}
                     operacion={2}
-                    selectedIds={clasesreales.length > 0 ? clasesreales : clase.id} 
+                    selectedIds={clasesreales.length > 0 ? clasesreales : [clase.id]} 
                     pagoTodo={1} 
                 />
             )}

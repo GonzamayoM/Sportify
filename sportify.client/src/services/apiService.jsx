@@ -24,7 +24,7 @@ export const getCronograma = (params) => api.get('/Clase/cronograma', {params});
 export const getProximasClases = () => api.get(`/turno/proximos`);
 
 // Salir lista de espera
-export const salirLista = (idClaseReal) => api.delete(`turno/lista-espera/${idClaseReal}`)
+export const salirLista = (idClaseReal) => api.delete(`/turno/lista-espera/${idClaseReal}`)
 
 // Utilizado para testear
 export const createClass = () => api.post("/Clase");
@@ -133,7 +133,7 @@ export const getPrecioAPagarResto = (params) =>
 	api.get("/PagarRestoHelper/precio", {params});
 
 export const onSuccessResto = (claseRealIds) => api.post("/PagarRestoHelper/success", claseRealIds);
-// ESTO ES LO QUE EJECUTA PAGAR RESTO Y PAGAR SEÑA CUAND HAY UN TIME OUT TODO: CAMBIARLE EL NORMBRE
+// ESTO ES LO QUE EJECUTA PAGAR RESTO Y PAGAR SEniA CUAND HAY UN TIME OUT TODO: CAMBIARLE EL NORMBRE
 export const onFailResto = (preferenceId) => api.post("/PagarRestoHelper/fail", {preferenceId});
 export const onFailRestoNormal = () => api.post("/PagarRestoHelper/failNormal");
 export const getRestoPaymentStatus = (preferenceId) =>
@@ -141,9 +141,9 @@ export const getRestoPaymentStatus = (preferenceId) =>
 		params: { preferenceId },
 	});
 
-// Controller: PagarSeñaHelper
-export const onSuccessSeña = (claseRealIds) => api.post("/PagarSeñaHelper/success", claseRealIds);
-export const onFailSeñaNormal = (claseRealIds) => api.post("/PagarSeñaHelper/failNormal", claseRealIds);
+// Controller: PagarSeniaHelper
+export const onSuccessSenia = (claseRealIds) => api.post("/PagarSeniaHelper/success", claseRealIds);
+export const onFailSeniaNormal = (claseRealIds) => api.post("/PagarSeniaHelper/failNormal", claseRealIds);
 
 // Controller: MercadoPago
 export const createMercadoPagoPreference = (payload) =>

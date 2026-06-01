@@ -28,7 +28,16 @@ export default function ProximasClasesComponent() {
         loadProximas();
     }, []);
     
-    async function salirEsperar(idClaseReal){await salirLista(idClaseReal)}
+    async function salirEsperar(idClaseReal){
+        try{
+            await salirLista(idClaseReal)
+        }
+        catch(error){
+            if (!error.isAxiosError) {
+                console.log(error)
+            }
+        }
+    }
     
     return (
         <div className={"proximas-div-container"}>
