@@ -1,5 +1,7 @@
 
-
+.editar-planilla-campos-container {
+    gap: 0rem;
+}
 .editar-planilla-container {
     display: flex;
     flex-direction: column;

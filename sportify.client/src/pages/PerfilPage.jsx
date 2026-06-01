@@ -135,8 +135,6 @@ export default function PerfilPage() {
             let responseEditarNA = await putEditarNombreApellido(nombreNuevo, apellidoNuevo);
 
             if( responseEditarNA.status === 200) {
-                const ok = () => toast.success(`Nombre y apellido actualizados con éxito`, {theme:"colored"});
-                ok();
                 setUsuario(prevUsuario => ({
                     ...prevUsuario,
                     nombre: nombreNuevo || prevUsuario.nombre,
@@ -144,7 +142,7 @@ export default function PerfilPage() {
                 }));
             } else {
                 console.log(responseEditarNA.data);
-                generalError = "Ocurrio un error al cargar al actualizar el nombre y el apellido";
+                generalError = "Ocurrio un error al actualizar el nombre y el apellido";
                 notify();
             }
             console.log(responseEditarNA);
@@ -170,10 +168,10 @@ export default function PerfilPage() {
             let responseEditarContrasenia = await putEditarContrasenia(password, passwordConfirm);
 
             if( responseEditarContrasenia.status === 200) {
-                const ok = () => toast.success(`Contraseña actualizada con éxito`, {theme:"colored"});
+                const ok = () => toast.success(`Contraseña actualizada`, {theme:"colored"});
                 ok();
             } else {
-                generalError = "Ocurrio un error al cargar al actualizar la contraseña";
+                generalError = "Ocurrio un error al actualizar la contraseña";
                 notify();
             }
 
@@ -196,7 +194,7 @@ export default function PerfilPage() {
             let responseEditarPlanilla = await putEditarPlanilla(planillaInputValue);
 
             if( responseEditarPlanilla.status === 200) {
-                const ok = () => toast.success(`Planilla actualizada con éxito`, {theme:"colored"});
+                const ok = () => toast.success(`Certificado médico actualizado.`, {theme:"colored"});
                 ok();
                 setShowModalEditarPlanilla(false);
                 setUsuario(prevUsuario => ({
@@ -204,7 +202,7 @@ export default function PerfilPage() {
                     planilla: responseEditarPlanilla.data.planilla
                 }));
             } else {
-                generalError = "Ocurrio un error al actualizar la planilla";
+                generalError = "Ocurrio un error al actualizar el certificado médico";
                 notify();
             }
         } catch (error) {
@@ -212,7 +210,7 @@ export default function PerfilPage() {
             if(error.response && error.response.data && error.response.data.mensaje) {
                 generalError = error.response.data.mensaje;
             } else {
-                generalError = "Ocurrió un error al actualizar la planilla. Intente nuevamente.";
+                generalError = "Ocurrió un error al actualizar el certificado médico. Intente nuevamente.";
             }
             notify();
             console.log(error);
@@ -317,7 +315,7 @@ export default function PerfilPage() {
                         <div className="perfil-planilla-container">
 
                             <span className="perfil-label-planilla">
-                                Planilla medica
+                                Certificado médico
                             </span>
 
                             <button
@@ -325,7 +323,7 @@ export default function PerfilPage() {
                                 onClick={() => setModalPlanillaAbierto(true)}
                             >
                                 <i class="bi bi-eye eye-icon"></i>
-                                Ver planilla
+                                Ver certificado
                             </button>
 
                         </div>
@@ -361,7 +359,7 @@ export default function PerfilPage() {
                                 onClick={() => setShowModalEditarPlanilla(true)}
                             >
                                 <i class="bi bi-file-earmark-arrow-up"></i>
-                                Actualizar Planilla
+                                Actualizar certificado médico
                             </button>
                         </div>
 
