@@ -18,3 +18,11 @@
     padding: 0.5rem;
     font-size: 1rem;
 }
+
+input[type="file"]::file-selector-button {
+    background-color: #0bad20;
+    color: #d8d8d8;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+}

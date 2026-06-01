@@ -381,11 +381,11 @@ export default function PerfilPage() {
                     <section className="acreditacion-data-container">
                         <div className="penalizaciones-container">
                             <p className="p-acreditacion">Cantidad de penalizaciones:</p>
-                            <span>{acreditacionData.penalizaciones}</span>
+                            <span className="span-acreditacion">{acreditacionData.penalizaciones}</span>
                         </div>
                         <div className="penalizaciones-container">
                             <p className="p-acreditacion">Recargo en la proxima clase pagada:</p>
-                            <span>{acreditacionData.recargo ? "Si" : "No"}</span>
+                            <span className="span-acreditacion">{acreditacionData.recargo ? "Si" : "No"}</span>
                         </div>
 
                     </section>

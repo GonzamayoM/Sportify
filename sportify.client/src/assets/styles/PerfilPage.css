@@ -83,7 +83,7 @@ margin top y bottom, align-items, border, border-radius, box-shadow
 
 .perfil-icon {
     font-size: 1.4rem;
-    color: #2a2a72;
+    color: #67b639;
 }
 
 .perfil-title {
@@ -166,30 +166,39 @@ margin top y bottom, align-items, border, border-radius, box-shadow
 }
 
 .acreditacion-data-container {
-    margin: 10px 0;
-    padding: 20px;
+    padding: 1rem;
     width: 100%;
-    /* max-width: 450px; */
-    border-radius: 3px;
+    border-radius: 8px;
     display: flex;
     flex-wrap: wrap;
-    gap: 6rem;
-    align-items: center;
+    gap: 2rem;
     justify-content: center;
     background-color: #323332;
 }
 
 .penalizaciones-container {
-    font-size: 1.2rem;
+    min-width: 250px;
+    padding: 1rem 1.2rem;
+    background-color: #3a3b3a;
+    border-radius: 8px;
+    border-left: 4px solid #67b639;
     display: flex;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: 0.3rem;
 }
 
 .p-acreditacion {
-    font-weight: 600;
+    margin: 0;
+    font-size: 0.95rem;
+    color: #cfcfcf;
+    font-weight: 500;
 }
 
-/* a chequear */
+.span-acreditacion {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+}
 
 .modal-overlay{
     position: fixed;
@@ -217,6 +226,7 @@ margin top y bottom, align-items, border, border-radius, box-shadow
     right: 10px;
     border: none;
     background: none;
+    color: #cfcfcf;
     cursor: pointer;
     font-size: 1.1rem;
 }

@@ -44,6 +44,7 @@ export default function ModalEditarPlanilla({onClose, onUpdate}) {
                             <input
                                 type="file"
                                 id="planilla"
+                                required
                                 className="planilla-input"
                                 accept=".pdf, .jpg, .png"
                                 onChange={(e) => actualizarPlanilla(e)}

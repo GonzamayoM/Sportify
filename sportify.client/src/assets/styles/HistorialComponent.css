@@ -7,10 +7,10 @@
     background-color: #323332;
     color: #bdbdbe;
     font-family: sans-serif;
-    margin-top: 2rem;
     gap: 2rem;
     box-shadow: 0 2px 12px rgba(0,0,0,0.06);
     padding: 0.5rem;
+    border-radius: 8px;
 }
 
 .historial-sin-detalle-container, .detalle-container {
