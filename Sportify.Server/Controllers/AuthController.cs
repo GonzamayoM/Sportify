@@ -200,7 +200,7 @@ namespace Sportify.Controllers
             var token = new JwtSecurityToken(
                 issuer: _configuration["JWT:Issuer"], // Quién emitió el token (Ejemplo: "Issuer":"Sportify.Server" en el appsettings.json).
                 audience: _configuration["JWT:Audience"], // A quién está destinado el token, osea, mi cliente (la app frontend) (Ejemplo: "Audience":"Sportify.Client" en el appsettings.json).
-                expires: DateTime.Now.AddMinutes(30), 
+                expires: DateTime.Now.AddMinutes(3000), 
                 claims: authClaims,
                 signingCredentials: new SigningCredentials(authSigningKey, SecurityAlgorithms.HmacSha256) // Es decirle al token "firmate con esta clave, usando este algotitmo".
             );
