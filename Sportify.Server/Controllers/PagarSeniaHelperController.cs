@@ -10,28 +10,29 @@ namespace Sportify.Server.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class PagarSeñaHelperController : ControllerBase
+public class PagarSeniaHelperController : ControllerBase
 {
     // me van a pasar el id de la clase real
 
-    // imaginate que PagarRestoPaymentService se llama PagarPaymentService y es usado por seña y resto
+    // imaginate que PagarRestoPaymentService se llama PagarPaymentService y es usado por senia y resto
     private readonly PagarRestoPaymentService _pagarPaymentService;
     private readonly UserManager<Usuario> _userManager;
     private const double recargoPorcentaje = 0.25;
 
-    public PagarSeñaHelperController(PagarRestoPaymentService pagarPaymentService, UserManager<Usuario> userManager)
+    public PagarSeniaHelperController(PagarRestoPaymentService pagarPaymentService, UserManager<Usuario> userManager)
     {
         _pagarPaymentService = pagarPaymentService;
         _userManager = userManager;
     }
 
-    // cuando el pago del señas se realize correctamente, se ejecuta este metodo
-    // basicamente setea todos los bools "Señado" en true
+    // cuando el pago del senias se realize correctamente, se ejecuta este metodo
+    // basicamente setea todos los bools "Seniado" en true
     [HttpPost("success")]
     public async Task<IActionResult> OnSuccess([FromBody] List<int> claseRealIds)
     {
         try {
-            await _pagarPaymentService.OnSuccessSeñaAsync(claseRealIds);
+            Console.WriteLine(claseRealIds.Count);
+            await _pagarPaymentService.OnSuccessSeniaAsync(claseRealIds);
             return Ok();
         } catch (Exception e)
         {
@@ -51,7 +52,7 @@ public class PagarSeñaHelperController : ControllerBase
                 return Unauthorized();
             }
 
-            await _pagarPaymentService.OnFailSeñaAsync(claseRealIds, user.Id);
+            await _pagarPaymentService.OnFailSeniaAsync(claseRealIds, user.Id);
             return Ok();
         }catch(Exception e)
         {

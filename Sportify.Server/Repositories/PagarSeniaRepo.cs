@@ -5,17 +5,17 @@ using Sportify.Server.Models;
 
 namespace Sportify.Server.Repositories;
 
-public class PagarSeñaRepo
+public class PagarSeniaRepo
 {
     private readonly SportifyDB _context;
 
-    public PagarSeñaRepo(SportifyDB context)
+    public PagarSeniaRepo(SportifyDB context)
     {
         _context = context;
     }
 
     // al pagarse el resto de una o varias clases, se deben marcar todas como pagadas en historialClase
-    public async Task<int> SetClasesSeñadas(List<int> clasesRealIds)
+    public async Task<int> SetClasesSeniadas(List<int> clasesRealIds)
     {
         if (clasesRealIds.Count == 0)
         {
@@ -32,7 +32,7 @@ public class PagarSeñaRepo
         return await _context.SaveChangesAsync();
     }
 
-    public async Task<int> onPagoSeñaFail(List<int> clasesRealIds, int userId)
+    public async Task<int> onPagoSeniaFail(List<int> clasesRealIds, int userId)
     {
         if (clasesRealIds.Count == 0)
         {
