@@ -99,7 +99,7 @@ export const reservarMembresia = async (id) =>{
     return response.data;
 }
 export const getClasesReales = async (id) => {
-    const response = await api.get('/clase/clasesreales', {params: { id }});
+    const response = await api.get('/clase/clasesReales', {params: { id }});
     return response.data;
 }
 
