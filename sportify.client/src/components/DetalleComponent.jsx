@@ -12,6 +12,8 @@ export default function CartelDetalle({ claseId, onClose }) {
     const [clasesreales,setClasesReales]=useState([]);
     const navigate=useNavigate();
     
+    const [mostrarmen, setMostrarmen] = useState(false);
+    
     useEffect(() => {
         const cargarDatosDelCartel = async () => {
             try {
@@ -51,6 +53,7 @@ export default function CartelDetalle({ claseId, onClose }) {
         }
         catch(error){
             setMensaje("No se pudo reservar la clase : " + error.message);
+            setMostrarmen(true);
         }
     }
     
@@ -58,6 +61,7 @@ export default function CartelDetalle({ claseId, onClose }) {
         try{
             await agregarEspera(clase.id);
             setMensaje('Se agrega a la lista de espera');
+            setMostrarmen(true);
              setTimeout(() => {
                 onClose; 
             }, 2000);
@@ -65,6 +69,7 @@ export default function CartelDetalle({ claseId, onClose }) {
         catch(error){
             console.log(error.response.data);
             setMensaje("No se pudo entrar en la lista de espera : " + error.response.data);
+            setMostrarmen(true);
         }
     }
     const cargarClases= async () => {
@@ -74,6 +79,7 @@ export default function CartelDetalle({ claseId, onClose }) {
         }
         catch(error){
             setMensaje("Error al cargar las clases");
+            setMostrarmen(true);
             return;
         }
     }
@@ -85,6 +91,7 @@ export default function CartelDetalle({ claseId, onClose }) {
         }
         catch(error){
             setMensaje("Error al cargar la membresia");
+            setMostrarmen(true);
         }
     }
 
@@ -100,9 +107,9 @@ export default function CartelDetalle({ claseId, onClose }) {
 
     return (
         <div className="cartel-fondo">
-             <div className='mensaje'>
+            {mostrarmen &&( <div className='mensaje'>
                     <strong>{mensaje}</strong>
-                </div>
+                </div>)}
             <div className="cartel-detalle">
                 <span>descripcion : {clase.descripcion}</span>
                 <span>precio : {clase.precio}</span>

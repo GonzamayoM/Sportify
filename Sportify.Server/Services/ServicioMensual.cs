@@ -2,6 +2,7 @@ using Sportify.Server.Context;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
+using Microsoft.CodeAnalysis;
 namespace Sportify.Server.Services;
 public class ServicioMensual
 {
@@ -13,7 +14,15 @@ public class ServicioMensual
     public void RestaurarClases()
     {
         List<ClaseCronograma> clasesaCrear= _context.ClaseCronogramas.Where( c => !c.Eliminado ).ToList();
+        //agregue el reinicio de penalizaciones al metodo mensual 
         clasesaCrear.ForEach(c => this.CrearClasesReales(c));
+        List<Usuario> users= _context.Usuarios.ToList();
+        foreach (Usuario user in users)
+        {
+            Acreditacion acre= _context.Acreditaciones.FirstOrDefault(a => a.UsuarioId == user.Id );
+            acre.Penalizaciones=0;
+            _context.SaveChanges();
+        }
     }
     private void CrearClasesReales(ClaseCronograma claseCronograma)
     {   

@@ -86,7 +86,7 @@ const horasDisponibles = [
             return;
         }
         if (Clase.precio <= 0 ) {
-            setMensaje('El precio no puede ser negativo.');
+            setMensaje('El precio no puede ser negativo o 0.');
             return;
         }
         if (Clase.cupo <= 0 ) {
