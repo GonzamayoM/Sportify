@@ -11,6 +11,7 @@ export default function CartelDetalle({ claseId, onClose }) {
     const [isOpen, setIsOpen] = useState(false);
     const [clasesreales,setClasesReales]=useState([]);
     const navigate=useNavigate();
+    
     useEffect(() => {
         const cargarDatosDelCartel = async () => {
             try {
@@ -47,13 +48,12 @@ export default function CartelDetalle({ claseId, onClose }) {
     const handleReservar = async () =>{
         try{
             await reservarTurno(clase.id);
-            setIsOpen(true);
         }
         catch(error){
-            setMensaje("No se pudo reservar la clase : ",error.message);
-            return;
+            setMensaje("No se pudo reservar la clase : " + error.message);
         }
     }
+    
     const handleLista = async () => {
         try{
             await agregarEspera(clase.id);
@@ -63,8 +63,8 @@ export default function CartelDetalle({ claseId, onClose }) {
             }, 2000);
         }
         catch(error){
-            setMensaje("No se pudo entrar en la lista de espera : ",error.message);
-            return;
+            console.log(error.response.data);
+            setMensaje("No se pudo entrar en la lista de espera : " + error.response.data);
         }
     }
     const cargarClases= async () => {
@@ -81,11 +81,10 @@ export default function CartelDetalle({ claseId, onClose }) {
         cargarClases();
         try{
             await reservarMembresia();
-             setIsOpen(true);
+            setIsOpen(true);
         }
         catch(error){
             setMensaje("Error al cargar la membresia");
-            return;
         }
     }
 
@@ -119,7 +118,7 @@ export default function CartelDetalle({ claseId, onClose }) {
                    <button className='boton-espera' onClick={() => handleLista()}>Entrar Lista De Espera</button>
                 )
                 :
-                ( <button className='boton-reservar' onClick={() => handleReservar()}>Reservar Turno</button>)
+                ( <button className='boton-reservar' onClick={() => setIsOpen(true)}>Reservar Turno</button>)
                 }
                 <button className='boton-reservar-membresia' onClick={() =>handleMembresia()}>Reservar Membresia</button>
             </div>
@@ -127,6 +126,7 @@ export default function CartelDetalle({ claseId, onClose }) {
                 <PopupComponent 
                     open={isOpen} 
                     onClose={() => setIsOpen(false)} 
+                    onPay={() => handleReservar()}
                     monto={clase.precio}
                     operacion={2}
                     selectedIds={clasesreales.length > 0 ? clasesreales : [clase.id]} 

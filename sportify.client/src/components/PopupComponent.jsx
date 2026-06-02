@@ -2,7 +2,7 @@ import '../assets/styles/PopupComponent.css'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from "react-router-dom";
 
-export default function PopupComponent({open, onClose, monto, operacion, selectedIds, pagoTodo}) {
+export default function PopupComponent({open, onClose, onPay,monto, operacion, selectedIds, pagoTodo}) {
     const location = useLocation();
     const navigate = useNavigate();
     const portalRoot = document.getElementById('portal')
@@ -12,7 +12,7 @@ export default function PopupComponent({open, onClose, monto, operacion, selecte
     const irAPagoConMp = () => {
         sessionStorage.setItem("paymentFrom", location.pathname);
         sessionStorage.setItem("paymentOp", operacion);
-        // aca tambien tendremos que agregar las id seleccionadas imagino, para lo de gonza
+        onPay();
         navigate("/PagoConMp", {
             state: {
                 selectedIds,
@@ -27,7 +27,7 @@ export default function PopupComponent({open, onClose, monto, operacion, selecte
     const irAPagoConTarjeta = () => {
         sessionStorage.setItem("paymentFrom", location.pathname);
         sessionStorage.setItem("paymentOp", operacion);
-        // aca tambien tendremos que agregar las id seleccionadas imagino, para lo de gonza
+        onPay();
         navigate("/PagoConTarjeta", {
             state: {
                 selectedIds, // clases reales
