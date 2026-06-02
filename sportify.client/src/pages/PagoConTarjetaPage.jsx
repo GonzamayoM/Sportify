@@ -38,6 +38,7 @@ export default function PagoConTarjetaPage() {
 
     const returnToOriginPage = () => {
         sessionStorage.removeItem("paymentFrom");
+        console.log("ultimo from "+from);
         navigate(from || "/", { replace: true });
     };
     const clearPaymentTimeout = () => {
@@ -70,9 +71,9 @@ export default function PagoConTarjetaPage() {
         // el return solo se ejecuta al despontar la pagina o cuando hay un cambio en las dependencias  [data, from, navigate]
         return () => {
             clearPaymentTimeout();
-            onFail();
         };
-    }, [data, from, navigate]);
+        
+    }, [data, from]);
 
     useEffect(() => {
         const getPrecioRealAPagar = async () => {
@@ -93,14 +94,8 @@ export default function PagoConTarjetaPage() {
             return undefined;
         }else {
             getPrecioRealAPagar();
-        };
+        }
         
-        const handleCerrar = (e) => {
-            clearPaymentTimeout();
-            onFail();
-            e.preventDefault();
-            e.returnValue = "";
-        };
         
         window.addEventListener("beforeunload", handleCerrar);
 
@@ -109,6 +104,14 @@ export default function PagoConTarjetaPage() {
         };
         
     }, []);
+
+    const handleCerrar = (e) => {
+        clearPaymentTimeout();
+        onFail();
+        console.log("WCHO");
+        e.preventDefault();
+        e.returnValue = "";
+    };
     
     // el unico momento en que se puede "fallar" es cuando hay timeout o el usuario presiona "volver"
     const onFail = async () => {
@@ -158,17 +161,28 @@ export default function PagoConTarjetaPage() {
                     expMonth: tarjeta.expMonth,
                     expYear: tarjeta.expYear,
                     cvv: tarjeta.cvv,
-            }); 
+            });
 
+            setMensaje('pago realizado exitosamente');
+            window.removeEventListener("beforeunload", handleCerrar);
+
+            sessionStorage.removeItem("paymentFrom");
 
             // si se pago todo, volves al inicio
-            if(data.pagoTodo == 1){
-                sessionStorage.removeItem("paymentFrom");
-                navigate("/", { replace: true });
-            }else{
-                // vuelvo a la pagina origen 
-                returnToOriginPage();
-            }
+            setTimeout(() => {
+                    if(data.pagoTodo === 1) {
+                        if (data.operacion == 1) {
+                            navigate("perfil", { replace: true });
+                        }
+                        else
+                            navigate("cronograma", {replace: true});
+                    }
+                    else
+                        // vuelvo a la pagina origen 
+                        returnToOriginPage();
+                    
+                }, 2000)
+            
         }catch (error) {
                 console.error("Error al al modificar la base de datos del pago:", error);
             }
@@ -205,11 +219,8 @@ export default function PagoConTarjetaPage() {
                 cvv: tarjeta.cvv,
             }); 
 
-            setMensaje('pago realizado exitosamente');
             // espera dos segundos antesde lanzar onSuccess
-            setTimeout(() => {
-                onSuccess(); 
-            }, 2000)
+            onSuccess(); 
         }catch (error){
             const backendMessage = error?.response?.data?.message;
             const genericMessage = error?.message;
