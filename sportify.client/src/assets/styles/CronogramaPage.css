@@ -1,7 +1,7 @@
 ﻿.main-cronograma{
     width: 100%;
     min-height: 100vh;
-    padding: 2.5rem;
+    padding: 1rem 2.5rem 2.5rem 2.5rem;
     display: flex;
     justify-content: space-evenly;
     margin-bottom: 2.5rem;
@@ -34,7 +34,7 @@
 .cronograma-header-container{
     height: 8rem;
     background: linear-gradient(180deg, var(--sportify-negro) 70%, var(--sportify-negro-secundario));
-    min-width: clamp(23rem, 50vw, 28rem);
+    min-width: clamp(24rem, 50vw, 28rem);
     border-radius: 0.8rem;
     display: flex;
     flex-direction: column;
@@ -158,9 +158,8 @@
 
 .cronograma-calendario-container{
     margin-top: 2rem;
-    max-width: 60rem;
-    min-width: 50rem;
-    flex-grow: 2;
+    min-height: 18rem;
+    width: clamp(23rem, 50vw, 60rem);
     display: flex;
     justify-content: space-around;
     align-items: center;
@@ -348,6 +347,7 @@
 @media only screen and (max-width: 1130px) {
     .main-cronograma{
         flex-direction: column;
+        padding: 2.5rem;
     }
     
     .proximas-container{
