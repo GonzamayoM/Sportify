@@ -17,17 +17,11 @@ html{
     
 }
 
-h1, h2, h3, h4{
-    font-weight: revert;
-}
-
 body{
     padding: 0;
     margin: 0;
     background-color: #9ca39c;
     min-height: calc(100vh - 6rem);
-    line-height: unset;
-    font-weight: unset;
 }
 
 .main{
