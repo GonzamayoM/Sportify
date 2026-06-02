@@ -179,7 +179,7 @@ public class MercadoPagoWebhookController : ControllerBase
             }
             else if (operation == 2 && clasesRealIds.Count > 0)
             {
-                await _pagarRestoPaymentService.OnFailSeñaAsync(clasesRealIds, user.Id);
+                await _pagarRestoPaymentService.OnFailSeniaAsync(clasesRealIds, user.Id);
             }
 
             return Ok();
