@@ -20,7 +20,7 @@ export default function PagoConMpPage (){
     const op = data?.operacion ?? sessionStorage.getItem("paymentOp");
     const selectedIds = data?.selectedIds ?? sessionStorage.getItem("paymentSelectedIds");
 
-    const timeLimit = 5000; // 5 segundos 
+    const timeLimit = 50000; // 5 segundos 
     const timeoutIdRef = useRef(null);
     const statusPollingIdRef = useRef(null);
 
@@ -40,6 +40,7 @@ export default function PagoConMpPage (){
             statusPollingIdRef.current = null;
         }
     };
+    
     useEffect(()=>{
          // Si faltan datos de pago, volvemos al origen guardado.
         if (!data || data.monto == null || !data.selectedIds || data.operacion == null) {
@@ -150,6 +151,22 @@ export default function PagoConMpPage (){
             clearStatusPolling();
         };
     }, [preferenceId]);
+    
+    useEffect(() => {
+
+        const handleCerrar = (e) => {
+            clearPaymentTimeout();
+            onFail();
+            e.preventDefault();
+            e.returnValue = "";
+        };
+
+        window.addEventListener("beforeunload", handleCerrar);
+
+        return () => {
+            window.removeEventListener("beforeunload", handleCerrar);
+        };
+    }, [])
 
     const onFail = async () => {
         try { 

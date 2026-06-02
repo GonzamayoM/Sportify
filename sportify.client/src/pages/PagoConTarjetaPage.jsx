@@ -10,6 +10,7 @@ import '../assets/styles/PagarRestoPage.css'
 
 
 export default function PagoConTarjetaPage() {
+    
     const [tarjeta, setTarjeta] = useState({
         nroTarjeta: "",
         cvv: "",
@@ -44,6 +45,7 @@ export default function PagoConTarjetaPage() {
             window.clearTimeout(timeoutIdRef.current);
             timeoutIdRef.current = null;
         }
+        
     };
 
     // se recive data por state y se cheque si no esta vacia, en caso de que lo este, devuelve a la pagina de donde vino el user
@@ -68,6 +70,7 @@ export default function PagoConTarjetaPage() {
         // el return solo se ejecuta al despontar la pagina o cuando hay un cambio en las dependencias  [data, from, navigate]
         return () => {
             clearPaymentTimeout();
+            onFail();
         };
     }, [data, from, navigate]);
 
@@ -91,8 +94,22 @@ export default function PagoConTarjetaPage() {
         }else {
             getPrecioRealAPagar();
         };
-    }, []);
+        
+        const handleCerrar = (e) => {
+            clearPaymentTimeout();
+            onFail();
+            e.preventDefault();
+            e.returnValue = "";
+        };
+        
+        window.addEventListener("beforeunload", handleCerrar);
 
+        return () => {
+            window.removeEventListener("beforeunload", handleCerrar);
+        };
+        
+    }, []);
+    
     // el unico momento en que se puede "fallar" es cuando hay timeout o el usuario presiona "volver"
     const onFail = async () => {
         try{
