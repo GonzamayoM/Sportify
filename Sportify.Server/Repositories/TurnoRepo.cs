@@ -59,9 +59,14 @@ public class TurnoRepo
         return await _context.Anotados.CountAsync(a => a.ClaseRealId == idClaseReal && a.Confirmado == true);
     }
 
-    public async Task<bool> IsUsuarioAnotado(int idClaseReal, int idUsuario)
+    public async Task<bool> IsUsuarioReservado(int idClaseReal, int idUsuario)
     {
-        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado);
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.Seniado);
+    }
+    
+    public async Task<bool> IsUsuarioEnlistado(int idClaseReal, int idUsuario)
+    {
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && !a.Seniado);
     }
 
     public async Task<bool> IsUsuarioInLista(int idClaseReal, int idUsuario)
@@ -69,6 +74,20 @@ public class TurnoRepo
         return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && a.Confirmado == false);
     }
 
+    public async Task<bool> IsUsuarioOcupado(int idClaseReal, int idUsuario)
+    {
+        return await _context.Anotados
+            .AnyAsync(a=> 
+                !a.Cancelado && 
+                a.ClaseRealId != idClaseReal && 
+                a.UsuarioId == idUsuario && 
+                a.Clase.Fecha == _context.ClaseReales
+                    .Where(c=> c.Id == idClaseReal)
+                    .Select(c=>c.Fecha)
+                    .FirstOrDefault()
+                );
+    }
+    
     public async Task<bool> IsNextUsuario(int idClaseReal, int idUsuario)
     {
         int? pos = await _context.Anotados

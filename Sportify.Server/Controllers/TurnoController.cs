@@ -43,9 +43,13 @@ public class TurnoController : ControllerBase
             Usuario user = await _userManager.GetUserAsync(User);
             
             // Verifico que no haya reservado antes
-            if (await _turnoRepo.IsUsuarioAnotado(idClaseReal, user.Id))
-                return BadRequest("El usuario ya ha reservado el turno o ya se encuentra en la lista de espera");
+            if (await _turnoRepo.IsUsuarioReservado(idClaseReal, user.Id))
+                return BadRequest("Ya tienes una reserva para esta clase!");
 
+            // Verifico que este libre para esa fecha
+            if (await _turnoRepo.IsUsuarioOcupado(idClaseReal, user.Id))
+                return BadRequest("Ya estas anotado en otra clase para la misma fecha!");
+            
             // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
             if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
                 return BadRequest("La clase ya se encuentra llena");
@@ -80,8 +84,16 @@ public class TurnoController : ControllerBase
             Usuario user = await _userManager.GetUserAsync(HttpContext.User);
             
             // Verifico que no haya reservado antes
-            if (await _turnoRepo.IsUsuarioAnotado(idClaseReal, user.Id))
-                return BadRequest("El usuario ya ha reservado el turno o ya se encuentra en la lista de espera");
+            if (await _turnoRepo.IsUsuarioReservado(idClaseReal, user.Id))
+                return BadRequest("Ya tienes una reserva en esta clase!");
+            
+            // Verifico que no este enlistado
+            if (await _turnoRepo.IsUsuarioEnlistado(idClaseReal, user.Id))
+                return BadRequest("Ya estas en la lista de espera!");
+            
+            // Verifico que este libre para esa fecha
+            if (await _turnoRepo.IsUsuarioOcupado(idClaseReal, user.Id))
+                return BadRequest("Ya estas anotado en otra clase para la misma fecha!");
             
             // Lo añado a la lista de espera
             await _turnoRepo.EnlistarUsuario(idClaseReal, user.Id);
