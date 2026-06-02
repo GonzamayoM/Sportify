@@ -5,12 +5,25 @@ import { jwtDecode } from 'jwt-decode'; // Importamos el decodificador
 import '../assets/styles/FormularioLogin.css';
 import logoSportify from '../assets/img/logoSportify.png';
 
+import { FiEye, FiEyeOff } from 'react-icons/fi';
+
 
 const FormularioLogin = () => {
     const[formData, setFormData] = useState({
         email: '',
         contrasenia: ''
     });
+
+    const [mostrarContraseña, setMostrarContraseña] = useState({
+        contraseña: false,
+    });
+
+    const toggleMostrarContraseña = (campo) => {
+        setMostrarContraseña(prevState => ({
+            ...prevState,
+            [campo]: !prevState[campo]
+        }))
+    };
 
     const navigate = useNavigate();
     const [mensaje, setMensaje] = useState('');
@@ -107,14 +120,32 @@ const FormularioLogin = () => {
 
                 <div className="form-group">
                     <label htmlFor="contrasenia">Contraseña</label>
-                    <input 
-                        type="password" 
-                        id="contrasenia" 
-                        name="contrasenia" 
-                        value={formData.contrasenia} 
-                        onChange={handleChange}
-                        placeholder="••••••••"
-                    />
+                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                        <input 
+                            type={mostrarContraseña.confirmarContraseña ? "text" : "password"} 
+                            id="confirmarContraseña" 
+                            name="confirmarContraseña" 
+                            value={formData.confirmarContraseña} 
+                            onChange={handleChange}
+                            style={{ width: '100%', paddingRight: '40px' }}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => toggleMostrarContraseña('confirmarContraseña')}
+                            style={{
+                                position: 'absolute',
+                                right: '10px',
+                                background: 'none',
+                                border: 'none',
+                                cursor: 'pointer',
+                                color: '#666',
+                                display: 'flex',
+                                alignItems: 'center'
+                            }}
+                        >
+                            {mostrarContraseña.confirmarContraseña ? <FiEye size={20} /> : <FiEyeOff size={20} />}
+                        </button>
+                    </div>
                 </div>
 
                 <button type="submit" className="btn-submit">Ingresar</button>
