@@ -61,7 +61,7 @@ public class TurnoRepo
 
     public async Task<bool> IsUsuarioAnotado(int idClaseReal, int idUsuario)
     {
-        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario);
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado);
     }
 
     public async Task<bool> IsUsuarioInLista(int idClaseReal, int idUsuario)
@@ -80,11 +80,13 @@ public class TurnoRepo
     
     public async Task EnlistarUsuario(int idClaseReal, int idUsuario)
     {
+        int pos = await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal).MaxAsync(a => a.Posicion) ?? 0;
+        
         _context.Anotados.Add(new Anotado
         {
             Confirmado = false,
             Seniado = false,
-            Posicion = await _context.Anotados.Where(a=>a.ClaseRealId == idClaseReal).Select(a=> a.Posicion).DefaultIfEmpty(0).MaxAsync() +1,
+            Posicion = pos +1,
             UsuarioId = idUsuario,
             ClaseRealId = idClaseReal
         });
@@ -185,7 +187,8 @@ public class TurnoRepo
                 a.Clase!.Fecha.ToString("t", cult), a.Seniado,
                 a.Seniado ? null : _context.Anotados
                     .Count(p=> p.ClaseRealId == a.ClaseRealId
-                               && !a.Seniado
+                               && !p.Seniado
+                               && !p.Cancelado
                                && p.Posicion >= _context.ClaseReales
                                    .Where(c=> c.Id == a.ClaseRealId)
                                    .Select(c => c.SigListaPos)
@@ -202,15 +205,14 @@ public class TurnoRepo
     // Utilizado originalmente para GetProximosTurnos pero reemplazado por una consulta extensa debido a incompatibilidades. 
     public async Task<int?> GetPosicionAbsolutaEspera(int idClaseReal, int idUsuario)
     {
-        int? posUsuario = await _context.Anotados.Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Seniado)
+        int? posUsuario = await _context.Anotados.Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Seniado && !a.Cancelado)
             .Select(a => a.Posicion).FirstOrDefaultAsync();
 
         if (posUsuario == null)
             return null;
         
         int posAct = await _claseRepo.GetPosicionSiguiente(idClaseReal);
-        
-        return await _context.Anotados.CountAsync(a=> a.ClaseRealId == idClaseReal && !a.Seniado && a.Posicion >= posAct && a.Posicion <= posUsuario);
+        return await _context.Anotados.CountAsync(a=> a.ClaseRealId == idClaseReal && !a.Seniado && !a.Cancelado && a.Posicion >= posAct && a.Posicion <= posUsuario);
     }
     
 }
