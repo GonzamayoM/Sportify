@@ -1,4 +1,4 @@
-
+import { toast } from 'react-toastify';
 import { useEffect, useState } from "react";
 import '../assets/styles/ModalEditarPerfil.css';
 
