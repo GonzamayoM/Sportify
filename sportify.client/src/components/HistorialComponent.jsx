@@ -146,7 +146,7 @@ export default function HistorialClases() {
                                     <div className="detalle-fila">
                                         <span className="detalle-label">Asistió:</span>
                                         <span className="detalle-value">
-                                            {claseSeleccionada.Asistio ? "Sí" : "No"}
+                                            {claseSeleccionada.asistio ? "Sí" : "No"}
                                         </span>
                                     </div>
                                 }
