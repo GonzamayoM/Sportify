@@ -214,5 +214,10 @@ public class TurnoRepo
         int posAct = await _claseRepo.GetPosicionSiguiente(idClaseReal);
         return await _context.Anotados.CountAsync(a=> a.ClaseRealId == idClaseReal && !a.Seniado && !a.Cancelado && a.Posicion >= posAct && a.Posicion <= posUsuario);
     }
+
+    public int TieneListadeespera(int id)
+    {
+        return _context.Anotados.Count(a => a.ClaseRealId == id && !a.Confirmado && !a.Cancelado);
+    }
     
 }
