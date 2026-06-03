@@ -12,6 +12,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Dtos;
+using Sportify.Server.Repositories;
 
 namespace Sportify.Controllers
 {
@@ -27,14 +28,17 @@ namespace Sportify.Controllers
         private readonly EmailService _emailService;
         private readonly IConfiguration _configuration;
 
+        private readonly AcreditadosRepo _acreditadoRepo;
+
         // Constructor del controller, se inyectan las herramientas. (Basicamente dice que cuando se cree el controller, necesita estas cosas para funcionar.)
-        public AuthController(UserManager<Usuario> userManager, RoleManager<IdentityRole<int>> roleManager, SportifyDB context, EmailService emailService, IConfiguration configuration)
+        public AuthController(UserManager<Usuario> userManager, RoleManager<IdentityRole<int>> roleManager, SportifyDB context, EmailService emailService, IConfiguration configuration, AcreditadosRepo acreditadoRepo)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _context = context;
             _emailService = emailService;
             _configuration = configuration;
+            _acreditadoRepo = acreditadoRepo;
         }
 
         [HttpPost("register-user")]
@@ -136,6 +140,19 @@ namespace Sportify.Controllers
             {
                 Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
             }
+            
+            Usuario userAcreditado = await _userManager.FindByEmailAsync(newUser.Email); // Busco al usuario recién creado para obtener su Id y crear la acreditación.
+
+            var acreditacion = new Acreditacion
+            {
+                UsuarioId = userAcreditado.Id,
+                Cupones = 0,
+                Penalizaciones = 0,
+                Recargo = false
+                
+            };
+
+            _acreditadoRepo.agregarAcreditado(acreditacion); // Creo la acreditación con los datos iniciales y la agrego a la base de datos.
 
 
             return Created(nameof(Register), new { message = "Usuario registrado exitosamente." });

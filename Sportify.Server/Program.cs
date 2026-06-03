@@ -98,6 +98,7 @@ builder.Services.AddScoped<PagarSeniaRepo>();
 builder.Services.AddScoped<PagarConTarjetaRepo>();
 builder.Services.AddScoped<PagarRestoPaymentService>();
 builder.Services.AddScoped<AvanzarListaService>();
+builder.Services.AddScoped<AcreditadosRepo>();
 
 // Comienza a construir CORTE minecraft
 var app = builder.Build();
