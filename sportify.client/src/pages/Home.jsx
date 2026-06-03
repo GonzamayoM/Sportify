@@ -29,7 +29,7 @@ const Home = () => {
                 <div className="hero-content">
                     <h1>ES HOY.</h1>
                     <h2>Entrená en un lugar que te motiva de verdad.</h2>
-                    <p> Cada persona que entrena en Sportify es parte de una comunidad que entrena, se motiva, y crece. Promovemos un estilo de vida activo y saludable, ofreciendo espacios modernos, atención personalizada y atención personalizada.</p>
+                    <p> Cada persona que entrena en Sportify es parte de una comunidad que entrena, se motiva, y crece. Promovemos un estilo de vida activo y saludable, ofreciendo espacios modernos y atención personalizada.</p>
                     <h2><strong>#EXPERIENCIA SPORTIFY</strong></h2>
                     
                     {/* Contenedor para las 5 estrellas (lo manejamos después en CSS) */}
