@@ -108,6 +108,7 @@ public class EmailService
 
             await smtp.DisconnectAsync(true); // Cierra la conexión.
         }
+    
     public async Task mandarMensajeClaseModificada(string toEmail, string Nombre, string Apellido, String actividad)
         {
             var email = new MimeMessage();
@@ -155,12 +156,12 @@ public class EmailService
             await smtp.DisconnectAsync(true); // Cierra la conexión.
         }
 
-    public async Task MandarMensajeAvanzarLista(string toEmail, string nombre, string apellido, int posicion, ClaseReal clase)
+    public async Task MandarMensajeConfirmarLista(string toEmail, string nombre, string apellido, String actividad, DateTime fecha)
     {
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
         email.To.Add(MailboxAddress.Parse(toEmail)); 
-        email.Subject = "Avance en lista de esoer en una clase de "+clase.NombreActividad+"!";
+        email.Subject = "Confirmar turno en una clase de "+actividad+"!";
 
         var bodyBuilder = new BodyBuilder();
         var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
@@ -170,8 +171,8 @@ public class EmailService
         
         bodyBuilder.HtmlBody = $@"
             <h1>Hola {nombre} {apellido}!</h1>
-            <p>Avanzaste en la lista de espera en la clase de {clase.NombreActividad} del dia {clase.Fecha}.</p>
-            <p>Tu nueva posicion es {posicion}#</p>
+            <p>¡Puedes reservar la clase de {actividad} del dia {fecha}!</p>
+            <p>Tienes 24hs para confirmar o de lo contrario saldras de la lista de espera!</p>
             <p>Este mensaje es automatico. Por favor no responder.</p>
             <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
         ";
@@ -255,6 +256,7 @@ public class EmailService
         
         await smtp.DisconnectAsync(true);
     }
+    
     public async Task mandarMensajeClaseEliminada(string toEmail, string Nombre, string Apellido, String actividad)
         {
             var email = new MimeMessage();
