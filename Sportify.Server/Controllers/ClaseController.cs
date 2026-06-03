@@ -17,6 +17,7 @@ public class ClaseController : ControllerBase
     private readonly ClaseRepo _claseRepo;
     private readonly UsuarioRepo _usuariorepo;
     private readonly EmailService _email;
+    private readonly TurnoRepo _turnoRepo;
 
     // Inyecta los servicios en el constructor (segun gonza)
     public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo)
@@ -25,6 +26,7 @@ public class ClaseController : ControllerBase
         _usuariorepo= usuariorepo;
         _email= email;
         _anotadosRepo=anotadosRepo;
+        _turnoRepo = _turnoRepo;
     }
 
     [Route("cronograma")]
@@ -140,7 +142,7 @@ public class ClaseController : ControllerBase
          var clases= _claseRepo.ClasesCronogramaActivas();
          TimeOnly limiteInferior = claseCronograma.Hora.AddHours(-1);
          TimeOnly limiteSuperior = claseCronograma.Hora.AddHours(1);
-         var claseincompatibles = clases.FirstOrDefault(c => c.Dia == claseCronograma.Dia && c.UsuarioId == claseCronograma.UsuarioId && c.Hora >= limiteInferior && c.Hora <= limiteSuperior);
+         var claseincompatibles = clases.FirstOrDefault(c => c.Dia == claseCronograma.Dia && c.UsuarioId == claseCronograma.UsuarioId && c.Hora > limiteInferior && c.Hora < limiteSuperior);
         if (claseincompatibles != null)
         {
             return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
@@ -226,19 +228,24 @@ public class ClaseController : ControllerBase
          List<ClaseReal> clasesreales=  _claseRepo.getClasesReales(clase.Id);
          foreach (ClaseReal clasere in clasesreales)
             {
-                var usuarios= _anotadosRepo.getInscriptos(clasere.Id);
+                List<int> usuarios= _anotadosRepo.getInscriptos(clasere.Id);
                 foreach (int idu in usuarios)
                 {
                     Usuario usuario= _usuariorepo.getUsuario(idu);
                     if (usuario != null)
                     {
-                        _usuariorepo.agregarCupones(usuario.Id);
                         try{_email.mandarMensajeClaseEliminada(usuario.Email,usuario.Nombre,usuario.Apellido,clase.NombreActividad);}
                         catch(Exception ex)
                         {
                             Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
                         }
                     }
+                }
+                 usuarios= _anotadosRepo.getSeniados(clasere.Id);
+                foreach (int idu in usuarios)
+                {
+                     _usuariorepo.agregarCupones(idu);
+                       
                 }
             }
         _claseRepo.EliminarClaseCronograma(id);
@@ -338,6 +345,17 @@ public class ClaseController : ControllerBase
                 if (clases.Count() > posicion && clases[posicion].Cancelado != true){
                 nuevaClase.Id = clases[posicion].Id;
                 _claseRepo.EditarClaseReal(nuevaClase);
+              /*  if (clases[posicion].Cupo < nuevaClase.Cupo){
+                int cantidadInscriptos = _turnoRepo.TieneListadeespera(nuevaClase.Id);
+                if( cantidadInscriptos > 0)
+                 {
+                    for(int i= 0; (i < cantidadInscriptos)&& (i < (nuevaClase.Cupo-clases[posicion].Cupo)); i++)
+                    {
+                        _turnoRepo.AvanzarLista(nuevaClase.Id);
+                    }
+                 }
+                }
+                }*/
                 }
                 posicion++;
             }

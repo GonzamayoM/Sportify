@@ -14,8 +14,14 @@ public class TareaMensualJob : IJob
     }
     public Task Execute(IJobExecutionContext nose)
     {
-        
+     try{   
         _servicio.RestaurarClases();
         return Task.CompletedTask;
+     }
+     catch(Exception ex)
+     {
+        Console.WriteLine($"Error al ejecutar la tarea mensual: {ex.Message}");
+        return Task.CompletedTask;
+     }
     }
 }

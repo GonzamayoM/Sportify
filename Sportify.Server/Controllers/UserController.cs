@@ -49,7 +49,7 @@ namespace Sportify.server.controllers
 
                 // como manejo la planilla? donde estamos guardando la url a la imagen?
                 */
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
+                int usuarioId = 1; // HARDCODEADO SOLO PARA TEST
 
                 var usuario = await _context.Usuarios.FindAsync(usuarioId);
 
@@ -84,7 +84,7 @@ namespace Sportify.server.controllers
         {
             try{
                 //var usuario = await _userManager.GetUserAsync(User);
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
+                int usuarioId = 1; // HARDCODEADO SOLO PARA TEST
 
                 var usuario = await _context.Usuarios.FindAsync(usuarioId);
 
@@ -125,7 +125,7 @@ namespace Sportify.server.controllers
             try {
                 //var usuario = await _userManager.GetUserAsync(User);
 
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
+                int usuarioId = 1; // HARDCODEADO SOLO PARA TEST
 
                 var usuario = await _context.Usuarios.FindAsync(usuarioId);
 
@@ -260,7 +260,7 @@ namespace Sportify.server.controllers
             try {
                 //var usuario = await _userManager.GetUserAsync(User);
                 
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
+                int usuarioId = 1; // HARDCODEADO SOLO PARA TEST
 
                 var usuario = await _context.Usuarios.FindAsync(usuarioId);
 

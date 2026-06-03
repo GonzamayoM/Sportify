@@ -42,6 +42,96 @@
     color: #E0E0E0;
 }
 
+/* Calendario */
+/* Esto asegura que el calendario ocupe el 100% del ancho de su contenedor igual que el resto */
+.react-datepicker-wrapper {
+    width: 100%;
+}
+
+.react-datepicker__input-container input {
+    width: 100%;
+    /* Copiá acá el padding y los bordes que tengan tus otros inputs si ves que se desacomoda */
+}
+
+/* 1. Forzamos a que el input del calendario tenga tus mismos estilos de Sportify */
+.registrar-usuario-form .react-datepicker__input-container input {
+    padding: 0.75rem 0.875rem !important; /* Mismo padding */
+    font-size: 0.9375rem !important;
+    background-color: #0c0c0c !important; /* Fondo Negro Secundario */
+    border: 0.0625rem solid #333333 !important;
+    border-radius: 0.375rem !important;   /* 6px */
+    color: #FFFFFF !important;
+    width: 100%;
+    outline: none;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+/* Efecto Focus para el input del calendario */
+.registrar-usuario-form .react-datepicker__input-container input:focus {
+    border-color: #5BB031 !important; /* Verde Sportify */
+    box-shadow: 0 0 0.5rem rgba(91, 176, 49, 0.3) !important;
+}
+
+/* 2. MODO OSCURO PARA EL CALENDARIO FLOTANTE */
+/* Contenedor principal del almanaque */
+.react-datepicker {
+    background-color: #0c0c0c !important;
+    border: 1px solid #333333 !important;
+    font-family: 'Rubik', sans-serif !important;
+}
+
+/* El encabezado (donde dice el mes y año) */
+.react-datepicker__header {
+    background-color: #1F1F1F !important;
+    border-bottom: 1px solid #333333 !important;
+}
+
+/* El texto de los días de la semana (L, M, M, J...) y el título del mes */
+.react-datepicker__current-month,
+.react-datepicker__day-name,
+.react-datepicker-time__header {
+    color: #E0E0E0 !important;
+}
+
+/* Los números de los días */
+.react-datepicker__day {
+    color: #FFFFFF !important;
+}
+
+/* Efecto Hover al pasar el mouse por encima de un día */
+.react-datepicker__day:hover {
+    background-color: #336518 !important; /* Verde Sportify Secundario */
+    color: #FFFFFF !important;
+}
+
+/* El día seleccionado actualmente */
+.react-datepicker__day--selected {
+    background-color: #5BB031 !important; /* Verde Sportify */
+    color: #0c0c0c !important;
+    font-weight: bold;
+}
+
+/* Los selectores desplegables de Mes y Año */
+.react-datepicker__month-select,
+.react-datepicker__year-select {
+    background-color: #0c0c0c !important;
+    color: #FFFFFF !important;
+    border: 1px solid #333333 !important;
+    border-radius: 4px;
+    padding: 2px;
+}
+
+/* Días que pertenecen al mes anterior o siguiente (los ponemos más opacos) */
+.react-datepicker__day--outside-month {
+    color: #555555 !important;
+}
+
+/* Forzamos a que el calendario flote por encima de cualquier otra capa de la página */
+.react-datepicker-popper {
+    z-index: 9999 !important;
+}
+
 /* Estilo común para Inputs, Selects y Date */
 .form-group input[type="text"],
 .form-group input[type="email"],

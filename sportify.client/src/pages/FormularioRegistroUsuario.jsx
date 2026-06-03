@@ -4,6 +4,14 @@ import { Registrar } from '../services/apiService';
 import '../assets/styles/FormularioRegistroUsuario.css';
 import logoSportify from '../assets/img/logoSportify.png';
 
+import { FiEye, FiEyeOff } from 'react-icons/fi';
+
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+// Opcional: para poner el calendario en español
+import { registerLocale } from 'react-datepicker';
+import es from 'date-fns/locale/es';
+registerLocale('es', es);
 
 const FormularioRegistroUsuario = () => {
     const [formData, setFormData] = useState({
@@ -16,6 +24,19 @@ const FormularioRegistroUsuario = () => {
         genero: '',
         fechaNacimiento: ''
     });
+
+    const [mostrarContraseña, setMostrarContraseña] = useState({
+        contraseña: false,
+        confirmarContraseña: false
+    });
+
+    // Función para alternar la visibilidad de las contraseñas.
+    const toggleMostrarContraseña = (campo) => {
+        setMostrarContraseña(prevState => ({
+            ...prevState,
+            [campo]: !prevState[campo]
+        }))
+    };
 
     const navigate = useNavigate();
 
@@ -78,6 +99,20 @@ const FormularioRegistroUsuario = () => {
         if (!emailRegex.test(formData.correo)) {
             setMensaje('El formato del correo no es válido (ejemplo: usuario@dominio.com)');
             return false;
+        }
+
+        if (formData.fechaNacimiento) {
+            const fechaNacimiento = new Date(formData.fechaNacimiento);
+            const hoy = new Date();
+            
+            // Calculamos la fecha límite exacta de hace 12 años
+            const fechaLimite = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate());
+
+            // Si la fecha de nacimiento es posterior (mayor) a la fecha límite, es menor de 12
+            if (fechaNacimiento > fechaLimite) {
+                setMensaje('Debes tener al menos 12 años para registrarte.');
+                return false;
+            }
         }
 
         setMensaje('');
@@ -189,25 +224,62 @@ const FormularioRegistroUsuario = () => {
                 {/* Campo: Contraseña */}
                 <div className="form-group">
                     <label htmlFor="contraseña">Contraseña</label>
-                    <input 
-                        type="password" 
-                        id="contraseña" 
-                        name="contraseña" 
-                        value={formData.contraseña} 
-                        onChange={handleChange}
-                    />
+                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                        <input 
+                            type={mostrarContraseña.contraseña ? "text" : "password"} 
+                            id="contraseña" 
+                            name="contraseña" 
+                            value={formData.contraseña} 
+                            onChange={handleChange}
+                            style={{ width: '100%', paddingRight: '40px' }} // Espacio para que el ojo no pise el texto
+                        />
+                        <button
+                            type="button"
+                            onClick={() => toggleMostrarContraseña('contraseña')}
+                            style={{
+                                position: 'absolute',
+                                right: '10px',
+                                background: 'none',
+                                border: 'none',
+                                cursor: 'pointer',
+                                color: '#666',
+                                display: 'flex',
+                                alignItems: 'center'
+                            }}
+                        >
+                        {mostrarContraseña.contraseña ? <FiEye size={20} /> : <FiEyeOff size={20} />}                        </button>
+                    </div>
                 </div>
 
                 {/* Campo: Confirmar Contraseña */}
                 <div className="form-group">
                     <label htmlFor="confirmarContraseña">Confirmar Contraseña</label>
-                    <input 
-                        type="password" 
-                        id="confirmarContraseña" 
-                        name="confirmarContraseña" 
-                        value={formData.confirmarContraseña} 
-                        onChange={handleChange}
-                    />
+                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                        <input 
+                            type={mostrarContraseña.confirmarContraseña ? "text" : "password"} 
+                            id="confirmarContraseña" 
+                            name="confirmarContraseña" 
+                            value={formData.confirmarContraseña} 
+                            onChange={handleChange}
+                            style={{ width: '100%', paddingRight: '40px' }}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => toggleMostrarContraseña('confirmarContraseña')}
+                            style={{
+                                position: 'absolute',
+                                right: '10px',
+                                background: 'none',
+                                border: 'none',
+                                cursor: 'pointer',
+                                color: '#666',
+                                display: 'flex',
+                                alignItems: 'center'
+                            }}
+                        >
+                            {mostrarContraseña.confirmarContraseña ? <FiEye size={20} /> : <FiEyeOff size={20} />}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Campo: Planilla (Archivo) */}
@@ -241,12 +313,33 @@ const FormularioRegistroUsuario = () => {
                 {/* Campo: Fecha de Nacimiento */}
                 <div className="form-group">
                     <label htmlFor="fechaNacimiento">Fecha de Nacimiento</label>
-                    <input 
-                        type="date" 
-                        id="fechaNacimiento" 
-                        name="fechaNacimiento" 
-                        value={formData.fechaNacimiento} 
-                        onChange={handleChange}
+                    <DatePicker
+                        selected={formData.fechaNacimiento ? new Date(formData.fechaNacimiento + 'T00:00:00') : null}
+                        onChange={(date) => {
+                            if (date) {
+                                const formatoFecha = date.toISOString().split('T')[0]; 
+                                setFormData({ ...formData, fechaNacimiento: formatoFecha });
+                            } else {
+                                setFormData({ ...formData, fechaNacimiento: '' });
+                            }
+                        }}
+                        dateFormat="dd/MM/yyyy"
+                        locale="es"
+                        placeholderText="Seleccioná tu fecha"
+                        showMonthDropdown
+                        showYearDropdown
+                        dropdownMode="select"
+
+                        maxDate={new Date()} // Hoy es el límite absoluto.
+
+                        yearDropdownItemNumber={100} // Mostrar 100 años en el dropdown (ajustable según necesidades)
+
+                        // En lugar de readOnly, bloqueamos el teclado manualmente
+                        onKeyDown={(e) => {
+                            if (e.key !== 'Tab' && e.key !== 'Backspace') {
+                                e.preventDefault();
+                            }
+                        }}
                     />
                 </div>
 
