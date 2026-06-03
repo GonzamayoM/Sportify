@@ -61,6 +61,28 @@ namespace Sportify.Controllers
                 return BadRequest(new { message = "Archivo no permitido. Solo se permiten PDF, PNG y JPG." });
             }
 
+            var nombreArchivo = $"{Guid.NewGuid()}{extension}"; // Genero un nombre único para el archivo, para evitar colisiones en el servidor.
+            var folder = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                "uploads",
+                "planillas"
+            );
+
+            if (!Directory.Exists(folder))
+            {
+                Directory.CreateDirectory(folder);
+            }
+
+            var filePath = Path.Combine(folder, nombreArchivo);
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await request.Planilla.CopyToAsync(stream);
+            }
+
+            var planillaUrl = $"/uploads/planillas/{nombreArchivo}"; // URL relativa para acceder al archivo desde el frontend.
+
+
             // Valido que la primera contraseña coincida con la contraseña confirmada.
             if (request.Contrasenia != request.ContraseniaConfirmada)
             {
@@ -88,7 +110,7 @@ namespace Sportify.Controllers
                 Email = request.Email,
                 Nombre = request.Nombre,
                 Apellido = request.Apellido,
-                Planilla = request.Planilla.FileName,
+                Planilla = planillaUrl,
                 Nacimiento = request.Nacimiento,
                 Genero = request.Genero,
                 Rol = Rol.usuario
