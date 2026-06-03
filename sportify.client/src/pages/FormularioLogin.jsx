@@ -123,8 +123,8 @@ const FormularioLogin = () => {
                     <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                         <input 
                             type={mostrarContraseña.confirmarContraseña ? "text" : "password"} 
-                            id="confirmarContraseña" 
-                            name="confirmarContraseña" 
+                            id="contrasenia" 
+                            name="contrasenia" 
                             value={formData.confirmarContraseña} 
                             onChange={handleChange}
                             style={{ width: '100%', paddingRight: '40px' }}
