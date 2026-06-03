@@ -34,9 +34,11 @@ function Header(){
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/listar-clases"}>
 					Ver Clases
 				</NavLink>
-
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"listar-eliminadas"}>
 					Clases Eliminadas
+				</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/usuarios"}>
+					Usuarios
 				</NavLink>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
 					Cerrar Sesion
