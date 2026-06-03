@@ -17,11 +17,6 @@ var serverVersion = new MySqlServerVersion(new Version(8, 0, 36));
 builder.Services.AddDbContext<SportifyDB>(options =>
     options.UseMySql(connectionString, serverVersion));
 
-builder.Services.AddScoped<PagarRestoRepo>();
-builder.Services.AddScoped<PagarSeniaRepo>();
-builder.Services.AddScoped<PagarConTarjetaRepo>();
-builder.Services.AddScoped<PagarRestoPaymentService>();
-
 builder.Services.AddHttpClient();
 
 builder.Services.AddIdentity<Sportify.Server.Models.Usuario, IdentityRole<int>>(options =>
@@ -68,22 +63,6 @@ builder.Services.AddAuthentication(options =>
 });
 
 
-builder.Services.AddControllers().AddJsonOptions(options =>
-{
-    // Esto le da a C# el superpoder de entender Enums en formato de texto ("Lunes", "Yoga", etc.)
-    options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
-});
-
-builder.Services.AddScoped<ClaseRepo>();
-builder.Services.AddScoped<TurnoRepo>();
-builder.Services.AddScoped<EmailService>();
-builder.Services.AddScoped<UsuarioRepo>();
-builder.Services.AddScoped<ClaseHistorialRepo>();
-builder.Services.AddScoped<ServicioMensual>();
-builder.Services.AddScoped<AnotadosRepo>();
-builder.Services.AddScoped<PagarRestoRepo>();
-builder.Services.AddScoped<PagarSeniaRepo>();
-
 builder.Services.AddQuartz(q =>
 {
     var jobKey = new JobKey("TareaMensual");
@@ -100,9 +79,28 @@ builder.Services.AddQuartz(q =>
 
 // Agregamos Quartz como un servicio en segundo plano
 builder.Services.AddQuartzHostedService(q => q.WaitForJobsToComplete = true);
+
+
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    // Esto le da a C# el superpoder de entender Enums en formato de texto ("Lunes", "Yoga", etc.)
+    options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+});
+
+builder.Services.AddScoped<ClaseRepo>();
+builder.Services.AddScoped<TurnoRepo>();
+builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<UsuarioRepo>();
+builder.Services.AddScoped<ServicioMensual>();
+builder.Services.AddScoped<AnotadosRepo>();
+builder.Services.AddScoped<PagarRestoRepo>();
+builder.Services.AddScoped<PagarSeniaRepo>();
+builder.Services.AddScoped<PagarConTarjetaRepo>();
+builder.Services.AddScoped<PagarRestoPaymentService>();
+builder.Services.AddScoped<AvanzarListaService>();
+
 // Comienza a construir CORTE minecraft
 var app = builder.Build();
-
 
 app.UseRouting();
 
@@ -120,7 +118,6 @@ app.UseAuthorization();
 
 // 5. Mapeo de endpoints finales
 app.MapControllers();
-
 
 // Si no encuentra un endpoint, es redirigido a esta pagina, ver a futuro
 app.MapFallbackToFile("/index.html");
