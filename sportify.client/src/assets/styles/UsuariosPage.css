@@ -4,6 +4,8 @@
     flex-direction: column;
     background-color: #252525;
     color: #bdbdbe;
+    min-height: 100vh;
+    
     /*padding: 1.5rem;*/
 }
 
