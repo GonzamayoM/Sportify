@@ -20,7 +20,6 @@ api.interceptors.request.use(config => { // config es un objeto que contiene tod
       return Promise.reject(error);
     }
 );
-/*
 // Interceptor de respuesta. Este es el que se encarga de detectar si el token expiró (401) y pedir uno nuevo usando el refresh token.
 api.interceptors.response.use(
     (response) => response, // Si el servidor responde con un estado exitoso, el interceptor no hace nada y deja pasar la rta limpia.
@@ -71,7 +70,7 @@ api.interceptors.response.use(
       // Si es cualquier otro error (400, 404, 500, etc.), lo dejamos pasar para que lo maneje el catch de tu componente
       return Promise.reject(error);
     }
-);*/
+);
 
 // Función auxiliar para limpiar la basura del localStorage si todo falla
 const cerrarSesionForzado = () => {
