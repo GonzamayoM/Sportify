@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from 'react-router-dom';
+import { useNavigate } from "react-router-dom"
 import { toast } from 'react-toastify';
 import { getPerfilUsuario, putEditarNombreApellido, putEditarContrasenia, putEditarPlanilla, getHistorial, getClasesFaltadasRecargo} from "../services/apiService";
 import '../assets/styles/PerfilPage.css';
@@ -13,6 +13,7 @@ import { formatearFecha } from "../utils/FormatearFecha";
 
 export default function PerfilPage() {
 
+    const navigate = useNavigate();
     const [error, setError] = useState(false);
     const [loading, setLoading] = useState(true);
 
@@ -367,7 +368,7 @@ export default function PerfilPage() {
 
                             <button
                                 className="perfil-editar-button"
-                                onClick={() => {alert("hola aca va el navigate")}}
+                                    onClick={() => {navigate("../PagarResto")}}
                             >
                                 <i class="bi bi-wallet2"></i>
                                 Pagar resto de clases
