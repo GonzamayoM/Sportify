@@ -11,6 +11,7 @@ public class ServicioMensual
     {
         this._context=context;
     }
+    
     public void RestaurarClases()
     {
         List<ClaseCronograma> clasesaCrear= _context.ClaseCronogramas.Where( c => !c.Eliminado ).ToList();
@@ -24,6 +25,7 @@ public class ServicioMensual
             _context.SaveChanges();
         }
     }
+    
     private void CrearClasesReales(ClaseCronograma claseCronograma)
     {   
         DayOfWeek? diaObjetivo = ObtenerDayOfWeek(claseCronograma.Dia);
@@ -45,6 +47,7 @@ public class ServicioMensual
         _context.SaveChanges();
          }
     }
+    
     private DayOfWeek? ObtenerDayOfWeek(Dia dia)
     {
         

@@ -17,7 +17,6 @@ public class ClaseRepo
         this._context = context;
     }
     
-    
     public async Task<List<ClaseCronogramaDTO>> GetClaseCronogramas(String? actividad, bool semanal, bool soloDisponibles)
     {
         int diahoy = DateTime.Now.Day;
@@ -87,17 +86,19 @@ public class ClaseRepo
     {
         return ! await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha > DateTime.Now);
     }
-
     public async Task<bool> IsLleno(int idClaseReal)
     {
         return await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Inscriptos == c.Cupo);
     }
-
+    
     public async Task<ClaseReal> GetClase(int idClaseReal)
     {
         return await _context.ClaseReales.FindAsync(idClaseReal);
     }
     
+    
+    
+    // el hdp de emilio
     
     public List<ClaseCronograma> ClasesCronogramaActivas()
     {
@@ -113,6 +114,7 @@ public class ClaseRepo
         
       
     }
+    
     public void EliminarClaseCronograma(int id)
     {
        
@@ -130,10 +132,8 @@ public class ClaseRepo
             }
             _context.SaveChanges();
         }
-      
-        
-
     }
+    
     public void AgregarClaseCronograma(ClaseCronograma claseCronograma)
     {
        
@@ -142,6 +142,7 @@ public class ClaseRepo
         
        
     }
+    
     public void EditarClaseCronograma(ClaseCronograma claseCronograma)
     {
        
@@ -159,6 +160,7 @@ public class ClaseRepo
         }
         
     }
+    
     public void CancelarClaseReal(ClaseReal claseReal)
     {
         
@@ -171,11 +173,13 @@ public class ClaseRepo
         
       
     }
+    
     public ClaseReal ObtenerClaseRealPorId(int id)
     {
         
         return _context.ClaseReales.FirstOrDefault(c => c.Id == id && !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0);
      }
+    
     public void EditarClaseReal(ClaseReal claseReal)
     {
       
@@ -193,6 +197,7 @@ public class ClaseRepo
         
       
     }
+    
     public List<ClaseReal> ClasesRealesActivas()
     {
         
@@ -201,21 +206,24 @@ public class ClaseRepo
         
        
     }
+    
     public void AgregarClaseReal(ClaseReal claseReal)
     {
         _context.ClaseReales.Add(claseReal);
         _context.SaveChanges();
         
     }
-
+    
     public List<ClaseReal> getClasesReales(int id)
     {
         return _context.ClaseReales.Where( c => c.ClaseCronogramaId == id && !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0).ToList();
     }
+    
     public List<ClaseReal> getClasesOrdenadas(int id)
     {
         return _context.ClaseReales.Where(c => c.ClaseCronogramaId == id && c.Fecha.CompareTo(DateTime.Now) >= 0).OrderBy(c => c.Fecha).ToList();
     }
+    
     public List<ClaseCronograma> ClasesCronogramaEliminadas()
     {
         return _context.ClaseCronogramas.Where(c => c.Eliminado).ToList();

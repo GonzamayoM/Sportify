@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Repositories;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
@@ -6,25 +7,23 @@ using Sportify.Server.Services;
 
 namespace Sportify.Server.Controllers;
 
-/*[Authorize]*/
+[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class ClaseController : ControllerBase
 {
 
-    private readonly ClaseHistorialRepo _claseHistorialRepo;
     private readonly AnotadosRepo _anotadosRepo;
     private readonly ClaseRepo _claseRepo;
     private readonly UsuarioRepo _usuariorepo;
     private readonly EmailService _email;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,  ClaseHistorialRepo claseHistorialRepo,AnotadosRepo anotadosRepo)
+    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo)
     {
         _claseRepo = claseRepo;
         _usuariorepo= usuariorepo;
         _email= email;
-        _claseHistorialRepo = claseHistorialRepo;
         _anotadosRepo=anotadosRepo;
     }
 
@@ -133,10 +132,7 @@ public class ClaseController : ControllerBase
 
         return Ok();
     }
-
-
-
-
+    
     [HttpPost("crearClase")]
     public IActionResult CrearClase([FromBody] ClaseCronograma claseCronograma)
     {
@@ -200,7 +196,8 @@ public class ClaseController : ControllerBase
             return BadRequest(new {mensaje = ex.Message});
         }
     }
-     [HttpGet("getreal")]
+    
+    [HttpGet("getreal")]
     public ActionResult<ClaseReal> ObtenerClaseReal([FromQuery] int id = -1)
     {
         try {
