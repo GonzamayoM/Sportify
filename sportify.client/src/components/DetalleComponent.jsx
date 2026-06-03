@@ -52,7 +52,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh }) {
             await reservarTurno(clase.id);
         }
         catch(error){
-            setMensaje("No se pudo reservar la clase : " + error.message);
+            setMensaje("No se pudo reservar la clase : " + error.response.data);
             setMostrarmen(true);
         }
     }
@@ -60,10 +60,11 @@ export default function CartelDetalle({ claseId, onClose, onRefresh }) {
     const handleLista = async () => {
         try{
             await agregarEspera(clase.id);
+            onRefresh();
             setMensaje('Se agrega a la lista de espera');
             setMostrarmen(true);
              setTimeout(() => {
-                onClose; 
+                onClose(); 
             }, 2000);
         }
         catch(error){
