@@ -15,15 +15,60 @@ public class TurnoController : ControllerBase
     private readonly ClaseRepo _claseRepo;
     private readonly UserManager<Usuario>  _userManager;
     private readonly EmailService _emailService;
+    private readonly AvanzarListaService _avanzarListaService;
     
-    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService,  UserManager<Usuario> userManager)
+    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService, UserManager<Usuario> userManager, AvanzarListaService avanzarListaService)
     {
         _claseRepo = claseRepo;
         _turnoRepo = turnoRepo;
         _emailService = emailService;
         _userManager = userManager;
+        _avanzarListaService = avanzarListaService;
     }
+
+    // PARA EL PROXIMO SPRINT PQ SI NO ANGEL SE MATA
+    // Angel tiene que modificar su modulo para que pueda recibir dos arreglos o una forma de distingir las id
+    // de las clases que estan en reserva temporal, de las clases que estan en lista de espera
+    // Asi, en su metodo de confirmacion, ademas de poner las clases como señadas, les manda el email a los que esta
+    // en lista de espera. De lo contrario, si se cancela la operacion tiene que sacarlos de la lista de espera
     
+    /*[HttpPost("reservar-membresia")]
+    public async Task<IActionResult> ReservarMembresia([FromBody] int[] idClasesReales)
+    {
+        foreach (var idClaseReal in idClasesReales)
+        {
+            
+            // Verifico que la id existe
+            if (await _claseRepo.NotExisteClase(idClaseReal))
+                continue;
+            
+            // Verifico que ya no haya ocurrido la clase
+            if (await _claseRepo.VencioClase(idClaseReal))
+                continue;
+            
+            Usuario user = await _userManager.GetUserAsync(User);
+            
+            // Verifico que no haya reservado antes
+            if (await _turnoRepo.IsUsuarioReservado(idClaseReal, user.Id))
+                continue;
+
+            // Verifico que este libre para esa fecha
+            if (await _turnoRepo.IsUsuarioOcupado(idClaseReal, user.Id))
+                continue;
+            
+            // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
+            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
+            {
+                
+                
+                // Mandamos el email
+                _emailService.MandarMensajeEnlistarse(user.Email, user.Nombre, user.Apellido, await _turnoRepo.GetPosicionAbsolutaEspera(idClaseReal, user.Id), await _claseRepo.GetClase(idClaseReal));
+            
+                return Created();
+                
+            }
+        }
+    }*/
     
     /*[Authorize(Roles = "usuario")]*/
     [HttpPost("reservar/{idClaseReal}")]
@@ -77,10 +122,6 @@ public class TurnoController : ControllerBase
             if (await _claseRepo.VencioClase(idClaseReal))
                 return BadRequest("Clase ya cerrada");
             
-            // Verifico que este la maxima cantidad de inscriptos
-            if (!await _claseRepo.IsLleno(idClaseReal))
-                return BadRequest("Clase con cupo disponible");
-
             Usuario user = await _userManager.GetUserAsync(HttpContext.User);
             
             // Verifico que no haya reservado antes
@@ -95,8 +136,10 @@ public class TurnoController : ControllerBase
             if (await _turnoRepo.IsUsuarioOcupado(idClaseReal, user.Id))
                 return BadRequest("Ya estas anotado en otra clase para la misma fecha!");
             
+            // Verifico que este la maxima cantidad de inscriptos. Si hay cupos se retorna
             // Lo añado a la lista de espera
-            await _turnoRepo.EnlistarUsuario(idClaseReal, user.Id);
+            if (!await _turnoRepo.EnlistarUsuario(idClaseReal, user.Id))
+                return BadRequest("Clase con cupo disponible");
             
             // Mandamos el email
             _emailService.MandarMensajeEnlistarse(user.Email, user.Nombre, user.Apellido, await _turnoRepo.GetPosicionAbsolutaEspera(idClaseReal, user.Id), await _claseRepo.GetClase(idClaseReal));
@@ -126,14 +169,19 @@ public class TurnoController : ControllerBase
             Usuario user = await _userManager.GetUserAsync(User);
             
             // Verifico que este en la lista de espera
-            if (! await _turnoRepo.IsUsuarioInLista(idClaseReal, user.Id))
+            if (! await _turnoRepo.IsUsuarioEnlistado(idClaseReal, user.Id))
                 return BadRequest("El usuario no se encuentra en la lista de espera");
 
+            // Lo saco de la lista y me retorna la id del siguiente usuario en la lista para mandar el email
+            int? idUsuario = await _turnoRepo.SalirLista(idClaseReal, user.Id);
             
-            await _turnoRepo.SalirLista(idClaseReal, user.Id);
-            
+            if (idUsuario != null)
+                _avanzarListaService.Execute((int) idUsuario, idClaseReal);
+                
             // Mandamos el email
             _emailService.MandarMensajeDesenlistarse(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
+            
+            _avanzarListaService.Cancel(idClaseReal, user.Id);
             
             return Ok();
         }
@@ -162,7 +210,7 @@ public class TurnoController : ControllerBase
             Usuario user = await _userManager.GetUserAsync(User);
             
             // Verifico que este en la lista de espera
-            if (! await _turnoRepo.IsUsuarioInLista(idClaseReal, user.Id))
+            if (! await _turnoRepo.IsUsuarioEnlistado(idClaseReal, user.Id))
                 return BadRequest("El usuario no se encuentra en la lista de espera");
 
             // Verifico que sea el siguiente en la lista de espera
@@ -173,6 +221,8 @@ public class TurnoController : ControllerBase
             if (! await  _turnoRepo.ConfirmarUsuario(idClaseReal, user.Id))
                 return BadRequest("No hay cupo suficiente en la clase") ;
 
+            _avanzarListaService.Cancel(idClaseReal, user.Id);
+            
             return Ok();
 
         }
@@ -218,4 +268,5 @@ public class TurnoController : ControllerBase
             return StatusCode(500, e.Message);
         }
     }
+    
 }

@@ -1,0 +1,49 @@
+﻿using Quartz;
+using Sportify.Server.Models;
+using Sportify.Server.Repositories;
+
+namespace Sportify.Server.Services;
+
+public class AvanzarListaService
+{
+    private readonly ISchedulerFactory _scheduler;
+    private readonly UsuarioRepo _usuarioRepo;
+    private readonly ClaseRepo _claseRepo;
+    private readonly EmailService _emailService;
+
+    public AvanzarListaService(ISchedulerFactory scheduler, UsuarioRepo usuarioRepo, EmailService emailService, ClaseRepo claseRepo)
+    {
+        _scheduler = scheduler;
+        _usuarioRepo = usuarioRepo;
+        _emailService = emailService;
+        _claseRepo = claseRepo;
+    }
+
+    public void Execute(int idClaseReal, int idUsuario)
+    {
+        var builder = JobBuilder.Create<AvanzarListaJob>()
+            .WithIdentity("AvanzarListaJob-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService")
+            .UsingJobData("idUsuario", idUsuario)
+            .UsingJobData("idClaseReal", idClaseReal)
+            .Build();
+
+        var trigger = TriggerBuilder.Create()
+            .WithIdentity("AvanzarListaTrigger-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService")
+            .StartAt(DateTimeOffset.Now.AddDays(1))
+            .Build();
+
+        _scheduler.GetScheduler().Result.ScheduleJob(builder, trigger);
+        
+        Usuario usuario = _usuarioRepo.getUsuario(idUsuario);
+        ClaseReal clase = _claseRepo.ObtenerClaseRealPorId(idClaseReal);
+        
+        _emailService.MandarMensajeConfirmarLista(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha);
+        
+    }
+
+    public void Cancel(int idClaseReal, int idUsuario)
+    {
+        _scheduler.GetScheduler().Result
+            .UnscheduleJob(new TriggerKey("AvanzarListaJob-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService"));
+    }
+}
