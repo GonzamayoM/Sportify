@@ -75,7 +75,6 @@ public class PagarRestoPaymentService
 
     public double GetPrecioClases(int[] claseRealIds)
     {
-        Console.WriteLine("osea que aca llega como minimo");
         return _pagarRestoRepo.GetPrecioClases(claseRealIds);
 
     }
