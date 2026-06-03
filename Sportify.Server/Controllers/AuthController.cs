@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http;
 using Sportify.Server.Models;
 using Microsoft.AspNetCore.Identity;
-using System.ComponentModel;
 using System.Security.Claims;
 using System.Text;
 using Sportify.Server.Enums;
@@ -11,11 +9,8 @@ using Sportify.Server.ViewModel.Authentication;
 using Sportify.Server.Services;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
-using System.Net.Cache;
-using System.Reflection.Metadata.Ecma335;
 using Sportify.Server.Dtos;
 
 namespace Sportify.Controllers
@@ -98,28 +93,6 @@ namespace Sportify.Controllers
                 Genero = request.Genero,
                 Rol = Rol.usuario
             };
-            Usuario newUser2 = new Usuario
-            {
-                UserName = "jaureguilordaemilio@gmail.com",
-                Email = "jaureguilordaemilio@gmail.com",
-                Nombre = "Emilio",
-                Apellido = "JaureguiLorda",
-                Planilla = request.Planilla.FileName,
-                Nacimiento = request.Nacimiento,
-                Genero = request.Genero,
-                Rol = Rol.profe
-            };
-            Usuario newUser3 = new Usuario
-            {
-                UserName = "jaureguilordaemilio24@gmail.com",
-                Email = "jaureguilordaemilio24@gmail.com",
-                Nombre = "Emilio20",
-                Apellido = "JaureguiLorda",
-                Planilla = request.Planilla.FileName,
-                Nacimiento = request.Nacimiento,
-                Genero = request.Genero,
-                Rol = Rol.profe
-            };
 
             /* Qué pasa acá con la contraseña en cuanto al hash? -> 
                 ASP.NETIdentity corre el texto plano a través de un algoritmo de hash (PBKDF2 por default). Y el resultado no es la contra, sino un 'fingertip' de la misma.
@@ -127,8 +100,6 @@ namespace Sportify.Controllers
                 La única manera de 'chequear' una contraseña es hashear el intento (en login) y comparar el resultado con el hash guardado. Si coinciden -> contraseña correcta. Nunca vez la original. Esto último lo hace CheckPasswordAsync
             */
             var result = await _userManager.CreateAsync(newUser, request.Contrasenia);
-            var result2 = await _userManager.CreateAsync(newUser2, request.Contrasenia);
-            var result3 = await _userManager.CreateAsync(newUser3, request.Contrasenia);
 
             if (!result.Succeeded) // Si algo salió mal retorno error.
             {
