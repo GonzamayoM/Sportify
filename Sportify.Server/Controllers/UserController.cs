@@ -39,20 +39,10 @@ namespace Sportify.server.controllers
         {
             try 
             {
-                /*
                 var usuario = await _userManager.GetUserAsync(User);
-
-                if (usuario == null)
-                {
-                    return NotFound("Usuario no encontrado");
-                }
-
+                
                 // como manejo la planilla? donde estamos guardando la url a la imagen?
-                */
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
-
-                var usuario = await _context.Usuarios.FindAsync(usuarioId);
-
+                
                 if(usuario == null)
                 {
                     return NotFound(new { mensaje = "Usuario no encontrado" });
@@ -78,15 +68,11 @@ namespace Sportify.server.controllers
 
         // porque los administrador tienen que proporcionar toda esa informacion????? la ficha
         // Hacer la ficha opcional
-
         [HttpPut("nombre-apellido")]
         public async Task<IActionResult> EditarUsuarioNombreYApellido([FromBody] UserEditVM userEditVM)
         {
             try{
-                //var usuario = await _userManager.GetUserAsync(User);
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
-
-                var usuario = await _context.Usuarios.FindAsync(usuarioId);
+                var usuario = await _userManager.GetUserAsync(User);
 
                 if(usuario == null)
                 {
@@ -123,11 +109,7 @@ namespace Sportify.server.controllers
         public async Task<IActionResult> EditarUsuarioContrasenia([FromBody] UserEditVM userEditVM)
         {
             try {
-                //var usuario = await _userManager.GetUserAsync(User);
-
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
-
-                var usuario = await _context.Usuarios.FindAsync(usuarioId);
+                var usuario = await _userManager.GetUserAsync(User);
 
                 if (usuario == null)
                 {
@@ -183,7 +165,6 @@ namespace Sportify.server.controllers
             
         }
 
-
         [HttpPut("planilla")]
         // ver como es el tema de IFormFile y el tema de subir la imagen a algun lado
         // pongo lo de eliminar la vieja?
@@ -191,11 +172,7 @@ namespace Sportify.server.controllers
         public async Task<IActionResult> EditarUsuarioPlanilla([FromForm] IFormFile planilla)
         {
             try {
-                //var usuario = await _userManager.GetUserAsync(User);
-
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
-
-                var usuario = await _context.Usuarios.FindAsync(usuarioId);
+                var usuario = await _userManager.GetUserAsync(User);
 
                 if (usuario == null)
                 {
@@ -262,12 +239,8 @@ namespace Sportify.server.controllers
         [HttpGet("historial-clases")]
         public async Task<IActionResult> ObtenerHistorial([FromQuery] EstadoHistorial filtro = EstadoHistorial.Todas) {
             try {
-                //var usuario = await _userManager.GetUserAsync(User);
+                var usuario = await _userManager.GetUserAsync(User);
                 
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
-
-                var usuario = await _context.Usuarios.FindAsync(usuarioId);
-
                 if (usuario == null)
                 {
                     return NotFound(new { mensaje = "Usuario no encontrado" });
@@ -335,10 +308,7 @@ namespace Sportify.server.controllers
         [HttpGet("clases-faltadas-recargo")]
         public async Task<IActionResult> ObtenerClasesFaltadasYRecargo() {
             try {
-                // var usuario = await _userManager.GetUserAsync(User);
-                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
-
-                var usuario = await _context.Usuarios.FindAsync(usuarioId);
+                var usuario = await _userManager.GetUserAsync(User);
 
                 if (usuario == null)
                 {
@@ -385,9 +355,7 @@ namespace Sportify.server.controllers
                 acreditacion
             });
         }
-
         
-
         [HttpPost("crear-prueba")]
         public async Task<IActionResult> CrearPrueba()
         {
