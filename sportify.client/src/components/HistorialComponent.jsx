@@ -6,7 +6,7 @@ import '../assets/styles/HistorialComponent.css';
 
 export default function HistorialClases() {
 
-    const [filtro, setFiltro] = useState("Todas");
+    const [filtro, setFiltro] = useState("Proximas");
     const [clases, setClases] = useState([]);
     const [claseSeleccionada, setClaseSeleccionada] = useState(null);
 
@@ -46,16 +46,15 @@ export default function HistorialClases() {
             <div className="historial-sin-detalle-container">
 
                 <div className="historial-header">
-                    <h2>Historial de clases</h2>
+                    <h2>Tus clases</h2>
 
                     <select
                         value={filtro}
                         onChange={(e) => setFiltro(e.target.value)}
                         className="historial-select"
                     >
-                        <option value="Todas">Todas</option>
+                        
                         <option value="Proximas">Próximas</option>
-                        <option value="Canceladas">Canceladas</option>
                         <option value="Finalizadas">Finalizadas</option>
                     </select>
                 </div>
@@ -132,23 +131,25 @@ export default function HistorialClases() {
                                     <span className="detalle-value">{claseSeleccionada.precio}</span>
                                 </div>
 
-                                <div className="detalle-fila">
-                                    <span className="detalle-label">Pagada:</span>
-                                    <span className="detalle-value">{claseSeleccionada.pagada ? "Sí" : "No"}</span>
-                                </div>
+                                {
+                                    (claseSeleccionada.pagada !== undefined && claseSeleccionada.pagada !== null) &&
+                                    <div className="detalle-fila">
+                                        <span className="detalle-label">Pagada:</span>
+                                        <span className="detalle-value">
+                                            {claseSeleccionada.pagada ? "Sí" : "No"}
+                                        </span>
+                                    </div>
+                                }
 
-                                <div className="detalle-fila">
-                                    <span className="detalle-label">Asistió:</span>
-                                    <span className="detalle-value">
-                                        {
-                                            claseSeleccionada.asistio === null
-                                                ? "Pendiente"
-                                                : claseSeleccionada.Asistio
-                                                    ? "Sí"
-                                                    : "No"
-                                        }
-                                    </span>
-                                </div>
+                                {
+                                    (claseSeleccionada.asistio !== undefined && claseSeleccionada.asistio !== null) &&
+                                    <div className="detalle-fila">
+                                        <span className="detalle-label">Asistió:</span>
+                                        <span className="detalle-value">
+                                            {claseSeleccionada.Asistio ? "Sí" : "No"}
+                                        </span>
+                                    </div>
+                                }
                                 
                                 <div className="detalle-fila">
                                     <span className="detalle-label">Descripción</span>

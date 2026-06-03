@@ -13,6 +13,7 @@ import Logout from '../pages/Logout';
 import Home from '../pages/Home';
 import CronogramaPage from "@/pages/CronogramaPage.jsx";
 import PerfilPage from "@/pages/PerfilPage.jsx";
+import UsuariosPage from "@/pages/UsuariosPage.jsx";
 
 
 const AppRoutes = () => {
@@ -31,6 +32,7 @@ const AppRoutes = () => {
           <Route path="/PagoConTarjeta" element={<PagoConTarjetaPage/>}/>
           <Route path="/PagoConMp" element={<PagoConMpPage/>}/>
           <Route path="/listar-eliminadas" element={<ListarEliminadas/>}/>
+          <Route path={"/usuarios"} element={<UsuariosPage />}/>
       </Routes>
     );
   }; 

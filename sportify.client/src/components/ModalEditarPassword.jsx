@@ -24,16 +24,16 @@ export default function ModalEditarPassword({onClose, onUpdate}) {
                 [e.target.name]: e.target.value
             });
     
-        let inputValue = e.target.value;
+        /*let inputValue = e.target.value;
         let errorMessage = '';
 
         if (e.target.name == "password" && inputValue.length < 6) {
-            errorMessage = "La contraseña debe tener al menos 6 caracteres";
+            errorMessage = "La contraseña debe tener como minimo 6 caracteres";
         }
 
         // fijarse si poner && formValue.password.length > 0
         if (e.target.name == 'passwordConfirm' && inputValue != formValue.password){
-            errorMessage = "Las nuevas contraseñas ingresadas no coinciden";
+            errorMessage = "Las contraseñas no coinciden";
         }
 
         // configura el estado de los errores según el que corresponda a cada campo del form
@@ -41,7 +41,7 @@ export default function ModalEditarPassword({onClose, onUpdate}) {
         setError((prevError) => ({
             ...prevError,
             [e.target.name]: errorMessage,
-        }));
+        })); */
         
     };
 
@@ -49,18 +49,38 @@ export default function ModalEditarPassword({onClose, onUpdate}) {
     const handleSubmit = async (e) => {
 
         e.preventDefault();
+        setError({
+            password: "",
+            passwordConfirm: ""
+        });
 
-        const hasErrors = Object.values(error).some((err) => err !== "");
+        if (formValue.password.length < 6 || formValue.passwordConfirm.length < 6) {
+            //generalError ="No puede enviar el formulario con campos vacíos";
+            //notify();
+            if (formValue.password.length < 6) {
+                let errorMessage = "La contraseña debe tener como minimo 6 caracteres";
+                setError((prevError) => ({
+                    ...prevError,
+                    ["password"]: errorMessage,
+                }));
+            } 
+            if ((formValue.password.length != 0) && (formValue.passwordConfirm != formValue.password)){
+                let errorMessage = "Las contraseñas no coinciden";
+                setError((prevError) => ({
+                    ...prevError,
+                    ["passwordConfirm"]: errorMessage,
+                }));
+            }
 
-        if (formValue.password.length === 0 || formValue.passwordConfirm.length === 0){
-            generalError ="No puede enviar el formulario con campos vacíos";
-            notify();
             return;
         }
 
-        if (hasErrors) {
-            generalError = "No puede enviar el formulario con errores";
-            notify();
+        if (formValue.passwordConfirm != formValue.password){
+            let errorMessage = "Las contraseñas no coinciden";
+            setError((prevError) => ({
+                ...prevError,
+                ["passwordConfirm"]: errorMessage,
+            }));
             return;
         }
 
@@ -100,7 +120,7 @@ export default function ModalEditarPassword({onClose, onUpdate}) {
                         </div>
 
                         <div className="editar-contrasenia-container">
-                            <label htmlFor="passwordConfirm" className="password-label">Repetir nueva contraseña:</label>
+                            <label htmlFor="passwordConfirm" className="password-label">Confirmar contraseña:</label>
                             <div className="input-eye-container">
                                 <input
                                     type={showConfirmPassword ? "text" : "password"}
@@ -129,7 +149,7 @@ export default function ModalEditarPassword({onClose, onUpdate}) {
                     <div className="editar-botones-container">
                         <button type="button" className="cancel" onClick={onClose}>Cancelar</button>
                         <button type="submit" className="submit" disabled={isSubmitting}>
-                            {isSubmitting ? "Guardando..." : "Guardar"}
+                            {isSubmitting ? "Guardando..." : "Confirmar"}
                         </button>
                     </div>
                     

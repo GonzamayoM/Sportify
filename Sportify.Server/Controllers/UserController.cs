@@ -49,7 +49,7 @@ namespace Sportify.server.controllers
 
                 // como manejo la planilla? donde estamos guardando la url a la imagen?
                 */
-                int usuarioId = 1; // HARDCODEADO SOLO PARA TEST
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
 
                 var usuario = await _context.Usuarios.FindAsync(usuarioId);
 
@@ -84,7 +84,7 @@ namespace Sportify.server.controllers
         {
             try{
                 //var usuario = await _userManager.GetUserAsync(User);
-                int usuarioId = 1; // HARDCODEADO SOLO PARA TEST
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
 
                 var usuario = await _context.Usuarios.FindAsync(usuarioId);
 
@@ -125,7 +125,7 @@ namespace Sportify.server.controllers
             try {
                 //var usuario = await _userManager.GetUserAsync(User);
 
-                int usuarioId = 1; // HARDCODEADO SOLO PARA TEST
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
 
                 var usuario = await _context.Usuarios.FindAsync(usuarioId);
 
@@ -191,7 +191,11 @@ namespace Sportify.server.controllers
         public async Task<IActionResult> EditarUsuarioPlanilla([FromForm] IFormFile planilla)
         {
             try {
-                var usuario = await _userManager.GetUserAsync(User);
+                //var usuario = await _userManager.GetUserAsync(User);
+
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
+
+                var usuario = await _context.Usuarios.FindAsync(usuarioId);
 
                 if (usuario == null)
                 {
@@ -245,7 +249,7 @@ namespace Sportify.server.controllers
 
                 if (resultadoUpdate.Succeeded)
                 {
-                    return Ok(new { mensaje = "Planilla actualizada correctamente" });
+                    return Ok(new { mensaje = "Planilla actualizada correctamente", planilla = usuario.Planilla });
                 } else {
                     var errores = resultadoUpdate.Errors.Select(e => e.Description);
                     return BadRequest(new { mensaje = "Error al actualizar planilla", errores });
@@ -260,7 +264,7 @@ namespace Sportify.server.controllers
             try {
                 //var usuario = await _userManager.GetUserAsync(User);
                 
-                int usuarioId = 1; // HARDCODEADO SOLO PARA TEST
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
 
                 var usuario = await _context.Usuarios.FindAsync(usuarioId);
 
@@ -269,61 +273,120 @@ namespace Sportify.server.controllers
                     return NotFound(new { mensaje = "Usuario no encontrado" });
                 }
 
-                var clasesUser = _context.ClaseHistorial
-                    .Include(h => h.Clase)
-                        .ThenInclude(c => c.ClaseCronograma)
-                    .Where(h => h.UsuarioId == usuario.Id)
-                    .AsQueryable();
-                
+
                 switch (filtro)
                 {
-                    case EstadoHistorial.Canceladas:
-                        clasesUser = clasesUser.Where(h =>
-                            h.Clase != null &&
-                            h.Clase.Cancelado);
-                        break;
-
                     case EstadoHistorial.Proximas:
-                        clasesUser = clasesUser.Where(h =>
-                            h.Clase != null &&
-                            !h.Clase.Cancelado &&
-                            h.Clase.Fecha > DateTime.Now);
-                        break;
+                        var programadas = await _context.Anotados
+                        .Include(a => a.Clase)
+                            .ThenInclude(c => c.ClaseCronograma)
+                        .Where(a =>
+                            a.UsuarioId == usuario.Id &&
+                            a.Clase != null &&
+                            !a.Clase.Cancelado &&
+                            a.Clase.Fecha > DateTime.Now)
+                        .OrderByDescending(h => h.Clase!.Fecha)
+                        .Select(h => new ClaseHistorialVM
+                        {
+                            Id = h.Id,
+                            NombreActividad = h.Clase.NombreActividad,
+                            Estado = "programada",
+                            Descripcion = h.Clase.Descripcion,
+                            Fecha = h.Clase.Fecha,
+                            Hora = h.Clase.ClaseCronograma.Hora,
+                            Precio = h.Clase.Precio
+                        })
+                        .ToListAsync();
+                        return Ok(programadas);
 
                     case EstadoHistorial.Finalizadas:
-                        clasesUser = clasesUser.Where(h =>
+                        var clasesUser = await _context.ClaseHistorial
+                        .Include(h => h.Clase)
+                            .ThenInclude(c => c.ClaseCronograma)
+                        .Where(h => 
+                            h.UsuarioId == usuario.Id &&
                             h.Clase != null &&
                             !h.Clase.Cancelado &&
-                            h.Clase.Fecha <= DateTime.Now);
-                        break;
-
-                    case EstadoHistorial.Todas:
+                            h.Clase.Fecha <= DateTime.Now)
+                        .OrderByDescending(h => h.Clase!.Fecha)
+                        .Select(h => new ClaseHistorialVM
+                        {
+                            Id = h.Id,
+                            NombreActividad = h.Clase.NombreActividad,
+                            Estado = "finalizada",
+                            Descripcion = h.Clase.Descripcion,
+                            Fecha = h.Clase.Fecha,
+                            Hora = h.Clase.ClaseCronograma.Hora,
+                            Precio = h.Clase.Precio,
+                            Asistio = h.Asistio,
+                            Pagada = h.Pagada
+                        })
+                        .ToListAsync();
+                        return Ok(clasesUser);
                     default:
-                        break;
+                        return BadRequest(new { mensaje = "Filtro inválido" });
                 }
-                //deberia devolver todo y en frontend manejarlo segun detalle o no
-                var historial = await clasesUser
-                    .OrderByDescending(h => h.Clase!.Fecha)
-                    .Select(h => new ClaseHistorialVM
-                    {
-                        Id = h.Id,
-                        NombreActividad = h.Clase.NombreActividad,
-                        Estado = (h.Clase.Cancelado) ? "cancelada" : ( (h.Clase.Fecha <= DateTime.Now) ? "Finalizada" :"Programada"),
-                        Descripcion = h.Clase.Descripcion,
-                        Fecha = h.Clase.Fecha,
-                        Hora = h.Clase.ClaseCronograma.Hora,
-                        Cancelado = h.Clase.Cancelado,
-                        Asistio = h.Asistio,
-                        Pagada = h.Pagada,
-                        Precio = h.Clase.Precio
-                    })
-                    .ToListAsync();
-                return Ok(historial);
             } catch (Exception e) {
                 return StatusCode(500, new { mensaje = e.Message });
             }
             
         }
+
+        [HttpGet("clases-faltadas-recargo")]
+        public async Task<IActionResult> ObtenerClasesFaltadasYRecargo() {
+            try {
+                // var usuario = await _userManager.GetUserAsync(User);
+                int usuarioId = 2; // HARDCODEADO SOLO PARA TEST
+
+                var usuario = await _context.Usuarios.FindAsync(usuarioId);
+
+                if (usuario == null)
+                {
+                    return NotFound(new { mensaje = "Usuario no encontrado" });
+                }
+
+                var datosUser = await _context.Acreditaciones
+                                .Where(a => a.UsuarioId == usuario.Id)
+                                .Select(a => new {a.Recargo, a.Penalizaciones})
+                                .SingleOrDefaultAsync();
+                return Ok(datosUser);
+
+            } catch (Exception e) {
+                return StatusCode(500, new { mensaje = e.Message });
+            }
+        }
+
+        [HttpPost("crear-acreditacion-prueba")]
+        public async Task<IActionResult> CrearAcreditacionPrueba()
+        {
+
+            var existeAcreditacion = await _context.Acreditaciones
+                .AnyAsync(a => a.UsuarioId == 2);
+
+            if (existeAcreditacion)
+            {
+                return BadRequest(new { mensaje = "El usuario ya tiene una acreditación" });
+            }
+
+            var acreditacion = new Acreditacion
+            {
+                UsuarioId = 2,
+                Cupones = 0,
+                Penalizaciones = 0,
+                Recargo = false
+            };
+
+            _context.Acreditaciones.Add(acreditacion);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                mensaje = "Acreditación creada correctamente",
+                acreditacion
+            });
+        }
+
+        
 
         [HttpPost("crear-prueba")]
         public async Task<IActionResult> CrearPrueba()
@@ -345,27 +408,27 @@ namespace Sportify.server.controllers
             var clase = new ClaseReal
             {
                 Cupo = 15,
-                Cancelado = true,
+                Cancelado = false,
                 Descripcion = "Clase real de prueba 3",
                 NombreActividad = "Yoga",
                 UsuarioId = 2,
                 ClaseCronogramaId = cronograma.Id,
                 Precio = 2500,
-                Fecha = DateTime.Now.AddDays(2)
+                Fecha = DateTime.Now.AddDays(3)
             };
 
             _context.ClaseReales.Add(clase);
             await _context.SaveChangesAsync();
 
-            var historial = new ClaseHistorial
+            var historial = new Anotado
             {
                 UsuarioId = 2,
                 ClaseRealId = clase.Id,
-                Asistio = false,
-                Pagada = true
+                Confirmado = false,
+                Posicion = 4
             };
 
-            _context.ClaseHistorial.Add(historial);
+            _context.Anotados.Add(historial);
             await _context.SaveChangesAsync();
 
             return Ok(new

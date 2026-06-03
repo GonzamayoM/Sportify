@@ -6,10 +6,11 @@ using Sportify.Server.Models;
 using Sportify.Server.ViewModel.User;
 using System.Linq;
 using Microsoft.AspNetCore.Authorization;
+using Sportify.Server.Enums;
 
 namespace Sportify.server.controllers
 {
-    [Authorize(Roles = "admin")]
+    //[Authorize(Roles = "admin")]
 
     [ApiController]
 
@@ -31,7 +32,8 @@ namespace Sportify.server.controllers
             try
             {
                 // revisar como traer todos los usuarios, asi esta bien, user tiene la lista con todos
-                var usuarios = _userManager.Users;
+                var usuarios = _userManager.Users
+                .Where(u => u.Rol != Rol.admin);
 
                 var usuariosListar = usuarios
                     .Select(u => new UserListarVM
