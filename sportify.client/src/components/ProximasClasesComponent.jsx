@@ -1,11 +1,12 @@
 ﻿import {useState, useEffect} from 'react';
+import {toast, Zoom} from 'react-toastify';
 import "../assets/styles/ProximasClasesComponent.css"
 import "../assets/styles/CronogramaPage.css"
-import {getProximasClases, salirLista} from "@/services/apiService.jsx";
+import {getProximasClases, salirLista} from "../services/apiService.jsx";
 import cancelar from "../assets/img/cancelar.svg";
 import confirmar from "../assets/img/confirmar-asistencia.svg";
 
-export default function ProximasClasesComponent() {
+export default function ProximasClasesComponent(refresh) {
 
 
     const [proximas ,setProximas] = useState([]);
@@ -20,21 +21,44 @@ export default function ProximasClasesComponent() {
                 console.log(proximas.data)
             }
             catch (error) {
-                if (!error.isAxiosError) {
-                    console.log(error)
+                if (!error.isCancel) {
+                    console.log(error.response.data);
+                    toast.error(error.response.data, {
+                        position: "top-center",
+                        autoClose: 5000,
+                        hideProgressBar: false,
+                        closeOnClick: true,
+                        pauseOnHover: true,
+                        draggable: true,
+                        progress: undefined,
+                        theme: "colored",
+                        transition: Zoom,
+                    });
                 }
             }
         }
         loadProximas();
-    }, []);
+    }, [refresh]);
     
     async function salirEsperar(idClaseReal){
         try{
-            await salirLista(idClaseReal)
+            await salirLista(idClaseReal);
+            setProximas(proximas.filter(proxima => proxima.idClaseReal !== idClaseReal));
         }
         catch(error){
-            if (!error.isAxiosError) {
-                console.log(error)
+            if (!error.isCancel) {
+                console.log(error.response.data);
+                toast.error(error.response.data, {
+                    position: "top-center",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "colored",
+                    transition: Zoom,
+                });
             }
         }
     }

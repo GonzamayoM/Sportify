@@ -3,7 +3,7 @@ import {useNavigate} from 'react-router-dom';
 import { getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales } from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
-export default function CartelDetalle({ claseId, onClose }) {
+export default function CartelDetalle({ claseId, onClose, onRefresh }) {
     const [clase, setClase] = useState(null);
     const [profe, setProfe] = useState(null);
     const [cargando, setCargando] = useState(true);

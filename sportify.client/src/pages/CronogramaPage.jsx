@@ -18,6 +18,8 @@ export default function CronogramaPage() {
     const [disponibles, setDisponibles] = useState(false);
     const [idInfo, setIdInfo] = useState(null);
     
+    const [refresh, setRefresh] = useState(false);
+    
     
     const [cronograma, setCronograma] = useState([]);
     
@@ -49,9 +51,9 @@ export default function CronogramaPage() {
     
     return(
         <div className={"main-cronograma"}>
-            {idInfo != null && <DetalleComponent claseId={idInfo} onClose={() => setIdInfo(null)} />}
+            {idInfo != null && <DetalleComponent claseId={idInfo} onClose={() => setIdInfo(null)} onRefresh={() => setRefresh(!refresh)} />}
             <section className={"proximas-container"}>
-                <ProximasClasesComponent/>
+                <ProximasClasesComponent refresh/>
             </section>
             <section className={"cronograma-container"}>
                 <article className="cronograma-header-container">
