@@ -1,44 +1,15 @@
-﻿import {useState, useEffect} from 'react';
+﻿import {useState, useEffect, useRef} from 'react';
 import {toast, Zoom} from 'react-toastify';
 import "../assets/styles/ProximasClasesComponent.css"
 import "../assets/styles/CronogramaPage.css"
-import {getProximasClases, salirLista} from "../services/apiService.jsx";
+import {salirLista} from "../services/apiService.jsx";
 import cancelar from "../assets/img/cancelar.svg";
 import confirmar from "../assets/img/confirmar-asistencia.svg";
 
-export default function ProximasClasesComponent(refresh) {
+export default function ProximasClasesComponent({proximas, setProximas}) {
 
+    const claseId = useRef(-1);
 
-    const [proximas ,setProximas] = useState([]);
-
-    useEffect(() => {
-        async function loadProximas(){
-            
-            // Temporal le paso id usuario
-            try {
-                let proximas = await getProximasClases();
-                setProximas(proximas.data);
-                console.log(proximas.data)
-            }
-            catch (error) {
-                if (!error.isCancel) {
-                    console.log(error.response.data);
-                    toast.error(error.response.data, {
-                        position: "top-center",
-                        autoClose: 5000,
-                        hideProgressBar: false,
-                        closeOnClick: true,
-                        pauseOnHover: true,
-                        draggable: true,
-                        progress: undefined,
-                        theme: "colored",
-                        transition: Zoom,
-                    });
-                }
-            }
-        }
-        loadProximas();
-    }, [refresh]);
     
     async function salirEsperar(idClaseReal){
         try{
@@ -66,7 +37,6 @@ export default function ProximasClasesComponent(refresh) {
     return (
         <div className={"proximas-div-container"}>
             <div className={"proximas-header"}>
-
                 <ul className={"proximas-anillos-container"}>
                     <li></li>
                     <li></li>
@@ -89,6 +59,7 @@ export default function ProximasClasesComponent(refresh) {
                     <li></li>
                     <li></li>
                 </ul>
+                
                 <h2 className={"proximas-titulo"}>Proximas Clases</h2>
             </div>
             <div className={"proximas-lista-container"}>

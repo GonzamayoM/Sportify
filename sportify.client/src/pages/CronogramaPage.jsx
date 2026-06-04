@@ -1,9 +1,10 @@
 ﻿import {useState, useEffect, useRef} from "react";
-import {createClass, getCronograma} from "@/services/apiService.jsx";
+import {getProximasClases, getCronograma, salirLista} from "@/services/apiService.jsx";
 import "../assets/styles/CronogramaPage.css"
 import ProximasClasesComponent from "@/components/ProximasClasesComponent.jsx";
 import DetalleComponent from "@/components/DetalleComponent.jsx";
 import calendario_icon from "../assets/img/calendar.svg"
+import {toast, Zoom} from 'react-toastify';
 
 export default function CronogramaPage() {
 
@@ -17,11 +18,45 @@ export default function CronogramaPage() {
     const [semanal, setSemanal] = useState(true);
     const [disponibles, setDisponibles] = useState(false);
     const [idInfo, setIdInfo] = useState(null);
-    
+    const [anotados, setAnotados] = useState([]);
+
+    const [proximas ,setProximas] = useState([]);
     const [refresh, setRefresh] = useState(false);
     
     
     const [cronograma, setCronograma] = useState([]);
+
+
+    useEffect(() => {
+        async function loadProximas(){
+
+            // Temporal le paso id usuario
+            try {
+                let p = await getProximasClases();
+                setProximas(p.data);
+                console.log(p.data)
+                setAnotados(p.data.flatMap(c=> c.idClaseReal))
+            }
+            catch (error) {
+                if (!error.isCancel) {
+                    console.log(error.response.data);
+                    toast.error(error.response.data, {
+                        position: "top-center",
+                        autoClose: 5000,
+                        hideProgressBar: false,
+                        closeOnClick: true,
+                        pauseOnHover: true,
+                        draggable: true,
+                        progress: undefined,
+                        theme: "colored",
+                        transition: Zoom,
+                    });
+                }
+            }
+        }
+        
+        loadProximas();
+    }, [refresh]);
     
     useEffect(() => {
         async function fetchCronograma() {
@@ -51,9 +86,9 @@ export default function CronogramaPage() {
     
     return(
         <div className={"main-cronograma"}>
-            {idInfo != null && <DetalleComponent claseId={idInfo} onClose={() => setIdInfo(null)} onRefresh={() => setRefresh(!refresh)} />}
+            {idInfo != null && <DetalleComponent claseId={idInfo} onClose={() => setIdInfo(null)} onRefresh={() => setRefresh(!refresh)} isAnotado={anotados.includes(idInfo)}/>}
             <section className={"proximas-container"}>
-                <ProximasClasesComponent refresh/>
+                <ProximasClasesComponent proximas={proximas} setProximas={(nueva) => setProximas(nueva)} />
             </section>
             <section className={"cronograma-container"}>
                 <article className="cronograma-header-container">
@@ -108,7 +143,11 @@ export default function CronogramaPage() {
                         </div>
                         :
                         cronograma.map(clase => (
-                            <div key={clase.id} className={(clase.today ? "cronograma-clase-today" : clase.full ? "cronograma-clase-full" : undefined) + " cronograma-clase"}>
+                            <div key={clase.id} className={(
+                                anotados.includes(clase.id) ? "cronograma-clase-anotado" :
+                                    clase.full ? "cronograma-clase-full" :
+                                        clase.today ? "cronograma-clase-today" :
+                                            undefined) + " cronograma-clase"}>
                                 <div className={"cronograma-pin"}></div>
                                 <div>
                                     <h3 className={"cronograma-actividad"}>{clase.nombreActividad}</h3>
@@ -124,7 +163,11 @@ export default function CronogramaPage() {
                                             console.log(clase.id);
                                             setIdInfo(clase.id)
                                         }}
-                                        className={(clase.today ? "cronograma-boton-today" : clase.full ? "cronograma-boton-full" : undefined) + " cronograma-boton"}>
+                                        className={(
+                                            anotados.includes(clase.id) ? "cronograma-boton-anotado" :
+                                                clase.full ? "cronograma-boton-full" :
+                                                    clase.today ? "cronograma-boton-today" :
+                                                        undefined) + " cronograma-boton"}>                                         
                                         VER DETALLES
                                     </button>
                                 </div>
