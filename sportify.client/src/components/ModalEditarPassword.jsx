@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import {toast} from 'react-toastify';
 import '../assets/styles/ModalEditarPassword.css';
+import { BsEye, BsEyeSlash } from "react-icons/bs";
 
 export default function ModalEditarPassword({onClose, onUpdate}) {
 
@@ -110,7 +111,7 @@ export default function ModalEditarPassword({onClose, onUpdate}) {
                                                         className="eye-button-password"
                                                         onClick={() => setShowPassword(prev => !prev)}
                                                         >
-                                                    {showPassword ? (<i class="bi bi-eye-slash"></i>) : (<i class="bi bi-eye"></i>)}
+                                                    {showPassword ? (<BsEyeSlash />) : (<BsEye />)}
                                                     </button>
                                                     }
                             </div>
@@ -136,7 +137,7 @@ export default function ModalEditarPassword({onClose, onUpdate}) {
                                                         className="eye-button-password"
                                                         onClick={() => setShowConfirmPassword(prev => !prev)}
                                                         >
-                                                    {showConfirmPassword ? (<i class="bi bi-eye-slash"></i>) : (<i class="bi bi-eye"></i>)}
+                                                    {showConfirmPassword ? (<BsEyeSlash />) : (<BsEye />)}
                                                     </button>
                                                     }
                             </div>

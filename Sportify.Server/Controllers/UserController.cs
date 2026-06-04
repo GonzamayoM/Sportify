@@ -317,7 +317,7 @@ namespace Sportify.server.controllers
 
                 var datosUser = await _context.Acreditaciones
                                 .Where(a => a.UsuarioId == usuario.Id)
-                                .Select(a => new {a.Recargo, a.Penalizaciones})
+                                .Select(a => new {a.Penalizaciones})
                                 .SingleOrDefaultAsync();
                 return Ok(datosUser);
 

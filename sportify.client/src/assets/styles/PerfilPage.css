@@ -148,7 +148,8 @@ margin top y bottom, align-items, border, border-radius, box-shadow
     gap: 6px;
     justify-content: center;
     background-color: #3a3a3b;
-    color:#bdbdbe
+    color:#bdbdbe;
+    font-size: medium;
 }
 
 .perfil-planilla-button:hover, .perfil-editar-button:hover {
@@ -161,7 +162,7 @@ margin top y bottom, align-items, border, border-radius, box-shadow
 
 .perfil-editar-container {
     display: flex;
-    margin: 1.2rem 0;
+    margin: 1rem 0;
     flex-direction: column;
 }
 

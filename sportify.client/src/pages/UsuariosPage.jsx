@@ -10,46 +10,6 @@ export default function UsuariosPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
 
-    /*
-    const usuariosHardcodeados = [
-        {
-            id: 1,
-            nombre: "Juan",
-            apellido: "Pérez",
-            email: "juanperez@gmail.com"
-        },
-        {
-            id: 2,
-            nombre: "María",
-            apellido: "Gómez",
-            email: "mariagomez@gmail.com"
-        },
-        {
-            id: 3,
-            nombre: "Lucas",
-            apellido: "Fernández",
-            email: "lucasfernandez@gmail.com"
-        },
-        {
-            id: 4,
-            nombre: "Sofía",
-            apellido: "Rodríguez",
-            email: "sofiarodriguez@gmail.com"
-        },
-        {
-            id: 5,
-            nombre: "Valentina",
-            apellido: "López",
-            email: "valelopez@gmail.com"
-        },
-        {
-            id: 6,
-            nombre: "Tomás",
-            apellido: "Martínez",
-            email: "tomasmartinez@gmail.com"
-        }
-    ];
-    */
     let generalError = "";
     const notify = () => toast.error(`${generalError}`, {theme:"colored"});
     
@@ -77,7 +37,7 @@ export default function UsuariosPage() {
             if(error.response && error.response.data && error.response.data.mensaje) {
                 generalError = error.response.data.mensaje;
             } else {
-                generalError = "Ocurrió un error al cargar el perfil. Intente nuevamente.";
+                generalError = "Ocurrió un error al cargar los usuarios. Intente nuevamente.";
             }
             notify();
             console.log(error);
@@ -112,32 +72,36 @@ export default function UsuariosPage() {
 
             <div className="tabla-container">
 
-                <table className="tabla-usuarios">
+                <div className="tabla-overflow-container">
+                    <table className="tabla-usuarios">
 
-                    <thead className="tabla-header">
-                        <tr className="tabla-fila-header">
-                            <th>Nombre</th>
-                            <th>Apellido</th>
-                            <th>Email</th>
-                        </tr>
-                    </thead>
-
-                    <tbody className="tabla-body">
-
-                        {usuarios.map((usuario) => (
-                            <tr key={usuario.id} className="tabla-fila">
-
-                                <td>{usuario.nombre}</td>
-
-                                <td>{usuario.apellido}</td>
-
-                                <td>{usuario.email}</td>
+                        <thead className="tabla-header">
+                            <tr className="tabla-fila-header">
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Email</th>
                             </tr>
-                        ))}
+                        </thead>
 
-                    </tbody>
+                        <tbody className="tabla-body">
 
-                </table>
+                            {usuarios.map((usuario) => (
+                                <tr key={usuario.id} className="tabla-fila">
+
+                                    <td>{usuario.nombre}</td>
+
+                                    <td>{usuario.apellido}</td>
+
+                                    <td>{usuario.email}</td>
+                                </tr>
+                            ))}
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+                
 
             </div>
 

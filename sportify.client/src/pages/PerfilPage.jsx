@@ -11,6 +11,10 @@ import HistorialComponent from "../components/HistorialComponent.jsx";
 // Porque en varios lugarres tengo que formatear la fecha
 import { formatearFecha } from "../utils/FormatearFecha";
 
+//icons
+import { BsPerson, BsEye, BsPencilSquare, BsLock, BsWallet2, BsFileEarmarkArrowUp } from "react-icons/bs";
+import { FaFileMedical } from "react-icons/fa6";
+
 export default function PerfilPage() {
 
     const navigate = useNavigate();
@@ -30,10 +34,6 @@ export default function PerfilPage() {
     const [showModalPassword, setShowModalPassword] = useState(false);
 
     const [showModalEditarPlanilla, setShowModalEditarPlanilla] = useState(false);
-
-
-    // const [deudas, setDeudas] = useState([]); esto deberia de aparecer solo si tiene deudas
-    // HAY ACTUALMENTE ALGUN endpoint QUE TRAIGA SI TENES DEUDAS?
 
     // pongo toast vere despues si la uso
     let generalError = "";
@@ -223,15 +223,6 @@ export default function PerfilPage() {
     return (
         <>
             <div className="perfil-page">
-                <section className="perfil-header-container">
-
-                    <h1 className="perfil-header-title">
-                        Mi perfil
-                    </h1>
-                    <p className="perfil-header-subtitle">
-                        Gestiona tu informacion personal y actividades.
-                    </p>
-                </section>
 
                 {/* muestra datos de perfil */}
 
@@ -241,7 +232,7 @@ export default function PerfilPage() {
 
                         <div className="perfil-datos-container">
                             <div className="perfil-title-container">
-                                <i className="bi bi-person perfil-icon"></i>
+                                <BsPerson className="perfil-icon" />
                                 <h2 className="perfil-title">
                                     Datos personales
                                 </h2>
@@ -323,7 +314,7 @@ export default function PerfilPage() {
                                 className="perfil-planilla-button"
                                 onClick={() => setModalPlanillaAbierto(true)}
                             >
-                                <i class="bi bi-eye eye-icon"></i>
+                                <FaFileMedical className="planilla-icon" />
                                 Ver certificado
                             </button>
 
@@ -338,7 +329,7 @@ export default function PerfilPage() {
                                 className="perfil-editar-button"
                                 onClick={() => setShowModalPerfil(true)}
                             >
-                                <i class="bi bi-pencil-square edit-icon"></i>
+                                <BsPencilSquare className="editar-icon" />
                                 Actualizar Nombre y Apellido
                             </button>
                         </div>
@@ -349,7 +340,7 @@ export default function PerfilPage() {
                                 className="perfil-editar-button"
                                 onClick={() => setShowModalPassword(true)}
                             >
-                                <i class="bi bi-lock"></i>
+                                <BsLock />
                                 Actualizar Contraseña
                             </button>
                         </div>
@@ -359,8 +350,8 @@ export default function PerfilPage() {
                                 className="perfil-editar-button"
                                 onClick={() => setShowModalEditarPlanilla(true)}
                             >
-                                <i class="bi bi-file-earmark-arrow-up"></i>
-                                Actualizar certificado médico
+                                <BsFileEarmarkArrowUp />
+                                Actualizar Certificado Médico
                             </button>
                         </div>
 
@@ -370,7 +361,7 @@ export default function PerfilPage() {
                                 className="perfil-editar-button"
                                     onClick={() => {navigate("../PagarResto")}}
                             >
-                                <i class="bi bi-wallet2"></i>
+                                <BsWallet2 />
                                 Pagar resto de clases
                             </button>
                         </div>
@@ -386,7 +377,9 @@ export default function PerfilPage() {
                         </div>
                         <div className="penalizaciones-container">
                             <p className="p-acreditacion">Recargo en la proxima clase pagada:</p>
-                            <span className="span-acreditacion">{acreditacionData.recargo ? "Si" : "No"}</span>
+                            <span className="span-acreditacion">
+                                {(acreditacionData.penalizaciones < 3) ? "No" : "Si"}
+                            </span>
                         </div>
 
                     </section>

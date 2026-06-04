@@ -10,7 +10,7 @@ using Sportify.Server.Enums;
 
 namespace Sportify.server.controllers
 {
-    //[Authorize(Roles = "admin")]
+    [Authorize(Roles = "admin")]
 
     [ApiController]
 

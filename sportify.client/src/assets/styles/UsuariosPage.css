@@ -17,11 +17,16 @@
 
 .tabla-container {
     width: 100%;
-    overflow-x: auto;
-    padding: 1rem 1.5rem 1.5rem 1.5rem;
     background-color: #073806;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
+    height: 100vh;
+}
+.tabla-overflow-container {
+    overflow-x: auto;
+    width: 100%;
+    height: 100%;
+    padding: 1rem 1.5rem 1.5rem 1rem;
 }
 
 .tabla-usuarios {
