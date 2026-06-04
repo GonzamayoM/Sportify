@@ -1,15 +1,19 @@
 ﻿import React, { useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
-import { getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales } from "@/services/apiService.jsx";
+import { tieneCupon, getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales } from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
-export default function CartelDetalle({ claseId, onClose, onRefresh }) {
+import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
+
+export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }) {
     const [clase, setClase] = useState(null);
     const [profe, setProfe] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [mensaje,setMensaje] = useState();
     const [isOpen, setIsOpen] = useState(false);
     const [clasesreales,setClasesReales]=useState([]);
+    const [hasCupon, setHasCupon] = useState(false);
+    
     const navigate=useNavigate();
     
     const [mostrarmen, setMostrarmen] = useState(false);
@@ -21,6 +25,10 @@ export default function CartelDetalle({ claseId, onClose, onRefresh }) {
 
                 const data = await getClaseReal(claseId);
                 setClase(data);
+
+
+                let cupon = await tieneCupon();
+                setHasCupon(cupon.data)
                 
             } catch (error) {
                 console.error("Error al cargar los detalles del cartel");
@@ -28,7 +36,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh }) {
                 setCargando(false);
             }
         };
-
+        
         cargarDatosDelCartel();
     }, []);
     
@@ -48,13 +56,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh }) {
         profesores();
     }, [clase])
     const handleReservar = async () =>{
-        try{
-            await reservarTurno(clase.id);
-        }
-        catch(error){
-            setMensaje("No se pudo reservar la clase : " + error.response.data);
-            setMostrarmen(true);
-        }
+        await reservarTurno(clase.id);
     }
     
     const handleLista = async () => {
@@ -122,25 +124,34 @@ export default function CartelDetalle({ claseId, onClose, onRefresh }) {
                         ATRAS
                     </button>
                 </div>
-                { clase.cupo === clase.inscriptos? (
-                   <button className='boton-espera' onClick={() => handleLista()}>Entrar Lista De Espera</button>
-                )
-                :
-                ( <button className='boton-reservar' onClick={() => setIsOpen(true)}>Reservar Turno</button>)
+                {   !isAnotado &&
+                     (clase.cupo === clase.inscriptos? (
+                                <button className='boton-espera' onClick={() => handleLista()}>Entrar Lista De Espera</button>
+                            )
+                            :
+                            ( <button className='boton-reservar' onClick={() => setIsOpen(true)}>Reservar Turno</button>)
+                    )
                 }
-                <button className='boton-reservar-membresia' onClick={() =>handleMembresia()}>Reservar Membresia</button>
             </div>
-            {isOpen && (
-                <PopupComponent 
-                    open={isOpen} 
-                    onClose={() => setIsOpen(false)} 
+            {isOpen && hasCupon ? (
+                <PopUpCuponComponent
+                    open={isOpen}
+                    onClose={() => setIsOpen(false)}
+                    id = {claseId}
+                />
+            ):
+            (
+                <PopupComponent
+                    open={isOpen}
+                    onClose={() => setIsOpen(false)}
                     onPay={() => handleReservar()}
                     monto={clase.precio}
                     operacion={2}
-                    selectedIds={clasesreales.length > 0 ? clasesreales : [clase.id]} 
-                    pagoTodo={1} 
+                    selectedIds={clasesreales.length > 0 ? clasesreales : [clase.id]}
+                    pagoTodo={1}
                 />
-            )}
+            )
+            }
         </div>
     );
 }

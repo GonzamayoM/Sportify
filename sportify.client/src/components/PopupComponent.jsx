@@ -1,4 +1,5 @@
 import '../assets/styles/PopupComponent.css'
+import { toast, Zoom} from 'react-toastify';
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -9,35 +10,65 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
 
     if (!open || !portalRoot) return null
 
-    const irAPagoConMp = () => {
-        sessionStorage.setItem("paymentFrom", location.pathname);
-        sessionStorage.setItem("paymentOp", operacion);
-        onPay();
-        navigate("/PagoConMp", {
-            state: {
-                selectedIds,
-                monto,
-                from: location.pathname,
-                operacion,
-                pagoTodo,
-            },
-        });
+    const irAPagoConMp = async () => {
+        try{
+            await onPay();
+            sessionStorage.setItem("paymentFrom", location.pathname);
+            sessionStorage.setItem("paymentOp", operacion);
+            navigate("/PagoConMp", {
+                state: {
+                    selectedIds,
+                    monto,
+                    from: location.pathname,
+                    operacion,
+                    pagoTodo,
+                },
+            });
+        }
+        catch(error){
+            toast.error(error.response.data, {
+                position: "top-center",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "colored",
+                transition: Zoom,
+            });
+        }
     };
 
-    const irAPagoConTarjeta = () => {
-        sessionStorage.setItem("paymentFrom", location.pathname);
-        sessionStorage.setItem("paymentOp", operacion);
-        onPay();
-        navigate("/PagoConTarjeta", {
-            state: {
-                selectedIds, // clases reales
-                monto,
-                from: location.pathname,
-                operacion,
-                pagoTodo,
-            },
-        });
-    };
+    async function irAPagoConTarjeta() {
+        try{
+            await onPay();
+            sessionStorage.setItem("paymentFrom", location.pathname);
+            sessionStorage.setItem("paymentOp", operacion);
+            navigate("/PagoConTarjeta", {
+                state: {
+                    selectedIds, // clases reales
+                    monto,
+                    from: location.pathname,
+                    operacion,
+                    pagoTodo,
+                },
+            });
+        }
+        catch(error){
+            toast.error(error.response.data, {
+                position: "top-center",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "colored",
+                transition: Zoom,
+            });
+        }
+    }
 
     return createPortal(
         <>
