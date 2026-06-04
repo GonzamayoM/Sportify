@@ -1,4 +1,5 @@
 ﻿.main-cronograma{
+    position: relative;
     width: 100%;
     min-height: 100vh;
     padding: 1rem 2.5rem 2.5rem 2.5rem;
@@ -9,6 +10,7 @@
 
 /* PROXIMAS CLASES */
 .proximas-container{
+    z-index: 2;
     position: sticky;
     top: 0;
     padding-top: 3rem;
@@ -83,12 +85,12 @@
 
 .cronograma-select{
     background: linear-gradient(180deg, var(--sportify-verde), var(--sportify-verde-secundario));
+    box-shadow: 0 2px 5px black inset;
     text-align: center;
     border-radius: 0.4rem;
     height: 1.8rem;
     min-width: 8rem;
     border: none;
-    box-shadow: 0 2px 5px black inset;
     transition-duration: 0.2s;
 }
 
@@ -189,6 +191,7 @@
 
 .cronograma-clase{
     position: relative;
+    z-index: 1;
     height: 10rem;
     width: 12rem;
     border-radius: 0.8rem;
@@ -202,7 +205,7 @@
 
 
 
-.cronograma-clase ~ .cronograma-clase-today:hover{
+.cronograma-clase ~ .cronograma-clase-full:hover{
     box-shadow: 0 0 1rem #b0313c;
 }
 
@@ -211,20 +214,28 @@
     transform: scale(1.1);
 }
 
-.cronograma-clase-full{
+.cronograma-clase-today{
     border-bottom: #31b068 0.1rem solid;
 }
 
-.cronograma-clase-full:hover{
+.cronograma-clase-today:hover{
     box-shadow: 0 0 1rem #31b068;
 }
 
-.cronograma-clase-today{
+.cronograma-clase-full{
     border-bottom: #b0313c 0.1rem solid;
 }
 
-.cronograma-clase-today:hover{
+.cronograma-clase-full:hover{
     box-shadow: 0 0 1rem #b0313c;
+}
+
+.cronograma-clase-anotado{
+    border-bottom: #aac851 0.1rem solid;
+}
+
+.cronograma-clase-anotado:hover{
+    box-shadow: 0 0 1rem #aac851;
 }
 
 /* PIN */
@@ -316,6 +327,7 @@
     padding: 0.3rem 0.8rem;
     cursor: pointer;
     border-radius: 0.4rem;
+    font-weight: bold;
     transition: 0.2s all ease-in-out;
 }
 
@@ -325,23 +337,32 @@
     box-shadow: 0 0 1rem var(--sportify-verde-secundario);
 }
 
-.cronograma-boton-full{
+.cronograma-boton-today{
     background: linear-gradient(-90deg, #31b068, #1d683d);
     
 }
 
-.cronograma-boton-full:hover{
+.cronograma-boton-today:hover{
     background: linear-gradient(-90deg, #35e17e, #1d9553);
     box-shadow: 0 0 1rem #31b068;
 }
 
-.cronograma-boton-today{
+.cronograma-boton-full{
     background: linear-gradient(-90deg, #b0313c, #7e2227);
 }
 
-.cronograma-boton-today:hover{
+.cronograma-boton-full:hover{
     background: linear-gradient(-90deg, #e32e3d, #9f1b22);
     box-shadow: 0 0 1rem #7e2227;
+}
+
+.cronograma-boton-anotado{
+    background: linear-gradient(-90deg, #aac851, #769126);
+}
+
+.cronograma-boton-anotado:hover{
+    background: linear-gradient(-90deg, #c7e46b, #aac851);
+    box-shadow: 0 0 1rem #769126;
 }
 
 @media only screen and (max-width: 1130px) {
