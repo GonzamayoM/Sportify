@@ -195,11 +195,11 @@ public class TurnoRepo
         {
             // Bloquea la fila de la clase por si justo llega un nuevo "enlistado"
             await _context.Database.ExecuteSqlRawAsync(
-                "SELECT 1 FROM ClaseReal WHERE Id = {0} FOR UPDATE",
+                "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
                 idClaseReal);
             
             // Obtenemos el anotado
-            Anotado anotado = await _context.Anotados.FirstOrDefaultAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario);
+            Anotado anotado = await _context.Anotados.FirstOrDefaultAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado);
 
             int? idSiguiente = null;
             
@@ -222,7 +222,7 @@ public class TurnoRepo
             }
             
             anotado.Cancelado = true;
-            
+
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
             return idSiguiente;
