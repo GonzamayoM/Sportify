@@ -33,6 +33,13 @@ public class PagarSeniaRepo
         return await _context.SaveChangesAsync();
     }
 
+    public async Task SetClaseSeniada(int idClaseReal, int idUsuario)
+    {
+        await this._context.Anotados
+            .Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Cancelado && !a.Seniado)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.Seniado, true));
+    }
+
     public async Task<int> onPagoSeniaFail(List<int> clasesRealIds, int userId)
     {
         if (clasesRealIds.Count == 0)
