@@ -10,33 +10,41 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
     if (!open || !portalRoot) return null
 
     const irAPagoConMp = () => {
-        sessionStorage.setItem("paymentFrom", location.pathname);
-        sessionStorage.setItem("paymentOp", operacion);
-        onPay();
-        navigate("/PagoConMp", {
-            state: {
-                selectedIds,
-                monto,
-                from: location.pathname,
-                operacion,
-                pagoTodo,
-            },
-        });
+        try{
+            sessionStorage.setItem("paymentFrom", location.pathname);
+            sessionStorage.setItem("paymentOp", operacion);
+            onPay();
+            navigate("/PagoConMp", {
+                state: {
+                    selectedIds,
+                    monto,
+                    from: location.pathname,
+                    operacion,
+                    pagoTodo,
+                },
+            });
+        }catch{
+
+        }
     };
 
     const irAPagoConTarjeta = () => {
-        sessionStorage.setItem("paymentFrom", location.pathname);
-        sessionStorage.setItem("paymentOp", operacion);
-        onPay();
-        navigate("/PagoConTarjeta", {
-            state: {
-                selectedIds, // clases reales
-                monto,
-                from: location.pathname,
-                operacion,
-                pagoTodo,
-            },
-        });
+        try{
+            sessionStorage.setItem("paymentFrom", location.pathname);
+            sessionStorage.setItem("paymentOp", operacion);
+            onPay();
+            navigate("/PagoConTarjeta", {
+                state: {
+                    selectedIds, // clases reales
+                    monto,
+                    from: location.pathname,
+                    operacion,
+                    pagoTodo,
+                },
+            });
+        }catch{
+            
+        }
     };
 
     return createPortal(

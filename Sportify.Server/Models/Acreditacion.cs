@@ -12,6 +12,6 @@ public class Acreditacion{
     
     public int Cupones { get; set; }
     public int Penalizaciones { get; set; }
-    public bool Recargo { get; set; }
+
 
 }

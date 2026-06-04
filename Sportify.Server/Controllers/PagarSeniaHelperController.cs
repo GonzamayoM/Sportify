@@ -5,6 +5,7 @@ using Sportify.Server.Services;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Controllers.DTOs;
 using Microsoft.AspNetCore.Identity;
+using Org.BouncyCastle.Pkcs;
 
 namespace Sportify.Server.Controllers;
 
@@ -15,13 +16,18 @@ public class PagarSeniaHelperController : ControllerBase
     // me van a pasar el id de la clase real
 
     // imaginate que PagarRestoPaymentService se llama PagarPaymentService y es usado por senia y resto
-    private readonly PagarRestoPaymentService _pagarPaymentService;
+    private readonly PagarSeniaRepo _pagarSeniaRepo;
     private readonly UserManager<Usuario> _userManager;
+    private readonly PagarRestoPaymentService _pagarPaymentService;
+    private readonly EmailService _emailService;
+    private const double recargoPorcentaje = 0.25;
 
-    public PagarSeniaHelperController(PagarRestoPaymentService pagarPaymentService, UserManager<Usuario> userManager)
+    public PagarSeniaHelperController(PagarSeniaRepo pagarSeniaRepo, UserManager<Usuario> userManager, PagarRestoPaymentService pagarPaymentService, EmailService emailService)
     {
-        _pagarPaymentService = pagarPaymentService;
+        _pagarSeniaRepo = pagarSeniaRepo;
         _userManager = userManager;
+        _pagarPaymentService = pagarPaymentService;
+        _emailService = emailService;
     }
 
     // cuando el pago del senias se realize correctamente, se ejecuta este metodo
@@ -30,8 +36,22 @@ public class PagarSeniaHelperController : ControllerBase
     public async Task<IActionResult> OnSuccess([FromBody] List<int> claseRealIds)
     {
         try {
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
             Console.WriteLine(claseRealIds.Count);
-            await _pagarPaymentService.OnSuccessSeniaAsync(claseRealIds);
+            await _pagarPaymentService.OnSuccessSeniaAsync(claseRealIds, user.Id);
+            await _pagarSeniaRepo.marcarRecargo(user.Id);
+            await _pagarSeniaRepo.reducirPenalizaciones(user.Id);
+
+            // obtiene clases en base a la lista recivida 
+            List<ClaseReal> clases = await _pagarSeniaRepo.GetClases(claseRealIds);
+            // envia email
+            await _emailService.MandarMensajePagoSeniaCorrecto(user.Email, user.Nombre, user.Apellido, clases);
             return Ok();
         } catch (Exception e)
         {
@@ -51,10 +71,73 @@ public class PagarSeniaHelperController : ControllerBase
                 return Unauthorized();
             }
 
+            if (await _pagarSeniaRepo.isAlreadyPayed(claseRealIds, user.Id))
+            {
+                return Unauthorized(new {message = "Las clases ya estan pagadas"});
+            }
+
             await _pagarPaymentService.OnFailSeniaAsync(claseRealIds, user.Id);
             return Ok();
         }catch(Exception e)
         {
+            return StatusCode(500, new { message = e.Message });
+        }
+    
+    }
+    [HttpGet("tieneCupon")]
+    public async Task<IActionResult> hasCupon()
+    {
+         try {
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            if (await _pagarSeniaRepo.HasUsuarioCupon(user.Id))
+            {
+                return Ok(true);
+            }
+            else
+            {
+                return Ok(false);
+            }
+         }
+        catch(Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpGet("precio")]
+    public async Task<IActionResult> getPrecioAPagar([FromQuery] int[] claseRealIds)
+    {
+        try {
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+            
+            double precio = _pagarSeniaRepo.GetPrecioClases(claseRealIds);
+
+            if (precio <= 0)
+                return NotFound();
+
+            precio = precio/2;
+            // no existen los descuentos no? al menos no estan en la base de datos
+            //bool descuento = _pagarRestoRepo.GetDescuento();
+
+            // obtiene si el usuario tiene recargo o no 
+            if ( await _pagarSeniaRepo.GetRecargo(user.Id)) precio += precio * recargoPorcentaje;
+
+            return Ok(precio);
+        } catch (Exception e)
+        {
+            Console.WriteLine(e);
             return StatusCode(500, new { message = e.Message });
         }
     }

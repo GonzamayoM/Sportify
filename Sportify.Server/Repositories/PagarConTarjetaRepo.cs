@@ -31,6 +31,13 @@ public class PagarConTarjetaRepo
 
         return fondos;
     }
+    public DateTime GetExpDate(int id)
+    {
+        int month = _context.Tarjetas.Where(t=>t.Id == id).Select(t=>t.ExpMonth).FirstOrDefault();
+        int year = _context.Tarjetas.Where(t=>t.Id == id).Select(t=>t.ExpYear).FirstOrDefault();
+
+        return new DateTime(year, month, 1);
+    }
 
     public void DescontarMonto(PagoTarjetaDto dto)
     {

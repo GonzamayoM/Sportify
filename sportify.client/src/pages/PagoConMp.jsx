@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { initMercadoPago, Payment } from "@mercadopago/sdk-react";
 import { createMercadoPagoPreference, onFailResto, onFailRestoNormal, onFailSeniaNormal } from "../services/apiService";
-import { getPrecioAPagarResto } from "../services/apiService";
+import { getPrecioAPagarResto, getPrecioAPagarSenia, getHasCupon } from "../services/apiService";
 import { getRestoPaymentStatus } from "../services/apiService";
 
 initMercadoPago("APP_USR-791e111a-735c-45de-99a1-ed7b89c45c28");
@@ -49,6 +49,15 @@ export default function PagoConMpPage (){
             void onFail();
             return undefined;
         }
+        if (data.operacion == 2 && getHasCupon()){
+            setError("Tienes cupos que gastar");
+            setTimeout(() => {
+                clearPaymentTimeout();
+                clearStatusPolling();
+                void onFail();    
+            }, 2000)
+            return undefined;
+        }
 
         // Reemplazamos el state en el historial para eliminar datos sensibles,
         // pero preservamos la referencia `from` para redirecciones posteriores.
@@ -69,17 +78,26 @@ export default function PagoConMpPage (){
     useEffect(() => {
 
         const getPrecioRealAPagar = async () => {
-            const idUsuario = 1 // temporal
-            
+            //const idUsuario = 1 // temporal
+            try{
                 const url = new URLSearchParams();
 
                 data.selectedIds.forEach(id => url.append("claseRealIds", id));
-                url.append("userId", idUsuario);
+                //url.append("userId", idUsuario);
 
-                const response = await getPrecioAPagarResto(url);
-                return response.data;
-
-            return data.monto;
+                if (data.operacion == 1){
+                    const response = await getPrecioAPagarResto(url);
+                    return response.data;
+                }
+                else if (data.operacion == 2){
+                    const response = await getPrecioAPagarSenia(url);
+                    return response.data;
+                }
+            }catch(error){
+                console.error("Error al obtener el precio a pagar:", error);
+                return data.monto;
+            }
+            //return data.monto;
         };
 
         const createPreference = async () => {
