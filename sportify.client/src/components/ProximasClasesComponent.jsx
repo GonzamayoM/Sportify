@@ -5,14 +5,17 @@ import "../assets/styles/CronogramaPage.css"
 import {salirLista} from "../services/apiService.jsx";
 import cancelar from "../assets/img/cancelar.svg";
 import confirmar from "../assets/img/confirmar-asistencia.svg";
+import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
 
 export default function ProximasClasesComponent({proximas, setProximas}) {
 
+    const [mostrarSeguro, setMostrarSeguro] = useState(false);
     const claseId = useRef(-1);
 
     
     async function salirEsperar(idClaseReal){
         try{
+            setMostrarSeguro(false);
             await salirLista(idClaseReal);
             setProximas(proximas.filter(proxima => proxima.idClaseReal !== idClaseReal));
         }
@@ -36,6 +39,15 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
     
     return (
         <div className={"proximas-div-container"}>
+            {mostrarSeguro && <EstasSeguroComponent
+                advertencia={"¿Estás seguro de que deseas salir de la lista de espera?"}
+                confirmar={"Sí, salir"}
+                onConfirmar={() => salirEsperar(claseId.current)}
+                onCancelar={() => {
+                    setMostrarSeguro(false)
+                    claseId.current = -1
+                }}
+            />}
             <div className={"proximas-header"}>
                 <ul className={"proximas-anillos-container"}>
                     <li></li>
@@ -90,7 +102,10 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
                                                     {clase.siguiente && <button className={"proximas-boton"}>
                                                         <img className={"proximas-boton-img"} src={confirmar} alt="Boton de ver mas informacion"/>
                                                     </button>}
-                                                    <button className={"proximas-boton"} onClick={() => salirEsperar(clase.idClaseReal)}>
+                                                    <button className={"proximas-boton"} onClick={() => {
+                                                        claseId.current= clase.idClaseReal
+                                                        setMostrarSeguro(true)
+                                                    }}>
                                                         <img className={"proximas-boton-img"} src={cancelar} alt="Boton de ver mas informacion"/>
                                                     </button>
                                                 </div>
