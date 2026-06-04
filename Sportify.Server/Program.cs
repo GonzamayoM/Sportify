@@ -17,10 +17,6 @@ var serverVersion = new MySqlServerVersion(new Version(8, 0, 36));
 builder.Services.AddDbContext<SportifyDB>(options =>
     options.UseMySql(connectionString, serverVersion));
 
-builder.Services.AddScoped<PagarRestoRepo>();
-builder.Services.AddScoped<PagarSeniaRepo>();
-builder.Services.AddScoped<PagarConTarjetaRepo>();
-builder.Services.AddScoped<PagarRestoPaymentService>();
 
 builder.Services.AddHttpClient();
 
@@ -83,6 +79,8 @@ builder.Services.AddScoped<ServicioMensual>();
 builder.Services.AddScoped<AnotadosRepo>();
 builder.Services.AddScoped<PagarRestoRepo>();
 builder.Services.AddScoped<PagarSeniaRepo>();
+builder.Services.AddScoped<PagarConTarjetaRepo>();
+builder.Services.AddScoped<PagarRestoPaymentService>();
 
 builder.Services.AddQuartz(q =>
 {
