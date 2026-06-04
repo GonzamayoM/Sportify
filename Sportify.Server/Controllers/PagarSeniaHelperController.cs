@@ -16,12 +16,14 @@ public class PagarSeniaHelperController : ControllerBase
 
     // imaginate que PagarRestoPaymentService se llama PagarPaymentService y es usado por senia y resto
     private readonly PagarRestoPaymentService _pagarPaymentService;
+    private readonly PagarSeniaRepo _pagarSeniaRepo;
     private readonly UserManager<Usuario> _userManager;
 
-    public PagarSeniaHelperController(PagarRestoPaymentService pagarPaymentService, UserManager<Usuario> userManager)
+    public PagarSeniaHelperController(PagarRestoPaymentService pagarPaymentService, UserManager<Usuario> userManager, PagarSeniaRepo pagarSeniaRepo)
     {
         _pagarPaymentService = pagarPaymentService;
         _userManager = userManager;
+        _pagarSeniaRepo = pagarSeniaRepo;
     }
 
     // cuando el pago del senias se realize correctamente, se ejecuta este metodo
@@ -56,6 +58,24 @@ public class PagarSeniaHelperController : ControllerBase
         }catch(Exception e)
         {
             return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    
+    // Si ponemos authorize sacmos el error de notfound
+    [HttpGet("cupon")]
+    public async Task<IActionResult> HasCupon()
+    {
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+        
+            return user == null ? NotFound("El usuario no existe en el sistema") : Ok(await _pagarSeniaRepo.HasUsuarioCupon(user.Id));
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, e.Message);
         }
     }
 }
