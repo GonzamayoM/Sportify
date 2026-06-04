@@ -81,7 +81,7 @@ export default function EditarClase() {
             return;
         }
         if (Clase.precio <= 0 ) {
-            setMensaje('El precio no puede ser negativo ni cero.');
+            setMensaje('El precio no puede ser negativo o 0.');
             return;
         }
         if (Clase.cupo <= 0 ) {
@@ -149,7 +149,7 @@ export default function EditarClase() {
                     <input type="number" placeholder="Precio" value={Clase.precio} onChange={handleactualizar} name="precio" />
                 </article>
 
-                <article className='cupo'>
+                <article className='cupo'readOnly>
                     <input type="number" placeholder="Cupo" value={Clase.cupo} onChange={handleactualizar} name="cupo" />
                 </article>
 
