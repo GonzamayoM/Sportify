@@ -343,7 +343,7 @@ namespace Sportify.server.controllers
                 UsuarioId = 2,
                 Cupones = 0,
                 Penalizaciones = 0,
-                Recargo = false
+                //Recargo = false
             };
 
             _context.Acreditaciones.Add(acreditacion);

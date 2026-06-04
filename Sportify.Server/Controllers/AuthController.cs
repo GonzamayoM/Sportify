@@ -148,7 +148,7 @@ namespace Sportify.Controllers
                 UsuarioId = userAcreditado.Id,
                 Cupones = 0,
                 Penalizaciones = 0,
-                Recargo = false
+                //Recargo = false
                 
             };
 
