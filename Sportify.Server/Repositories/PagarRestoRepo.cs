@@ -26,6 +26,12 @@ public class PagarRestoRepo
 
         return deudas;
     }
+    public async Task<List<ClaseReal>> GetClases(List<int> clasesRealIds)
+    {
+        return _context.ClaseReales
+            .Where(c => clasesRealIds.Contains(c.Id))
+            .ToList();
+    }
 
     public double GetPrecioClases(int[] clasesRealIds)
     {
@@ -67,7 +73,7 @@ public class PagarRestoRepo
     public bool GetRecargo(int userId)
     {
         // ¿HAY UNA SOLA ACREDITACION POR USER (uso singleOrDefault porque supongo que si))?
-        var recargo = _context.Acreditaciones.Where(a => a.UsuarioId == userId)
+        var recargo = _context.Anotados.Where(a => a.UsuarioId == userId)
                                                 .Select(a => a.Recargo)
                                                 .SingleOrDefault();
         return recargo;

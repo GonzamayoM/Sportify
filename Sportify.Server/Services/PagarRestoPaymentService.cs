@@ -19,9 +19,9 @@ public class PagarRestoPaymentService
     {
         return _pagarRestoRepo.SetClasesPagadas(claseRealIds);
     }
-    public Task OnSuccessSeniaAsync(List<int> claseRealIds)
+    public Task OnSuccessSeniaAsync(List<int> claseRealIds, int idUsuario)
     {
-        return _pagarSeniaRepo.SetClasesSeniadas(claseRealIds);
+        return _pagarSeniaRepo.SetClasesSeniadas(claseRealIds, idUsuario);
     }
 
     public Task OnFailAsync()

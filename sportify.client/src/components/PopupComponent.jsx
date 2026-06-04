@@ -15,6 +15,7 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
             await onPay();
             sessionStorage.setItem("paymentFrom", location.pathname);
             sessionStorage.setItem("paymentOp", operacion);
+
             navigate("/PagoConMp", {
                 state: {
                     selectedIds,

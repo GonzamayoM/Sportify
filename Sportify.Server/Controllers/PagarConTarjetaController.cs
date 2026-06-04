@@ -31,7 +31,14 @@ public class PagarConTarjetaController : ControllerBase
             int idTarjeta = _pagarConTarjetaRepo.GetIdTarjeta(dto);
             if (idTarjeta == 0) return NotFound(new {message = "Los datos ingresados no pertenecen a ninguna tarjeta registrada"});
             
-            
+            // la tarjeta vence a fin de mes
+            DateTime fechaExp = _pagarConTarjetaRepo.GetExpDate(idTarjeta); 
+            DateTime vencimientoReal = new DateTime(fechaExp.Year, fechaExp.Month, 1).AddMonths(1);
+
+            if (DateTime.Today >= vencimientoReal)
+            {
+                return BadRequest(new { message = "Tarjeta de credito expirada" });
+            }
 
             // chequea fondos suficientes 
             double fondos = _pagarConTarjetaRepo.GetFondosTarjeta(idTarjeta);

@@ -146,7 +146,8 @@ export const getRestoPaymentStatus = (preferenceId) =>
 // Controller: PagarSeniaHelper
 export const onSuccessSenia = (claseRealIds) => api.post("/PagarSeniaHelper/success", claseRealIds);
 export const onFailSeniaNormal = (claseRealIds) => api.post("/PagarSeniaHelper/failNormal", claseRealIds);
-
+export const getPrecioAPagarSenia = (params) => api.get("/PagarSeniaHelper/precio", {params});
+export const getHasCupon = () => api.get("/PagarSeniaHelper/tieneCupon");
 
 // Controller: MercadoPago
 export const createMercadoPagoPreference = (payload) =>

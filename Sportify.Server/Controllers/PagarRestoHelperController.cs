@@ -4,6 +4,7 @@ using Sportify.Server.Services;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Controllers.DTOs;
 using Microsoft.AspNetCore.Identity;
+using Sportify.Server.Repositories;
 namespace Sportify.Server.Controllers;
 
 [ApiController]
@@ -13,11 +14,15 @@ public class PagarRestoHelperController : ControllerBase
     private readonly PagarRestoPaymentService _pagarRestoPaymentService;
     private const double recargoPorcentaje = 0.25;
     private readonly UserManager<Usuario> _userManager;
+    private readonly PagarRestoRepo _pagarRestoRepo;
+    private readonly EmailService _emailService;
 
-    public PagarRestoHelperController(PagarRestoPaymentService pagarRestoPaymentService, UserManager<Usuario> userManager)
+    public PagarRestoHelperController(PagarRestoPaymentService pagarRestoPaymentService, UserManager<Usuario> userManager, PagarRestoRepo pagarRestoRepo, EmailService emailService)
     {
         _pagarRestoPaymentService = pagarRestoPaymentService;
         _userManager = userManager;
+        _pagarRestoRepo = pagarRestoRepo;
+        _emailService = emailService;
     }
     
     // cuando el pago del resto se realize correctamente, se ejecuta este metodo
@@ -26,7 +31,19 @@ public class PagarRestoHelperController : ControllerBase
     public async Task<IActionResult> OnSuccess([FromBody] List<int> claseRealIds)
     {
         try {
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
             await _pagarRestoPaymentService.OnSuccessAsync(claseRealIds);
+
+            // obtiene clases en base a la lista recivida 
+            List<ClaseReal> clases = await _pagarRestoRepo.GetClases(claseRealIds);
+            // envia email
+            await _emailService.MandarMensajePagoRestoCorrecto(user.Email, user.Nombre, user.Apellido, clases);
 
             return Ok();
         } catch (Exception e)

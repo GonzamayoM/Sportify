@@ -18,15 +18,17 @@ public class ClaseController : ControllerBase
     private readonly UsuarioRepo _usuariorepo;
     private readonly EmailService _email;
     private readonly TurnoRepo _turnoRepo;
+    private readonly AvanzarListaService _avanzarListaEsperaService;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo)
+    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo, TurnoRepo turnoRepo, AvanzarListaService avanzarListaEsperaService)
     {
         _claseRepo = claseRepo;
         _usuariorepo= usuariorepo;
         _email= email;
         _anotadosRepo=anotadosRepo;
         _turnoRepo = _turnoRepo;
+        _avanzarListaEsperaService = avanzarListaEsperaService;
     }
 
     [Route("cronograma")]
@@ -345,17 +347,18 @@ public class ClaseController : ControllerBase
                 if (clases.Count() > posicion && clases[posicion].Cancelado != true){
                 nuevaClase.Id = clases[posicion].Id;
                 _claseRepo.EditarClaseReal(nuevaClase);
-              /*  if (clases[posicion].Cupo < nuevaClase.Cupo){
-                int cantidadInscriptos = _turnoRepo.TieneListadeespera(nuevaClase.Id);
-                if( cantidadInscriptos > 0)
+                if (clases[posicion].Cupo < nuevaClase.Cupo){
+                List<Anotado> cantidadInscriptos = _turnoRepo.TieneListadeespera(nuevaClase.Id);
+                if( cantidadInscriptos.Count() > 0)
                  {
-                    for(int i= 0; (i < cantidadInscriptos)&& (i < (nuevaClase.Cupo-clases[posicion].Cupo)); i++)
+                    int posusuarioEspera =0;
+                    for(int i= 0; (i < cantidadInscriptos.Count())&& (i < (nuevaClase.Cupo-clases[posicion].Cupo)); i++)
                     {
-                        _turnoRepo.AvanzarLista(nuevaClase.Id);
+                        _avanzarListaEsperaService.Execute(nuevaClase.Id,cantidadInscriptos[posusuarioEspera].UsuarioId);
+                        posusuarioEspera++;
                     }
                  }
                 }
-                }*/
                 }
                 posicion++;
             }

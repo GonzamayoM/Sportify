@@ -134,6 +134,13 @@ public class MercadoPagoWebhookController : ControllerBase
             }
         }
 
+        var user = await _userManager.GetUserAsync(User);
+            
+        if (user == null)
+        {
+            return Unauthorized();
+        }
+
         // si el pago fue exitoso, cambia el estado a aprobado para que el polling del frontend detenga el timer
         // ademas ejecuta el codigo de exito
         if (status == "approved")
@@ -152,17 +159,10 @@ public class MercadoPagoWebhookController : ControllerBase
             }
             else if (operation == 2)
             {
-                await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds);
+                await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds, user.Id);
             }
 
             return Ok();
-        }
-
-        var user = await _userManager.GetUserAsync(User);
-            
-        if (user == null)
-        {
-            return Unauthorized();
         }
 
 

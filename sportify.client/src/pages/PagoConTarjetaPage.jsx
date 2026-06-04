@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getPrecioAPagarResto, onFailSeniaNormal } from "../services/apiService";
+import { getPrecioAPagarResto, getPrecioAPagarSenia, onFailSeniaNormal } from "../services/apiService";
 import { onFailRestoNormal, onFailResto } from "../services/apiService";
-import { onSuccessResto, onSuccessSenia } from "../services/apiService";
+import { onSuccessResto, onSuccessSenia, getHasCupon } from "../services/apiService";
 import { realizarPago } from "../services/apiService";
 import { descontarMonto } from "../services/apiService";
 import '../assets/styles/PagarConTarjetaPage.css'
@@ -19,6 +19,7 @@ export default function PagoConTarjetaPage() {
     });
     const [precioPagar, setPrecioPagar] = useState(0);
     const [mensaje, setMensaje] = useState("");
+    const [error, setError] = useState("");
     const timeoutIdRef = useRef(null);
 
     const location = useLocation();
@@ -58,6 +59,14 @@ export default function PagoConTarjetaPage() {
             void onFail();
             return undefined;
         }
+        if (data.operacion == 2 && getHasCupon()){
+            setError("Tienes cupones que gastar");
+            setTimeout(() => {
+                clearPaymentTimeout();
+                void onFail();    
+            }, 2000)
+            return undefined;
+        }
 
         // Reemplazamos el state en el historial para eliminar datos sensibles,
         // pero preservamos la referencia `from` para redirecciones posteriores.
@@ -77,16 +86,26 @@ export default function PagoConTarjetaPage() {
 
     useEffect(() => {
         const getPrecioRealAPagar = async () => {
-            const userId = 1 // temporal
+            //const userId = 1 // temporal
+            try{
                 const url = new URLSearchParams();
 
                 data.selectedIds.forEach(id => url.append("claseRealIds", id));
-                url.append("userId", userId);
+                //url.append("userId", userId);
 
-                const response = await getPrecioAPagarResto(url);
-                setPrecioPagar(response.data);
-
-            setPrecioPagar(data.monto);
+                if (data.operacion == 1){
+                    const response = await getPrecioAPagarResto(url);
+                    setPrecioPagar(response.data);
+                }
+                else if (data.operacion == 2){
+                    const response = await getPrecioAPagarSenia(url);
+                    setPrecioPagar(response.data);
+                }
+            }catch(error){
+                console.error("Error al obtener el precio a pagar:", error);
+                setPrecioPagar(data.monto)
+            }
+            //setPrecioPagar(data.monto); POR QUE ESTA ESTO ACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         };
         // Si faltan datos de pago, volvemos al origen guardado.
         if (!data || data.monto == null || !data.selectedIds || data.operacion == null || data.pagoTodo == null) {
@@ -172,10 +191,10 @@ export default function PagoConTarjetaPage() {
             setTimeout(() => {
                     if(data.pagoTodo === 1) {
                         if (data.operacion == 1) {
-                            navigate("perfil", { replace: true });
+                            navigate("../perfil", { replace: true });
                         }
                         else
-                            navigate("cronograma", {replace: true});
+                            navigate("../cronograma", {replace: true});
                     }
                     else
                         // vuelvo a la pagina origen 
@@ -219,7 +238,6 @@ export default function PagoConTarjetaPage() {
                 cvv: tarjeta.cvv,
             }); 
 
-            // espera dos segundos antesde lanzar onSuccess
             onSuccess(); 
         }catch (error){
             const backendMessage = error?.response?.data?.message;
@@ -232,6 +250,9 @@ export default function PagoConTarjetaPage() {
     // evita renderizar contenido si data esta vacia (si se refresco o se entro directo desde la ruta)
     if (!data || data.monto == null || !data.selectedIds || data.operacion == null) {
         return null;
+    }
+    if (error) {
+        return <p>{error}</p>;
     }
     return (
         <section className="pagar-tarjeta-page"> 

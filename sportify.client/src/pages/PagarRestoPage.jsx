@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getCantClasesAPagar } from "../services/apiService";
 import { getClasesAPagar } from "../services/apiService";
 import { getPrecioAPagarResto } from "../services/apiService";
+import { useNavigate } from "react-router-dom";
 import PopupComponent from "../components/PopupComponent";
 import '../assets/styles/PagarRestoPage.css'
 
@@ -11,6 +12,7 @@ export default function PagarRestoPage() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [monto, setMonto] = useState(0);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const cargarCantidad = async () => {
@@ -22,6 +24,7 @@ export default function PagarRestoPage() {
         setCantClasesAPagar(response.data);
       } catch (error) {
         console.error("Error al cargar la cantidad de clases a pagar:", error);
+        //setCantClasesAPagar(0);
       }
     };
     const cargarClases = async () => {
@@ -36,6 +39,12 @@ export default function PagarRestoPage() {
     }
 
     cargarCantidad();
+    if (cantClasesAPagar <= 0){
+      setTimeout(() => {
+        navigate("/", { replace: true });            
+      }, 2000)
+      return undefined;
+    }
     cargarClases();
   }, []);
 
@@ -57,12 +66,12 @@ export default function PagarRestoPage() {
 
   const getMontoAPagar = async () => {
     try {
-      const idUsuario = 1; // temporal
+      //const idUsuario = 1; // temporal
 
       const url = new URLSearchParams();
 
       selectedIds.forEach(id => url.append("claseRealIds", id));
-      url.append("userId", idUsuario);
+      //url.append("userId", idUsuario);
 
       const response = await getPrecioAPagarResto(url);
       return response.data;
@@ -100,16 +109,22 @@ export default function PagarRestoPage() {
   };
 
   const formatearFecha = (fecha) => {
-  if (!fecha) return "-";
+    if (!fecha) return "-";
 
-  const date = new Date(fecha);
+    const date = new Date(fecha);
 
-  return new Intl.DateTimeFormat("es-AR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(date);
-};
+    return new Intl.DateTimeFormat("es-AR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    }).format(date);
+  };
+
+  if (cantClasesAPagar <= 0){
+    return(
+      <h1>No tienes clases por terminar de pagar</h1>
+    );
+  }
 
   return (
     <div className="pagar-resto-page">
@@ -159,6 +174,7 @@ export default function PagarRestoPage() {
           <PopupComponent 
             open={isOpen} 
             onClose={()=>setIsOpen(false)} 
+            onPay={()=>{}}
             monto={monto}
             operacion={1}
             selectedIds={selectedIds}
