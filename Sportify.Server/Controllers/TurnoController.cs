@@ -74,7 +74,6 @@ public class TurnoController : ControllerBase
         }
     }*/
     
-    /*[Authorize(Roles = "usuario")]*/
     [HttpPost("reservar/{idClaseReal}")]
     public async Task<IActionResult> ReservarTurno([FromRoute] int idClaseReal)
     {
@@ -139,13 +138,15 @@ public class TurnoController : ControllerBase
             if (!await _pagarSeniaRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("No tienes ningun cupon!");
             
-            // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
-                return BadRequest("La clase ya se encuentra llena");
-            
+            if (!await _turnoRepo.IsUsuarioEnlistado(idClaseReal, user.Id))
+                // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
+                if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
+                    return BadRequest("La clase ya se encuentra llena");
             
             _pagarSeniaRepo.SetClaseSeniada(idClaseReal, user.Id);
             _pagarSeniaRepo.RemoveCupon(user.Id);
+
+            _emailService.MandarMensajeTurnoReservado(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
             
             return Created();
         }
@@ -156,7 +157,6 @@ public class TurnoController : ControllerBase
         }
     }
     
-    /*[Authorize(Roles = "usuario")]*/
     [HttpPost("lista-espera/{idClaseReal}")]
     public async Task<IActionResult> AgregarListaEspera([FromRoute] int idClaseReal)
     {
@@ -201,7 +201,6 @@ public class TurnoController : ControllerBase
         }
     }
     
-    /*[Authorize(Roles = "usuario")]*/
     [HttpDelete("lista-espera/{idClaseReal}")]
     public async Task<IActionResult> SalirListaEspera([FromRoute] int idClaseReal)
     {
@@ -225,7 +224,7 @@ public class TurnoController : ControllerBase
             int? idUsuario = await _turnoRepo.SalirLista(idClaseReal, user.Id);
             
             if (idUsuario != null)
-                _avanzarListaService.Execute((int) idUsuario, idClaseReal);
+                await _avanzarListaService.Execute((int) idUsuario, idClaseReal);
                 
             // Mandamos el email
             _emailService.MandarMensajeDesenlistarse(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
@@ -239,10 +238,9 @@ public class TurnoController : ControllerBase
             return StatusCode(500, e.Message);
         }
     }
-    
-    /*[Authorize(Roles = "usuario")]*/
-    // Reemplazar idUsuario con _userManager
-    [HttpPut("confirmar/{idClaseReal}")]
+
+    // super al pedo    
+    /*[HttpPut("confirmar/{idClaseReal}")]
     public async Task<IActionResult> ConfirmarTurno([FromRoute] int idClaseReal)
     {
         try
@@ -278,10 +276,8 @@ public class TurnoController : ControllerBase
         {
             return StatusCode(500, e.Message);
         }
-    }
-
-    /*[Authorize(Roles = "usuario")]*/
-    // Reemplazar idUsuario con _userManager
+    }*/
+    
     [HttpGet("proximos")]
     public async Task<IActionResult> GetProximos()
     {
