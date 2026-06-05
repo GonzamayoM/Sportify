@@ -9,35 +9,44 @@ public class AvanzarListaService
     private readonly ISchedulerFactory _scheduler;
     private readonly UsuarioRepo _usuarioRepo;
     private readonly ClaseRepo _claseRepo;
+    private readonly TurnoRepo _turnoRepo;
     private readonly EmailService _emailService;
 
-    public AvanzarListaService(ISchedulerFactory scheduler, UsuarioRepo usuarioRepo, EmailService emailService, ClaseRepo claseRepo)
+    public AvanzarListaService(ISchedulerFactory scheduler, TurnoRepo turnoRepo, UsuarioRepo usuarioRepo, EmailService emailService, ClaseRepo claseRepo)
     {
         _scheduler = scheduler;
         _usuarioRepo = usuarioRepo;
         _emailService = emailService;
         _claseRepo = claseRepo;
+        _turnoRepo = turnoRepo;
     }
 
-    public void Execute(int idClaseReal, int idUsuario)
+    public async Task Execute(int idClaseReal, int idUsuario)
     {
-        var builder = JobBuilder.Create<AvanzarListaJob>()
-            .WithIdentity("AvanzarListaJob-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService")
-            .UsingJobData("idUsuario", idUsuario)
-            .UsingJobData("idClaseReal", idClaseReal)
-            .Build();
+        try
+        {
+            var builder = JobBuilder.Create<AvanzarListaJob>()
+                .WithIdentity("AvanzarListaJob-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService")
+                .UsingJobData("idUsuario", idUsuario)
+                .UsingJobData("idClaseReal", idClaseReal)
+                .Build();
 
-        var trigger = TriggerBuilder.Create()
-            .WithIdentity("AvanzarListaTrigger-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService")
-            .StartAt(DateTimeOffset.Now.AddDays(1))
-            .Build();
+            var trigger = TriggerBuilder.Create()
+                .WithIdentity("AvanzarListaTrigger-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService")
+                .StartAt(DateTimeOffset.Now.AddDays(1))
+                .Build();
 
-        _scheduler.GetScheduler().Result.ScheduleJob(builder, trigger);
-        
-        Usuario usuario = _usuarioRepo.getUsuario(idUsuario);
-        ClaseReal clase = _claseRepo.ObtenerClaseRealPorId(idClaseReal);
-        
-        _emailService.MandarMensajeConfirmarLista(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha);
+            _scheduler.GetScheduler().Result.ScheduleJob(builder, trigger);
+            await _turnoRepo.AvanzarLista(idClaseReal);
+            Usuario usuario = _usuarioRepo.getUsuario(idUsuario);
+            ClaseReal clase = _claseRepo.ObtenerClaseRealPorId(idClaseReal);
+            
+            _emailService.MandarMensajeConfirmarLista(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine("ERROR ENORME MIO: "+ e.Message);
+        }
         
     }
 
