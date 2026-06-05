@@ -34,6 +34,8 @@ public class MercadoPagoWebhookController : ControllerBase
         using var reader = new StreamReader(Request.Body);
         var rawBody = await reader.ReadToEndAsync();
 
+        Console.WriteLine($"MP webhook recibido. Method={Request.Method}, Path={Request.Path}, Query={Request.QueryString}, Body={rawBody}");
+
         using var payload = JsonDocument.Parse(string.IsNullOrWhiteSpace(rawBody) ? "{}" : rawBody);
 
         var query = Request.Query;
@@ -61,11 +63,13 @@ public class MercadoPagoWebhookController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(paymentId))
         {
+            Console.WriteLine($"MP webhook ignorado: no se pudo resolver paymentId. Type={type}");
             return Ok();
         }
 
         if (!string.IsNullOrWhiteSpace(type) && type is not "payment" and not "payment.created" and not "payment.updated")
         {
+            Console.WriteLine($"MP webhook ignorado: type no soportado ({type}). paymentId={paymentId}");
             return Ok();
         }
 
@@ -87,6 +91,47 @@ public class MercadoPagoWebhookController : ControllerBase
         var paymentJson = await response.Content.ReadFromJsonAsync<JsonElement>();
         if (paymentJson.ValueKind != JsonValueKind.Object)
         {
+            Console.WriteLine($"MP webhook ignorado: no se pudo leer el pago {paymentId} desde Mercado Pago.");
+            return Ok();
+        }
+
+        int? userId = null;
+        if (paymentJson.TryGetProperty("metadata", out var metadataProp) && metadataProp.ValueKind == JsonValueKind.Object)
+        {
+            if (metadataProp.TryGetProperty("user_id", out var userIdProp))
+            {
+                if (userIdProp.ValueKind == JsonValueKind.Number && userIdProp.TryGetInt32(out var parsedUserId))
+                {
+                    userId = parsedUserId;
+                }
+                else if (userIdProp.ValueKind == JsonValueKind.String && int.TryParse(userIdProp.GetString(), out var parsedUserIdString))
+                {
+                    userId = parsedUserIdString;
+                }
+            }
+        }
+
+        if (userId == null && paymentJson.TryGetProperty("external_reference", out var externalReferenceProp))
+        {
+            var externalReference = externalReferenceProp.GetString();
+            const string prefix = "sportify-user-";
+
+            if (!string.IsNullOrWhiteSpace(externalReference) && externalReference.StartsWith(prefix) && int.TryParse(externalReference[prefix.Length..], out var parsedExternalUserId))
+            {
+                userId = parsedExternalUserId;
+            }
+        }
+
+        if (userId == null)
+        {
+            Console.WriteLine($"MP webhook ignorado: no se pudo resolver el usuario para paymentId={paymentId}.");
+            return Ok();
+        }
+
+        var user = await _userManager.FindByIdAsync(userId.Value.ToString());
+        if (user == null)
+        {
+            Console.WriteLine($"MP webhook ignorado: usuario no encontrado para userId={userId.Value}, paymentId={paymentId}.");
             return Ok();
         }
 
@@ -100,9 +145,18 @@ public class MercadoPagoWebhookController : ControllerBase
             preferenceId = preferenceIdProp.GetString();
         }
 
+        Console.WriteLine($"MP payment detail: status={status}, preferenceId={preferenceId}, userId={userId}, type={type}, paymentId={paymentId}");
+
+        if (!_pagarRestoPaymentService.TryMarkPaymentAsProcessed(paymentId))
+        {
+            Console.WriteLine($"MP webhook duplicado ignorado: paymentId={paymentId}, preferenceId={preferenceId}, status={status}");
+            return Ok();
+        }
+
         // si a la hora de llegar aca (el usuario presiono pagar) ya termino el timer, aborta
         if (_pagarRestoPaymentService.ShouldIgnorePreference(preferenceId))
         {
+            Console.WriteLine($"MP webhook ignorado: preferenceId={preferenceId} marcado como ignored.");
             return Ok();
         }
 
@@ -110,9 +164,9 @@ public class MercadoPagoWebhookController : ControllerBase
         int operation = 0;
         List<int> clasesRealIds = [];
 
-        if (paymentJson.TryGetProperty("metadata", out var metadataProp) && metadataProp.ValueKind == JsonValueKind.Object)
+        if (paymentJson.TryGetProperty("metadata", out var metadataProp2) && metadataProp2.ValueKind == JsonValueKind.Object)
         {
-            if (metadataProp.TryGetProperty("operation", out var opProp))
+            if (metadataProp2.TryGetProperty("operation", out var opProp))
             {
                 if (opProp.ValueKind == JsonValueKind.Number && opProp.TryGetInt32(out var opInt))
                     operation = opInt;
@@ -121,7 +175,7 @@ public class MercadoPagoWebhookController : ControllerBase
             }
 
 
-            if (metadataProp.TryGetProperty("clase_real_ids", out var idsProp)
+            if (metadataProp2.TryGetProperty("clase_real_ids", out var idsProp)
                 && idsProp.ValueKind == JsonValueKind.Array)
             {
                 foreach (var item in idsProp.EnumerateArray())
@@ -134,21 +188,18 @@ public class MercadoPagoWebhookController : ControllerBase
             }
         }
 
-        var user = await _userManager.GetUserAsync(User);
-            
-        if (user == null)
-        {
-            return Unauthorized();
-        }
-
         // si el pago fue exitoso, cambia el estado a aprobado para que el polling del frontend detenga el timer
         // ademas ejecuta el codigo de exito
         if (status == "approved")
         {
+            Console.WriteLine("SE EJECUTO EL APPROVED DE MP");
             _pagarRestoPaymentService.UpdatePreferenceStatusFromWebhook(preferenceId, "approved");
-
+            _pagarRestoPaymentService.UpdateUserPaymentStatusFromWebhook(user.Id, "approved");
+            Console.WriteLine("PASO");
             if (clasesRealIds.Count == 0)
             {
+                
+                Console.WriteLine("Entro donde no deberia entrar");
                 return Ok();
             }
 
@@ -159,7 +210,9 @@ public class MercadoPagoWebhookController : ControllerBase
             }
             else if (operation == 2)
             {
-                await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds, user.Id);
+                Console.WriteLine("Entro a op 2");
+                await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds, user);
+                Console.WriteLine("paso payment de op 2");
             }
 
             return Ok();
@@ -171,7 +224,9 @@ public class MercadoPagoWebhookController : ControllerBase
         var isTerminalFailure = status is "rejected" or "cancelled";
         if (isTerminalFailure)
         {
+            Console.WriteLine($"MP webhook detecto fallo terminal. status={status}, paymentId={paymentId}, preferenceId={preferenceId}");
             _pagarRestoPaymentService.UpdatePreferenceStatusFromWebhook(preferenceId, "failed");
+            _pagarRestoPaymentService.UpdateUserPaymentStatusFromWebhook(user.Id, "failed");
             
             if (operation == 1)
             {
@@ -184,6 +239,8 @@ public class MercadoPagoWebhookController : ControllerBase
 
             return Ok();
         }
+
+        Console.WriteLine($"MP webhook sin estado terminal. status={status}, paymentId={paymentId}, preferenceId={preferenceId}");
 
         return Ok();
     }

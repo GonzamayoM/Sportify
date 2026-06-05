@@ -45,14 +45,17 @@ public class PagarSeniaHelperController : ControllerBase
             }
 
             Console.WriteLine(claseRealIds.Count);
-            await _pagarPaymentService.OnSuccessSeniaAsync(claseRealIds, user.Id);
-            await _pagarSeniaRepo.marcarRecargo(user.Id);
-            await _pagarSeniaRepo.reducirPenalizaciones(user.Id);
+            await _pagarPaymentService.OnSuccessSeniaAsync(claseRealIds, user);
 
-            // obtiene clases en base a la lista recivida 
-            List<ClaseReal> clases = await _pagarSeniaRepo.GetClases(claseRealIds);
-            // envia email
-            await _emailService.MandarMensajePagoSeniaCorrecto(user.Email, user.Nombre, user.Apellido, clases);
+            //if (await _pagarSeniaRepo.GetRecargo(user.Id)){
+              //  await _pagarSeniaRepo.marcarRecargo(user.Id);
+                //await _pagarSeniaRepo.reducirPenalizaciones(user.Id);
+            //}
+
+            //// obtiene clases en base a la lista recivida 
+            //List<ClaseReal> clases = await _pagarSeniaRepo.GetClases(claseRealIds);
+            //// envia email
+            //await _emailService.MandarMensajePagoSeniaCorrecto(user.Email, user.Nombre, user.Apellido, clases);
             return Ok();
         } catch (Exception e)
         {

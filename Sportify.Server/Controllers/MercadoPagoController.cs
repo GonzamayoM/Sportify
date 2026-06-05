@@ -36,6 +36,9 @@ public class MercadoPagoController : ControllerBase
                 return StatusCode(500, new { message = "Falta configurar MercadoPago:AccessToken en appsettings.json." });
             }
 
+            var notificationUrl = _configuration["MercadoPago:NotificationUrl"];
+            Console.WriteLine($"MP preference notification_url={notificationUrl}");
+
             // crea el cliente de forma segura 
             var client = _httpClientFactory.CreateClient();
             // añade autorizacion al cliente, usando el esquema Bearer y dandole nuestro accessToken
@@ -69,7 +72,7 @@ public class MercadoPagoController : ControllerBase
                     clase_real_ids = dto.ClaseRealIds,
                     operation = dto.Operation
                 },
-                notification_url = _configuration["MercadoPago:NotificationUrl"],
+                notification_url = notificationUrl,
                 // Forzar solo Wallet de Mercado Pago
                 purpose = "wallet_purchase",
 

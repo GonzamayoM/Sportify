@@ -112,8 +112,11 @@ app.UseStaticFiles();
 
 // 4. Seguridad (Primero quién sos, después qué podés hacer)
 app.UseAuthentication();
-// Redirige el http -> https
-app.UseHttpsRedirection();
+// En desarrollo evitamos forzar redirect a HTTPS para no romper ngrok/webhooks
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Para la autentiicacion
 app.UseAuthorization();

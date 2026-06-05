@@ -4,8 +4,9 @@ import { initMercadoPago, Payment } from "@mercadopago/sdk-react";
 import { createMercadoPagoPreference, onFailResto, onFailRestoNormal, onFailSeniaNormal } from "../services/apiService";
 import { getPrecioAPagarResto, getPrecioAPagarSenia, getHasCupon } from "../services/apiService";
 import { getRestoPaymentStatus } from "../services/apiService";
+import '../assets/styles/PagarRestoPage.css'
 
-initMercadoPago("APP_USR-791e111a-735c-45de-99a1-ed7b89c45c28");
+initMercadoPago("APP_USR-f22fb670-31af-4b9e-b7ca-55ffe138ac69");
 
 export default function PagoConMpPage (){
     const [preferenceId, setPreferenceId] = useState("");
@@ -20,7 +21,7 @@ export default function PagoConMpPage (){
     const op = data?.operacion ?? sessionStorage.getItem("paymentOp");
     const selectedIds = data?.selectedIds ?? sessionStorage.getItem("paymentSelectedIds");
 
-    const timeLimit = 50000; // 5 segundos 
+    const timeLimit = 500000; // 5 segundos 
     const timeoutIdRef = useRef(null);
     const statusPollingIdRef = useRef(null);
 
@@ -49,16 +50,17 @@ export default function PagoConMpPage (){
             void onFail();
             return undefined;
         }
-        if (data.operacion == 2 && getHasCupon()){
-            setError("Tienes cupos que gastar");
-            setTimeout(() => {
-                clearPaymentTimeout();
-                clearStatusPolling();
-                void onFail();    
-            }, 2000)
-            return undefined;
+        const CheckForCupones = async () => {
+            if (data.operacion == 2 && (await getHasCupon()).data){
+                setError("Tienes cupos que gastar");
+                setTimeout(() => {
+                    clearPaymentTimeout();
+                    clearStatusPolling();
+                    void onFail();    
+                }, 2000)
+                return undefined;
+            }
         }
-
         // Reemplazamos el state en el historial para eliminar datos sensibles,
         // pero preservamos la referencia `from` para redirecciones posteriores.
         window.history.replaceState({ from, op, selectedIds }, "", window.location.href);
@@ -243,6 +245,12 @@ export default function PagoConMpPage (){
         }
     };
 
+    const onClickVolver = async () => {
+        clearPaymentTimeout();
+        clearStatusPolling();
+        onFail();
+    };
+
     // evita renderizar contenido si data esta vacia (si se refresco o se entro directo desde la ruta)
     if (!data || data.monto == null || !data.selectedIds || data.operacion == null) {
         return null;
@@ -264,6 +272,7 @@ export default function PagoConMpPage (){
                 onSubmit={onSubmit}
                 onError={onError}
             />
+            <button className='boton-secundario' onClick={onClickVolver}>Cancelar Pago</button>
         </>
     );
 } 

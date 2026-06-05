@@ -55,6 +55,10 @@ export default defineConfig({
                 secure: false
                 ,rewrite: (proxyPath) => proxyPath.replace(/^\/api/, '')
             },
+            '^/MercadoPago': {
+                target,
+                secure: false
+            },
             '^/weatherforecast': {
                 target,
                 secure: false

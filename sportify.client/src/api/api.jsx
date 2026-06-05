@@ -9,9 +9,23 @@ export const api = axios.create({
   },
 });
 
+const getStoredToken = () => {
+  const storedToken = localStorage.getItem('token');
+
+  if (!storedToken) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(storedToken);
+  } catch {
+    return storedToken;
+  }
+};
+
 // Agregamos un interceptor para incluir el token en cada solicitud
 api.interceptors.request.use(config => { // config es un objeto que contiene todo lo que tiene la petición actual.
-      const token = JSON.parse(localStorage.getItem('token'));
+      const token = getStoredToken();
       if (token) {
         // Se lo inyectamos en las cabeceras HTTP como Bearer Token
         config.headers.Authorization = `Bearer ${token}`; // Bearer + token es el estándar que exige el back en .NET para validar la seguridad y los roles.

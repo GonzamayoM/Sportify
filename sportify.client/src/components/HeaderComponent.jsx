@@ -32,7 +32,7 @@ function Header(){
 					}}>
 						Clases <TiArrowSortedDown />
 					</button>
-					<div autofocus={true} onfocusout={() => setActive(false)} className={"header-sportify-clases-container" + (active ? " enabled" : "")}>
+					<div autoFocus={true} onfocusout={() => setActive(false)} className={"header-sportify-clases-container" + (active ? " enabled" : "")}>
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
 							to={"/CrearClase"}>
