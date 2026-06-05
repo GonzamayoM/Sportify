@@ -32,7 +32,9 @@ function Header(){
 					}}>
 						Clases <TiArrowSortedDown />
 					</button>
+
 					<div className={"header-sportify-clases-container" + (active ? " enabled" : "")}>
+
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
 							to={"/CrearClase"}>

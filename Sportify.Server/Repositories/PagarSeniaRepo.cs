@@ -34,7 +34,7 @@ public class PagarSeniaRepo
         var clases = _context.ClaseReales
             .Where(c => claseRealIdsList.Contains(c.Id))
             .ToList();
-        Console.WriteLine("Cantida de clases recuperadas: " + clases.Count);
+        // Console.WriteLine("Cantida de clases recuperadas: " + clases.Count);
         if (clases.Count > 0)
             // el ! implica que c no es null, no se si esto sea cierto
             return clases.Sum(c => c!.Precio);
@@ -113,7 +113,7 @@ public class PagarSeniaRepo
             .ToListAsync();
         
         foreach(var c in clases){
-            c.Inscriptos -= 1;
+            if (c.Inscriptos > 0) c.Inscriptos -= 1;
         }
 
         return await _context.SaveChangesAsync();

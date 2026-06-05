@@ -1,27 +1,41 @@
 using Sportify.Server.Repositories;
 using System.Collections.Concurrent;
-
+using Sportify.Server.Models;
 namespace Sportify.Server.Services;
 
 public class PagarRestoPaymentService
 {
     private readonly PagarRestoRepo _pagarRestoRepo;
     private readonly PagarSeniaRepo _pagarSeniaRepo;
+    private readonly EmailService _emailService;
     private readonly ConcurrentDictionary<string, string> _preferenceStates = new();
+    private readonly ConcurrentDictionary<string, byte> _processedPayments = new();
+    private readonly ConcurrentDictionary<int, string> _userPaymentStates = new();
 
-    public PagarRestoPaymentService(PagarRestoRepo pagarRestoRepo, PagarSeniaRepo pagarSeniaRepo)
+    public PagarRestoPaymentService(PagarRestoRepo pagarRestoRepo, PagarSeniaRepo pagarSeniaRepo, EmailService emailService)
     {
         _pagarRestoRepo = pagarRestoRepo;
         _pagarSeniaRepo = pagarSeniaRepo;
+        _emailService = emailService;
     }
 
     public Task OnSuccessAsync(List<int> claseRealIds)
     {
         return _pagarRestoRepo.SetClasesPagadas(claseRealIds);
     }
-    public Task OnSuccessSeniaAsync(List<int> claseRealIds, int idUsuario)
+    public async Task OnSuccessSeniaAsync(List<int> claseRealIds, Usuario user)
     {
-        return _pagarSeniaRepo.SetClasesSeniadas(claseRealIds, idUsuario);
+        await _pagarSeniaRepo.SetClasesSeniadas(claseRealIds, user.Id);
+
+        if (await _pagarSeniaRepo.GetRecargo(user.Id)){
+            await _pagarSeniaRepo.marcarRecargo(user.Id);
+            await _pagarSeniaRepo.reducirPenalizaciones(user.Id);
+        }
+
+        // obtiene clases en base a la lista recivida 
+        List<ClaseReal> clases = await _pagarSeniaRepo.GetClases(claseRealIds);
+        // envia email
+        await _emailService.MandarMensajePagoSeniaCorrecto(user.Email, user.Nombre, user.Apellido, clases);
     }
 
     public Task OnFailAsync()
@@ -60,6 +74,22 @@ public class PagarRestoPaymentService
             status,
             (_, currentStatus) => currentStatus == "ignored" ? currentStatus : status);
     }
+
+    public void UpdateUserPaymentStatusFromWebhook(int userId, string status)
+    {
+        _userPaymentStates.AddOrUpdate(userId, status, (_, currentStatus) => currentStatus == "ignored" ? currentStatus : status);
+    }
+
+    public bool TryMarkPaymentAsProcessed(string? paymentId)
+    {
+        if (string.IsNullOrWhiteSpace(paymentId))
+        {
+            return false;
+        }
+
+        return _processedPayments.TryAdd(paymentId, 0);
+    }
+
     // Esto es leido por el polling del frontend para terminar con el timer o no, dependiendo del estado en el que resultase el pago desde mp
     public string GetPreferenceStatus(string? preferenceId)
     {
@@ -69,6 +99,13 @@ public class PagarRestoPaymentService
         }
 
         return _preferenceStates.TryGetValue(preferenceId, out var status)
+            ? status
+            : "pending";
+    }
+
+    public string GetCurrentUserPaymentStatus(int userId)
+    {
+        return _userPaymentStates.TryGetValue(userId, out var status)
             ? status
             : "pending";
     }

@@ -74,10 +74,22 @@ public class PagarRestoHelperController : ControllerBase
     }
 
     [HttpGet("payment-status")]
-    public IActionResult GetPaymentStatus([FromQuery] string preferenceId)
+    public async Task<IActionResult> GetPaymentStatus([FromQuery] string preferenceId)
     {
         try {
-            var status = _pagarRestoPaymentService.GetPreferenceStatus(preferenceId);
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            var status = _pagarRestoPaymentService.GetCurrentUserPaymentStatus(user.Id);
+            if (status == "pending")
+            {
+                status = _pagarRestoPaymentService.GetPreferenceStatus(preferenceId);
+            }
+
+            Console.WriteLine("Estatus: "+status);
             return Ok(new { status });
         } catch (Exception e){
             Console.WriteLine(e);

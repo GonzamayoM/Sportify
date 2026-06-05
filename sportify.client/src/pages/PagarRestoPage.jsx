@@ -22,8 +22,18 @@ export default function PagarRestoPage() {
         const response = await getCantClasesAPagar(idUsuario);
         
         setCantClasesAPagar(response.data);
+
+        if (response.data <= 0){
+          setTimeout(() => {
+            navigate("/", { replace: true });            
+          }, 2000)
+          return undefined;
+        }
       } catch (error) {
         console.error("Error al cargar la cantidad de clases a pagar:", error);
+        setTimeout(() => {
+            navigate("/", { replace: true });            
+          }, 2000)
         //setCantClasesAPagar(0);
       }
     };
@@ -39,12 +49,12 @@ export default function PagarRestoPage() {
     }
 
     cargarCantidad();
-    if (cantClasesAPagar <= 0){
-      setTimeout(() => {
-        navigate("/", { replace: true });            
-      }, 2000)
-      return undefined;
-    }
+    //if (cantClasesAPagar <= 0){
+      //setTimeout(() => {
+        //navigate("/", { replace: true });            
+      //}, 2000)
+      //return undefined;
+    //}
     cargarClases();
   }, []);
 

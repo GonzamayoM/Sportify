@@ -28,7 +28,7 @@ export default function PagoConTarjetaPage() {
     const from = data?.from ?? sessionStorage.getItem("paymentFrom");
     const op = data?.operacion ?? sessionStorage.getItem("paymentOp");
     const selectedIds = data?.selectedIds ?? sessionStorage.getItem("paymentSelectedIds");
-    const timeLimit = 100000; // 5 segundos 
+    const timeLimit = 50000; // 5 segundos 
     // IMPORTANTE: tienen que guardar en session storage "paymentFrom" con la direccion de donde viene el pago
     
     const currentYear = new Date().getFullYear();
@@ -59,14 +59,18 @@ export default function PagoConTarjetaPage() {
             void onFail();
             return undefined;
         }
-        if (data.operacion == 2 && getHasCupon()){
-            setError("Tienes cupones que gastar");
-            setTimeout(() => {
-                clearPaymentTimeout();
-                void onFail();    
-            }, 2000)
-            return undefined;
+        const CheckForCupones = async () => {
+            if (data.operacion == 2 && (await getHasCupon()).data){
+                setError("Tienes cupones que gastar");
+                setTimeout(() => {
+                    clearPaymentTimeout();
+                    void onFail();    
+                }, 2000)
+                return undefined;
+            }
         }
+
+        CheckForCupones();
 
         // Reemplazamos el state en el historial para eliminar datos sensibles,
         // pero preservamos la referencia `from` para redirecciones posteriores.
