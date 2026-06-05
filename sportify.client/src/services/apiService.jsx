@@ -32,6 +32,9 @@ export const tieneCupon = () => api.get('/PagarSeniaHelper/cupon')
 // Reservar turno con cupon
 export const reservarTurnoCupon = (idClaseReal) => api.post(`/turno/reservar-cupon/${idClaseReal}`);
 
+// Confirmr turno
+export const confirmarTurno = (idClaseReal) => api.put(`/turno/confirmar/${idClaseReal}`);
+
 // 1. OBTENER PROFESORES
 export const getProfesores = async () => {
     const response = await api.get('/profesor/profesores');
