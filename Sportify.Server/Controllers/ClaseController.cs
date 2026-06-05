@@ -27,7 +27,7 @@ public class ClaseController : ControllerBase
         _usuariorepo= usuariorepo;
         _email= email;
         _anotadosRepo=anotadosRepo;
-        _turnoRepo = _turnoRepo;
+        _turnoRepo = turnoRepo;
         _avanzarListaEsperaService = avanzarListaEsperaService;
     }
 
@@ -260,7 +260,7 @@ public class ClaseController : ControllerBase
     }
 
     [HttpPut("editar")]
-    public IActionResult EditarClaseCronograma([FromBody] ClaseCronograma claseCronograma)
+    public async Task<IActionResult> EditarClaseCronograma([FromBody] ClaseCronograma claseCronograma)
     {
         try {
          var clases= _claseRepo.ClasesCronogramaActivas();
@@ -285,6 +285,7 @@ public class ClaseController : ControllerBase
         List<ClaseReal> clasesreales=  _claseRepo.getClasesReales(claseCronograma.Id);
          foreach (ClaseReal clase in clasesreales)
             {
+                Console.WriteLine("modificada1: " + clase.Id);
                 var usuarios= _anotadosRepo.getInscriptos(clase.Id);
                 foreach (int id in usuarios)
                 {
@@ -299,7 +300,7 @@ public class ClaseController : ControllerBase
                     }
                 }
             }
-        this.EditarClaseReal(claseCronograma);
+        await this.EditarClaseReal(claseCronograma);
         return Ok(new { mensaje = "Clase editada exitosamente" });
         }
         catch (Exception ex)
@@ -323,7 +324,8 @@ public class ClaseController : ControllerBase
             return BadRequest(new {mensaje = ex.Message});
         }
     }
-    public IActionResult EditarClaseReal(ClaseCronograma cronograma)
+    
+    public async Task<IActionResult> EditarClaseReal(ClaseCronograma cronograma)
     {
         try {
         DayOfWeek? diaObjetivo = ObtenerDayOfWeek(cronograma.Dia);
@@ -344,21 +346,24 @@ public class ClaseController : ControllerBase
             {
                 DateTime fechaYHoraClase = new DateTime(añoActual, mesActual, dia, cronograma.Hora.Hour, cronograma.Hora.Minute, 0);
                 ClaseReal nuevaClase = new ClaseReal(cronograma.NombreActividad,cronograma.Descripcion,cronograma.Precio,cronograma.Cupo,cronograma.UsuarioId,fechaYHoraClase,cronograma.Id);
-                if (clases.Count() > posicion && clases[posicion].Cancelado != true){
-                nuevaClase.Id = clases[posicion].Id;
-                _claseRepo.EditarClaseReal(nuevaClase);
-                if (clases[posicion].Cupo < nuevaClase.Cupo){
-                List<Anotado> cantidadInscriptos = _turnoRepo.TieneListadeespera(nuevaClase.Id);
-                if( cantidadInscriptos.Count() > 0)
-                 {
-                    int posusuarioEspera =0;
-                    for(int i= 0; (i < cantidadInscriptos.Count())&& (i < (nuevaClase.Cupo-clases[posicion].Cupo)); i++)
-                    {
-                        _avanzarListaEsperaService.Execute(nuevaClase.Id,cantidadInscriptos[posusuarioEspera].UsuarioId);
-                        posusuarioEspera++;
+                nuevaClase.Inscriptos = clases[posicion].Inscriptos;
+                if (clases.Count > posicion && clases[posicion].Cancelado != true){
+                    nuevaClase.Id = clases[posicion].Id;
+                    
+                    if (clases[posicion].Cupo < nuevaClase.Cupo){
+                        
+                        List<Anotado> cantidadInscriptos = _turnoRepo.TieneListadeespera(nuevaClase.Id);
+                        
+                        if(cantidadInscriptos.Count > 0) {
+                            int posusuarioEspera =0;
+                            for(int i= 0; (i < cantidadInscriptos.Count)&& (i < (nuevaClase.Cupo-clases[posicion].Cupo)); i++) {
+                                await _avanzarListaEsperaService.Execute(nuevaClase.Id,cantidadInscriptos[posusuarioEspera].UsuarioId);
+                                nuevaClase.Inscriptos++;
+                                posusuarioEspera++;
+                            }
+                        }
                     }
-                 }
-                }
+                    _claseRepo.EditarClaseReal(nuevaClase);
                 }
                 posicion++;
             }
@@ -367,6 +372,7 @@ public class ClaseController : ControllerBase
         }
         catch (Exception ex)
         {
+            Console.WriteLine( ex.Message);
             return BadRequest(new {mensaje = ex.Message});
         }
     }

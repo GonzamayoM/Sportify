@@ -197,7 +197,8 @@ public class ClaseRepo
             clase.NombreActividad = claseReal.NombreActividad;
             clase.Descripcion = claseReal.Descripcion;
             clase.Precio = claseReal.Precio;
-            clase.Fecha = claseReal.Fecha;
+            clase.Inscriptos = claseReal.Inscriptos;
+            clase.Cupo = claseReal.Cupo;
             _context.SaveChanges();
         }
         
