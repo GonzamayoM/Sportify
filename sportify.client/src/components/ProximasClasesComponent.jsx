@@ -2,15 +2,20 @@
 import {toast, Zoom} from 'react-toastify';
 import "../assets/styles/ProximasClasesComponent.css"
 import "../assets/styles/CronogramaPage.css"
-import {salirLista} from "../services/apiService.jsx";
+import {salirLista, tieneCupon} from "../services/apiService.jsx";
 import cancelar from "../assets/img/cancelar.svg";
 import confirmar from "../assets/img/confirmar-asistencia.svg";
 import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
+import PopupComponent from "../components/PopupComponent";
+import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
 
 export default function ProximasClasesComponent({proximas, setProximas}) {
 
     const [mostrarSeguro, setMostrarSeguro] = useState(false);
+    const [hasCupon, setHasCupon] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
     const claseId = useRef(-1);
+    const precio = useRef(1000000);
 
     
     async function salirEsperar(idClaseReal){
@@ -37,8 +42,56 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
         }
     }
     
+    /*async function confirmarT(idClaseReal){
+        try {
+            await confirmarTurno(idClaseReal);
+        }
+        catch (error) {
+            if (!error.isCancel) {
+                toast.error(error.response.data, {
+                    position: "top-center",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "colored",
+                    transition: Zoom,
+                });
+            }
+        }
+    }*/
+    
+    async function handleConfirmar(idClaseReal, p){
+        claseId.current = idClaseReal;
+        precio.current = p;
+        let cupon = await tieneCupon();
+        setHasCupon(cupon.data)
+        setIsOpen(true)
+    }
+    
     return (
         <div className={"proximas-div-container"}>
+            {isOpen && hasCupon ? (
+                    <PopUpCuponComponent
+                        open={isOpen}
+                        onClose={() => setIsOpen(false)}
+                        id = {claseId.current}
+                    />
+                ):
+                (
+                    <PopupComponent
+                        open={isOpen}
+                        onClose={() => setIsOpen(false)}
+                        onPay={() => {}}
+                        monto={precio.current}
+                        operacion={2}
+                        selectedIds={[claseId.current]}
+                        pagoTodo={1}
+                    />
+                )
+            }
             {mostrarSeguro && <EstasSeguroComponent
                 advertencia={"¿Estás seguro de que deseas salir de la lista de espera?"}
                 confirmar={"Sí, salir"}
@@ -99,7 +152,7 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
                                                     <span className={"proximas-posicion"}>{clase.posicion}#</span>
                                                 </div>
                                                 <div className={"proximas-item-boton-container"}>
-                                                    {clase.siguiente && <button className={"proximas-boton"}>
+                                                    {clase.siguiente && <button className={"proximas-boton"} onClick={() => handleConfirmar(clase.idClaseReal, clase.precio)}>
                                                         <img className={"proximas-boton-img"} src={confirmar} alt="Boton de ver mas informacion"/>
                                                     </button>}
                                                     <button className={"proximas-boton"} onClick={() => {
