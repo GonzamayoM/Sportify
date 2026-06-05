@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Models;
 using Sportify.Server.Repositories;
@@ -6,6 +7,7 @@ using Sportify.Server.Services;
 
 namespace Sportify.Server.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("turno")]
 public class TurnoController : ControllerBase
@@ -16,14 +18,16 @@ public class TurnoController : ControllerBase
     private readonly UserManager<Usuario>  _userManager;
     private readonly EmailService _emailService;
     private readonly AvanzarListaService _avanzarListaService;
+    private readonly PagarSeniaRepo _pagarSeniaRepo;
     
-    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService, UserManager<Usuario> userManager, AvanzarListaService avanzarListaService)
+    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService, UserManager<Usuario> userManager, AvanzarListaService avanzarListaService, PagarSeniaRepo pagarSeniaRepo)
     {
         _claseRepo = claseRepo;
         _turnoRepo = turnoRepo;
         _emailService = emailService;
         _userManager = userManager;
         _avanzarListaService = avanzarListaService;
+        _pagarSeniaRepo = pagarSeniaRepo;
     }
 
     // PARA EL PROXIMO SPRINT PQ SI NO ANGEL SE MATA
@@ -107,6 +111,51 @@ public class TurnoController : ControllerBase
         }
     }
     
+    [HttpPost("reservar-cupon/{idClaseReal}")]
+    public async Task<IActionResult> ReservarTurnoConCupon([FromRoute] int idClaseReal)
+    {
+        try
+        {
+            
+            // Verifico que la id existe
+            if (await _claseRepo.NotExisteClase(idClaseReal))
+                return NotFound("No se encontro la clase");
+            
+            // Verifico que ya no haya ocurrido la clase
+            if (await _claseRepo.VencioClase(idClaseReal))
+                return BadRequest("Clase ya cerrada");
+            
+            Usuario user = await _userManager.GetUserAsync(User);
+            
+            // Verifico que no haya reservado antes
+            if (await _turnoRepo.IsUsuarioReservado(idClaseReal, user.Id))
+                return BadRequest("Ya tienes una reserva para esta clase!");
+            
+            // Verifico que este libre para esa fecha
+            if (await _turnoRepo.IsUsuarioOcupado(idClaseReal, user.Id))
+                return BadRequest("Ya estas anotado en otra clase para la misma fecha!");
+            
+            // Verifico que tenga cupon
+            if (!await _pagarSeniaRepo.HasUsuarioCupon(user.Id))
+                return BadRequest("No tienes ningun cupon!");
+            
+            // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
+            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
+                return BadRequest("La clase ya se encuentra llena");
+            
+            
+            _pagarSeniaRepo.SetClaseSeniada(idClaseReal, user.Id);
+            _pagarSeniaRepo.RemoveCupon(user.Id);
+            
+            return Created();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+            return StatusCode(500, ex.Message);
+        }
+    }
+    
     /*[Authorize(Roles = "usuario")]*/
     [HttpPost("lista-espera/{idClaseReal}")]
     public async Task<IActionResult> AgregarListaEspera([FromRoute] int idClaseReal)
@@ -182,7 +231,6 @@ public class TurnoController : ControllerBase
             _emailService.MandarMensajeDesenlistarse(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
             
             _avanzarListaService.Cancel(idClaseReal, user.Id);
-            
             return Ok();
         }
         catch (Exception e)

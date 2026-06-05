@@ -7,6 +7,7 @@
     align-items: center;
     border-bottom: var(--sportify-verde) 1px solid;
     border-top: var(--sportify-verde) 1px solid;
+    z-index: 5;
 }
 
 header div{
@@ -19,7 +20,7 @@ header div{
     width: 6rem;
     left: 1rem;
     filter: drop-shadow(0 0 0.5rem gray);
-    transition: 10s ease-in-out transform;
+    transition: 10s all ease-in;
 }
 
 .logo:hover {
@@ -68,25 +69,47 @@ header div{
 }
 
 .nav{
+    margin-right: 2rem;
     position: absolute;
     display: flex;
     right: 0;
+    column-gap: 2rem;
 }
 
 .header-sportify-button{
-    margin-right: 2rem;
-    background: none;
-    color: white;
     border: none;
-    font-family: 'Rubik', sans-serif;
-    font-size: 0.8rem;
+    background: transparent;
+    font-weight: bold;
+    font-size: 0.9rem;
     text-transform: uppercase;
-    border-bottom: var(--sportify-verde) 1px solid;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     transition-duration: 0.2s;
     text-decoration: none;
-    padding: 0.2rem 0.4rem;
+    padding: 0.4rem 0.4rem;
     border-radius: 0.2rem;
+    color: white;
+}
+
+.header-sportify-button:last-child:not(.header-sportify-clases-container .header-sportify-button:last-child ){
+    background: linear-gradient(180deg, var(--sportify-verde), var(--sportify-verde-secundario));
+    font-weight: lighter;
+    box-shadow: 0 2px 5px black inset;
+}
+
+.header-sportify-button-active:last-child:not(.header-sportify-clases-container .header-sportify-button:last-child ){
+    box-shadow: 0 0 1rem var(--sportify-verde) inset;
+    background: transparent;
+    color: white;
+}
+
+.header-sportify-button-active{
+    color: transparent;
+    background: linear-gradient(180deg, var(--sportify-verde), var(--sportify-verde-secundario));
+    background-clip: text;
 }
 
 .header-sportify-button:hover{
@@ -94,8 +117,44 @@ header div{
     text-shadow: 1px 1px 20px var(--sportify-verde);
 }
 
-.header-sportify-button-active{
-    background-color: var(--sportify-verde);
+.div-relativo{
+    position: relative;
+}
+
+.header-sportify-clases-container{
+    background-color: var(--sportify-negro-secundario);
+    z-index: 3;
+    opacity: 0;
+    width: 11rem;
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    bottom: -7.55rem;
+    right: -50%;
+    padding: 1rem;
+    row-gap: 0.4rem;
+    transition: 0.3s all ease-in-out;
+    pointer-events: none;
+    transform: scaleY(0);
+    transform-origin: top center;
+
+    border-bottom: 1px solid var(--sportify-verde);
+    border-left: 1px solid var(--sportify-verde);
+    border-right: 1px solid var(--sportify-verde);
+}
+
+.enabled{
+    display: flex;
+    opacity: 1;
+    flex-direction: column;
+    transform: scaleY(1);
+    pointer-events: revert;
+}
+
+.header-sportify-clases-container .header-sportify-button{
+    font-size: 0.8rem;
+    padding: 0;
+    text-align: right;
 }
 
 @media only screen and (max-device-width: 1130px) {

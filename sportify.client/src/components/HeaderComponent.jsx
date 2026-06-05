@@ -4,18 +4,16 @@ import {useState, useEffect} from 'react'
 import { useNavigate } from 'react-router';
 import {useLocalStorage} from '@uidotdev/usehooks';
 import {NavLink} from 'react-router-dom';
+import { TiArrowSortedDown } from "react-icons/ti";
 
 function Header(){
-/*	const [rol, setRol] = useState('');*/
 	const [rol, setRol] = useLocalStorage('userRol', "");
-	const [nav, setNav] = useState(<></>);
+	const [active, setActive] = useState(false);
 	const navigate = useNavigate();
 
-
-	useEffect(() => {
-		
+	function navbar(){
 		if (rol === "usuario")
-			setNav(<>
+			return(<>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/perfil"}>
 					Ver Perfil
 				</NavLink>
@@ -27,16 +25,32 @@ function Header(){
 				</NavLink>
 			</>)
 		else if (rol === "admin")
-			setNav(<>
-				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/CrearClase"}>
-					Crear Clases
-				</NavLink>
-				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/listar-clases"}>
-					Ver Clases
-				</NavLink>
-				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"listar-eliminadas"}>
-					Clases Eliminadas
-				</NavLink>
+			return(<>
+				<div className={"div-relativo"}>
+					<button className={"header-sportify-button"} onClick={() => {
+						setActive(!active)
+					}}>
+						Clases <TiArrowSortedDown />
+					</button>
+					<div autofocus={true} onfocusout={() => setActive(false)} className={"header-sportify-clases-container" + (active ? " enabled" : "")}>
+						<NavLink
+							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
+							to={"/CrearClase"}>
+							Crear Clases
+						</NavLink>
+						<NavLink
+							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
+							to={"/listar-clases"}>
+							Ver Clases
+						</NavLink>
+						<NavLink
+							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
+							to={"listar-eliminadas"}>
+							Clases Eliminadas
+						</NavLink>
+					</div>
+				</div>
+				
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/usuarios"}>
 					Usuarios
 				</NavLink>
@@ -44,7 +58,8 @@ function Header(){
 					Cerrar Sesion
 				</NavLink>
 			</>)
-		else setNav(<>
+		
+		return(<>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/registro"}>
 					Registrarse
 				</NavLink>
@@ -52,8 +67,7 @@ function Header(){
 					Iniciar Sesion
 				</NavLink>
 			</>)
-		
-	}, [rol]);
+	}
 	
 	// Esperando a sistema de autentificacion con roles para diferenciar las navbars
 	
@@ -67,7 +81,7 @@ function Header(){
 				</h1>
 			</div>
 			<nav className={"nav"}>
-				{nav}
+				{navbar()}
 			</nav>
 		</header>
 		

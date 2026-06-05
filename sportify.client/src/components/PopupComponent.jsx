@@ -1,4 +1,5 @@
 import '../assets/styles/PopupComponent.css'
+import { toast, Zoom} from 'react-toastify';
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -9,11 +10,12 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
 
     if (!open || !portalRoot) return null
 
-    const irAPagoConMp = () => {
+    const irAPagoConMp = async () => {
         try{
+            await onPay();
             sessionStorage.setItem("paymentFrom", location.pathname);
             sessionStorage.setItem("paymentOp", operacion);
-            onPay();
+
             navigate("/PagoConMp", {
                 state: {
                     selectedIds,
@@ -23,16 +25,27 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
                     pagoTodo,
                 },
             });
-        }catch{
-
+        }
+        catch(error){
+            toast.error(error.response.data, {
+                position: "top-center",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "colored",
+                transition: Zoom,
+            });
         }
     };
 
-    const irAPagoConTarjeta = () => {
+    async function irAPagoConTarjeta() {
         try{
+            await onPay();
             sessionStorage.setItem("paymentFrom", location.pathname);
             sessionStorage.setItem("paymentOp", operacion);
-            onPay();
             navigate("/PagoConTarjeta", {
                 state: {
                     selectedIds, // clases reales
@@ -42,10 +55,21 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
                     pagoTodo,
                 },
             });
-        }catch{
-            
         }
-    };
+        catch(error){
+            toast.error(error.response.data, {
+                position: "top-center",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "colored",
+                transition: Zoom,
+            });
+        }
+    }
 
     return createPortal(
         <>

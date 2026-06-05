@@ -20,15 +20,17 @@ export const LogoutUser = (refreshToken) => {
 // Obtener el cronograma
 export const getCronograma = (params) => api.get('/Clase/cronograma', {params});
 
-// Temporal pasado como parametro idUsuario
+// Obtengo las proxims clases del usuario
 export const getProximasClases = () => api.get(`/turno/proximos`);
 
 // Salir lista de espera
 export const salirLista = (idClaseReal) => api.delete(`/turno/lista-espera/${idClaseReal}`)
 
-// Utilizado para testear
-export const createClass = () => api.post("/Clase");
+// Verificar si tiene cupon
+export const tieneCupon = () => api.get('/PagarSeniaHelper/cupon')
 
+// Reservar turno con cupon
+export const reservarTurnoCupon = (idClaseReal) => api.post(`/turno/reservar-cupon/${idClaseReal}`);
 
 // 1. OBTENER PROFESORES
 export const getProfesores = async () => {

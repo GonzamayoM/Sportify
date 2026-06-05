@@ -82,6 +82,13 @@ public class PagarSeniaRepo
         return await _context.SaveChangesAsync();
     }
 
+    public async Task SetClaseSeniada(int idClaseReal, int idUsuario)
+    {
+        await this._context.Anotados
+            .Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Cancelado && !a.Seniado)
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.Seniado, true));
+    }
+    
     // usado para ver si el usuario ya pago antes de hacer el onFail
     // retorna true si al menos una de las clases pasadas ya esta pagada
     public async Task<bool> isAlreadyPayed(List<int> clasesRealIds, int idUsuario)

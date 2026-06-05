@@ -2,13 +2,14 @@ import {useState, useEffect} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getProfesores, getClasesCronograma, eliminarClase } from '../services/apiService';
 import '../assets/styles/ListarClases.css';
+import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
 export default function ListarClases() {
     const [clasesCronograma, setClasesCronograma] = useState([]);
     const [mensaje , setMensaje]= useState('');
     const navigate= useNavigate();
     const [Profesores, setProfesores] = useState([]);
     const [mostrarCartel, setMostrarCartel] = useState(false); 
-const [claseABorrar, setClaseABorrar] = useState(null); 
+    const [claseABorrar, setClaseABorrar] = useState(null); 
 
     const CargarClases = async () => {
         try{
@@ -50,31 +51,17 @@ const [claseABorrar, setClaseABorrar] = useState(null);
     return (
         <div className='main2'>
             <section className='contenedor'>
-                {mostrarCartel && (
-             <div className="cartel-fondo-oscuro">
-                <div className="cartel-modal">
-                    <h3>¡Atención!</h3>
-                    <p>¿Estás seguro de que deseas eliminar esta clase?</p>
-            
-                 <div className="cartel-botones">
-                    <button 
-                        className="btn-cancelar" 
-                      onClick={() => {
-                         setMostrarCartel(false);
-                         setClaseABorrar(null);
-                         }}
-                         >
-                         Cancelar
-                     </button>
-                      <button 
-                           className="btn-confirmar" 
-                           onClick={handleEliminar}
-                       >
-                           Sí, eliminar
-                       </button>
-                      </div>
-                 </div>
-              </div>)}
+                {mostrarCartel && (<EstasSeguroComponent
+                    advertencia={"¿Estás seguro de que deseas eliminar esta clase?"}
+                    confirmar={"Sí, eliminar"}
+                    onCancelar={() => {
+                        setMostrarCartel(false);
+                        setClaseABorrar(null);
+                    }}
+                    onConfirmar={ () => {handleEliminar()}}
+                    />
+                )}
+                
                 {clasesCronograma.length == 0 ? (
                     <div className="mensaje-vacio">
                         <h1>No hay clases cargadas en este momento </h1>
