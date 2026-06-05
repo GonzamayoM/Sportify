@@ -39,3 +39,6 @@ sportify.client/sportify.client.esproj
 Sportify.Server/Sportify.Server.csproj
 /node_modules
 /Sportify.Server/Migrations
+Sportify.Server/wwwroot/uploads/planillas/8cc93f49-c904-4153-a504-002890cfa171.png
+Sportify.Server/wwwroot/uploads/planillas/9c7ce1d4-1777-442d-9cf5-a18cefc749cd.png
+/Sportify.Server/Migrations
