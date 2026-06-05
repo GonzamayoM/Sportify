@@ -53,18 +53,23 @@ export default function PagoConTarjetaPage() {
     // se recive data por state y se cheque si no esta vacia, en caso de que lo este, devuelve a la pagina de donde vino el user
     // si no esta vacia, osea fue pasado correctamente, replaceState lo borra del historial, asi al refrescar no se reemplazara automaticamente 
     useEffect(() => {
-        // Si faltan datos de pago, volvemos al origen guardado.
-        if (!data || data.monto == null || !data.selectedIds || data.operacion == null) {
-            clearPaymentTimeout();
-            void onFail();
-            return undefined;
+        
+        async function fail(){
+            // Si faltan datos de pago, volvemos al origen guardado.
+            if (!data || data.monto == null || !data.selectedIds || data.operacion == null) {
+                clearPaymentTimeout();
+                await onFail();
+                return undefined;
+            }
         }
+        fail();
+        
         const CheckForCupones = async () => {
-            if (data.operacion == 2 && (await getHasCupon()).data){
+            if (data?.operacion === 2 && (await getHasCupon()).data){
                 setError("Tienes cupones que gastar");
-                setTimeout(() => {
+                setTimeout(async () => {
                     clearPaymentTimeout();
-                    void onFail();    
+                    await onFail();    
                 }, 2000)
                 return undefined;
             }
@@ -120,17 +125,25 @@ export default function PagoConTarjetaPage() {
         }
         
         
-        window.addEventListener("beforeunload", handleCerrar);
+        async function addEvento(){
+            window.addEventListener("beforeunload", await handleCerrar);
+        }
+        
+        addEvento();
 
+        async function removeEvento(){
+            window.removeEventListener("beforeunload", await handleCerrar);
+        }
+        
         return () => {
-            window.removeEventListener("beforeunload", handleCerrar);
+            removeEvento();
         };
         
     }, []);
 
-    const handleCerrar = (e) => {
+    const handleCerrar = async (e) => {
         clearPaymentTimeout();
-        onFail();
+        await onFail();
         console.log("WCHO");
         e.preventDefault();
         e.returnValue = "";
@@ -147,21 +160,22 @@ export default function PagoConTarjetaPage() {
                 await onFailSeniaNormal(selectedIds);
             }
 
-            // vuelvo a la pagina origen 
-            returnToOriginPage();
         }catch(error){
             console.error("Error al notificar el fallo del pago:", error);
+        }finally {
+            // vuelvo a la pagina origen 
+            returnToOriginPage();
         }
     } ;
 
     const onTimeout = async () => {
         clearPaymentTimeout();
         // TODO: mostrar un mensaje y dejar un delay antes de sacarte
-        onFail();
+        await onFail();
     };
     const onClickVolver = async () => {
         clearPaymentTimeout();
-        onFail();
+        await onFail();
     };
 
     const onSuccess = async () => {
@@ -187,7 +201,7 @@ export default function PagoConTarjetaPage() {
             });
 
             setMensaje('pago realizado exitosamente');
-            window.removeEventListener("beforeunload", handleCerrar);
+            window.removeEventListener("beforeunload", await handleCerrar);
 
             sessionStorage.removeItem("paymentFrom");
 
