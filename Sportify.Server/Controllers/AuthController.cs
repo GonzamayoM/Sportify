@@ -147,9 +147,7 @@ namespace Sportify.Controllers
             {
                 UsuarioId = userAcreditado.Id,
                 Cupones = 0,
-                Penalizaciones = 0,
-                Recargo = false
-                
+                Penalizaciones = 0
             };
 
             _acreditadoRepo.agregarAcreditado(acreditacion); // Creo la acreditación con los datos iniciales y la agrego a la base de datos.
