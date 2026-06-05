@@ -74,7 +74,7 @@
 
 .proximas-lista-container{
     position: relative;
-    padding: 1rem;
+    padding: 1rem 1rem 2rem 1rem;
     height: 27rem;
     border-radius: 0 0 0.5rem 0.5rem;
 }
@@ -82,17 +82,24 @@
 .proximas-lista{
     display: flex;
     flex-direction: column;
+    overflow-y: overlay;
+    scroll-behavior: smooth;
+    height: 100%;
     margin: 0;
     padding: 0;
     row-gap: 0.5rem;
     border-radius: 0 0 0.5rem 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sportify-verde) var(--sportify-negro);
 }
 
 .proximas-item{
     position: relative;
+    scroll-snap-align: center;
     color: white;
     list-style: none;
     height: 2.6rem;
+    flex-shrink: 0;
     background-color: var(--sportify-negro-secundario);
     border-radius: 0.5rem 3.5rem 3.5rem 0.5rem;
     display: flex;
