@@ -8,5 +8,6 @@ public record ProximaClaseDto(
     int? Posicion,
     int IdAnotado,
     bool siguiente,
-    int IdClaseReal
+    int IdClaseReal,
+    double precio
 );
