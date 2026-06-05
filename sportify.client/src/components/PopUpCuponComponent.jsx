@@ -1,12 +1,9 @@
 ﻿import '../assets/styles/PopupComponent.css'
 import { createPortal } from 'react-dom'
-import { useLocation, useNavigate } from "react-router-dom";
 import {toast, Zoom} from 'react-toastify';
 import {reservarTurnoCupon} from "../services/apiService.jsx";
 
 export default function PopUpCuponComponent({open, onClose, id}) {
-    const location = useLocation();
-    const navigate = useNavigate();
     const portalRoot = document.getElementById('portal')
 
     if (!open || !portalRoot) return null
@@ -16,7 +13,7 @@ export default function PopUpCuponComponent({open, onClose, id}) {
             await reservarTurnoCupon(id);
             
             setTimeout(() => {
-                navigate("cronograma", {replace: true});
+                window.document.location.reload();
             }, 2000)
         }
         catch(error){
