@@ -36,7 +36,6 @@ const horasDisponibles = [
             setProfesores(datos); 
         } catch(error) {
             setMensaje('Error al cargar los profesores disponibles.');
-            return;
         }
        };
         cargarProfesores();
@@ -48,7 +47,6 @@ const horasDisponibles = [
             }
             catch(error){
                 setMensaje('Error al cargar los dias de la semana.');
-                return;
             }
         }
         cargarDias();
@@ -59,7 +57,6 @@ const horasDisponibles = [
             }
             catch(error){
                 setMensaje('Error al cargar las actividades disponibles.');
-                return;
             }
         }
         cargarActividades();
@@ -110,8 +107,7 @@ const horasDisponibles = [
             }, 2000);
             }
             catch (error) {
-                setMensaje("Error por profesor no disponiblr en la fecha");
-                return;
+                setMensaje("Error por profesor no disponible en la fecha");
             }} 
             CargarClase();  
     }
