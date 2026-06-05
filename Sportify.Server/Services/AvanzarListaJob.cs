@@ -28,7 +28,7 @@ public class AvanzarListaJob : IJob
                 context.JobDetail.JobDataMap.GetInt("idUsuario"));
 
             if (idUsuario != null)
-                _servicio.Execute((int) idUsuario, idClaseReal);
+                await _servicio.Execute((int) idUsuario, idClaseReal);
 
         }
         catch (Exception e)
