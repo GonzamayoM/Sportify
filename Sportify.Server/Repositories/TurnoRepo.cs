@@ -234,8 +234,9 @@ public class TurnoRepo
         }
 
     }
-
-    public async Task<bool> ConfirmarUsuario(int idClaseReal, int idUsuario)
+    
+    // Super al pedo
+    /*public async Task<bool> ConfirmarUsuario(int idClaseReal, int idUsuario)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
@@ -269,12 +270,13 @@ public class TurnoRepo
             throw;
         }
 
-    }
+    }*/
     
     // Llamado cuando se sale de la lista el usuario q estaba en la posicion siguiente y cuando se cancela el turno.
     // No se guarda en el metodo ya que depende respectivamente de cada transaccion
     public async Task<int?> AvanzarLista(int idClaseReal)
     {
+        Console.WriteLine("ENTREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE");
         // Obtenemos la posicion actual
         int pos = await _claseRepo.GetPosicionSiguiente(idClaseReal);
         
@@ -320,7 +322,8 @@ public class TurnoRepo
                 
                 , a.Id,
                 _context.ClaseReales.Any(c => c.Id == a.ClaseRealId && c.SigListaPos == a.Posicion),
-                a.Clase.Id))
+                a.Clase.Id,
+                a.Clase.Precio))
             .ToArrayAsync();
     }
     
