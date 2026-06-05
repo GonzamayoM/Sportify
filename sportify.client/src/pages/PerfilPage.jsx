@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom"
 import { toast } from 'react-toastify';
 import { getPerfilUsuario, putEditarNombreApellido, putEditarContrasenia, putEditarPlanilla, getHistorial, getClasesFaltadasRecargo} from "../services/apiService";
+
 import '../assets/styles/PerfilPage.css';
 // Componente a implementar
 import ModalEditarPerfil from "../components/ModalEditarPerfil.jsx";
@@ -401,13 +402,13 @@ export default function PerfilPage() {
                         {
                             esPdf ? (
                                 <iframe
-                                    src={`http://localhost:8000${usuario.planilla}`}
+                                    src={`${backendBaseUrl}${usuario.planilla}`}
                                     width="100%"
                                     height="600px"
                                 />
                             ) : (
                                 <img
-                                    src={`http://localhost:8000${usuario.planilla}`}
+                                    src={`${backendBaseUrl}${usuario.planilla}`}
                                     alt="Planilla médica"
                                     className="planilla-img"
                                 />

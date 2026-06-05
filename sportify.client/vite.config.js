@@ -15,12 +15,13 @@ const baseFolder =
 const certificateName = "sportify.client";
 const certFilePath = path.join(baseFolder, `${certificateName}.pem`);
 const keyFilePath = path.join(baseFolder, `${certificateName}.key`);
+const useHttps = env.VITE_HTTPS === 'true' || env.HTTPS === 'true';
 
 if (!fs.existsSync(baseFolder)) {
     fs.mkdirSync(baseFolder, { recursive: true });
 }
 
-if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
+if (useHttps && (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath))) {
     if (0 !== child_process.spawnSync('dotnet', [
         'dev-certs',
         'https',
@@ -35,7 +36,7 @@ if (!fs.existsSync(certFilePath) || !fs.existsSync(keyFilePath)) {
 }
 
 const target = env.ASPNETCORE_HTTPS_PORT ? `https://localhost:${env.ASPNETCORE_HTTPS_PORT}` :
-    env.ASPNETCORE_URLS ? env.ASPNETCORE_URLS.split(';')[0] : 'https://localhost:7243';
+    env.ASPNETCORE_URLS ? env.ASPNETCORE_URLS.split(';')[0] : 'http://localhost:8000';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -46,16 +47,28 @@ export default defineConfig({
         }
     },
     server: {
+        host: true,
+        strictPort: true,
         proxy: {
+            '^/api': {
+                target,
+                secure: false
+                ,rewrite: (proxyPath) => proxyPath.replace(/^\/api/, '')
+            },
             '^/weatherforecast': {
                 target,
                 secure: false
             }
         },
         port: parseInt(env.DEV_SERVER_PORT || '50199'),
-        https: {
-            key: fs.readFileSync(keyFilePath),
-            cert: fs.readFileSync(certFilePath),
-        }
+        allowedHosts: true,
+        ...(useHttps
+            ? {
+                https: {
+                    key: fs.readFileSync(keyFilePath),
+                    cert: fs.readFileSync(certFilePath),
+                }
+            }
+            : {})
     }
 })

@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const apiBaseUrl = "/api";
+
 export const api = axios.create({
-  baseURL: "http://localhost:8000", // Direccion del backend
+  baseURL: apiBaseUrl,
   headers: {
     "Content-Type": "application/json",
   },
@@ -41,7 +43,7 @@ api.interceptors.response.use(
           // Llamamos al backend para pedir nuevos tokens. 
           // IMPORTANTE: Usamos 'axios' directo y NO 'api' para que no use el interceptor viejo y cause conflicto.
           // Post al endponint del back mandándole el refreshToken viejo para pedir tokens nuevos
-          const response = await axios.post('https://localhost:7124/api/auth/refresh-user', {
+          const response = await axios.post(`${apiBaseUrl}/auth/refresh-user`, {
             refreshToken: refreshToken
           });
 
