@@ -25,10 +25,6 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
 
                 const data = await getClaseReal(claseId);
                 setClase(data);
-
-
-                let cupon = await tieneCupon();
-                setHasCupon(cupon.data)
                 
             } catch (error) {
                 console.error("Error al cargar los detalles del cartel");
@@ -105,6 +101,19 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             </div>
         );
     }
+    
+    async function handleBoton(){
+        try{
+            let cupon = await tieneCupon();
+            setHasCupon(cupon.data)
+            setIsOpen(true)
+        }
+        catch(error){
+            console.log(error.response.data);
+            setMensaje("Hubo un problema al recuperar tu cupón: " + error.response.data);
+            setMostrarmen(true);
+        }
+    }
 
     if (!clase) return null;
 
@@ -129,7 +138,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                                 <button className='boton-espera' onClick={() => handleLista()}>Entrar Lista De Espera</button>
                             )
                             :
-                            ( <button className='boton-reservar' onClick={() => setIsOpen(true)}>Reservar Turno</button>)
+                            ( <button className='boton-reservar' onClick={() => handleBoton()}>Reservar Turno</button>)
                     )
                 }
             </div>
