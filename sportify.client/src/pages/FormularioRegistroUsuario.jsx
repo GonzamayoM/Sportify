@@ -45,6 +45,7 @@ const FormularioRegistroUsuario = () => {
 
     //Para manejar los cambios en los campos del formulario.
     const handleChange = (e) => {
+        console.log(e.target.value);
         setFormData({
             ...formData,
             [e.target.name]: e.target.value,
@@ -304,8 +305,8 @@ const FormularioRegistroUsuario = () => {
                         onChange={handleChange}
                     >
                         <option value="">Seleccioná un género</option>
-                        <option value="0">Masculino</option> {/* Mapea a Genero.masculino */}
-                        <option value="1">Femenino</option>  {/* Mapea a Genero.femenino */}
+                        <option value="1">Masculino</option> {/* Mapea a Genero.masculino */}
+                        <option value="0">Femenino</option>  {/* Mapea a Genero.femenino */}
                         <option value="2">Otro</option>      {/* Mapea a Genero.otro */}
                     </select>
                 </div>
