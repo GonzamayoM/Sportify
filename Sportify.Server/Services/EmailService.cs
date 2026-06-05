@@ -38,7 +38,6 @@ public class EmailService
 
         using var smtp = new SmtpClient();
 
-        Console.WriteLine("Conectando..."); 
          
         await smtp.ConnectAsync(
             _configuration["EmailSettings:SmtpHost"],
@@ -46,18 +45,15 @@ public class EmailService
             MailKit.Security.SecureSocketOptions.StartTls
         ); // El 587 es el puerto estándar para envío de mails.
 
-        Console.WriteLine("Conectado");
 
         await smtp.AuthenticateAsync(
             _configuration["EmailSettings:SenderEmail"],
             _configuration["EmailSettings:SenderPassword"]
         ); // Se autentica con uestro email y contra para poder mandar el mail.
 
-        Console.WriteLine("Autenticado");
 
         await smtp.SendAsync(email); // Manda el mail
 
-        Console.WriteLine("Mail enviado");
 
         await smtp.DisconnectAsync(true); // Cierra la conexión.
     }
@@ -85,7 +81,6 @@ public class EmailService
 
             using var smtp = new SmtpClient();
 
-            Console.WriteLine("Conectando..."); 
              
             await smtp.ConnectAsync(
                 _configuration["EmailSettings:SmtpHost"],
@@ -93,18 +88,15 @@ public class EmailService
                 MailKit.Security.SecureSocketOptions.StartTls
             ); // El 587 es el puerto estándar para envío de mails.
 
-            Console.WriteLine("Conectado");
 
             await smtp.AuthenticateAsync(
                 _configuration["EmailSettings:SenderEmail"],
                 _configuration["EmailSettings:SenderPassword"]
             ); // Se autentica con uestro email y contra para poder mandar el mail.
 
-            Console.WriteLine("Autenticado");
 
             await smtp.SendAsync(email); // Manda el mail
 
-            Console.WriteLine("Mail enviado");
 
             await smtp.DisconnectAsync(true); // Cierra la conexión.
         }
@@ -132,7 +124,6 @@ public class EmailService
 
             using var smtp = new SmtpClient();
 
-            Console.WriteLine("Conectando..."); 
              
             await smtp.ConnectAsync(
                 _configuration["EmailSettings:SmtpHost"],
@@ -140,22 +131,53 @@ public class EmailService
                 MailKit.Security.SecureSocketOptions.StartTls
             ); // El 587 es el puerto estándar para envío de mails.
 
-            Console.WriteLine("Conectado");
 
             await smtp.AuthenticateAsync(
                 _configuration["EmailSettings:SenderEmail"],
                 _configuration["EmailSettings:SenderPassword"]
             ); // Se autentica con uestro email y contra para poder mandar el mail.
 
-            Console.WriteLine("Autenticado");
 
             await smtp.SendAsync(email); // Manda el mail
 
-            Console.WriteLine("Mail enviado");
 
             await smtp.DisconnectAsync(true); // Cierra la conexión.
         }
 
+    public async Task MandarMensajeTurnoReservado(string toEmail, string nombre, string apellido, ClaseReal clase)
+    {
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
+        email.To.Add(MailboxAddress.Parse(toEmail)); 
+        email.Subject = "Te has inscripto correctamente a la clase "+clase.NombreActividad+"!";
+
+        var bodyBuilder = new BodyBuilder();
+        var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+        var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+        image.ContentId = MimeUtils.GenerateMessageId();
+
+        
+        bodyBuilder.HtmlBody = $@"
+            <h1>Hola {nombre} {apellido}!</h1>
+            <p>Te has inscripto a la clase {clase.NombreActividad} del dia {clase.Fecha}.</p>
+            <p>Este mensaje es automatico. Por favor no responder.</p>
+            <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
+        ";
+
+        email.Body = bodyBuilder.ToMessageBody();
+
+        using var smtp = new SmtpClient();
+        
+        await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, MailKit.Security.SecureSocketOptions.StartTls); 
+        
+        await smtp.AuthenticateAsync(_configuration["EmailSettings:SenderEmail"], _configuration["EmailSettings:SenderPassword"]);
+        
+        await smtp.SendAsync(email);
+        
+        await smtp.DisconnectAsync(true);
+        
+    }
+    
     public async Task MandarMensajeConfirmarLista(string toEmail, string nombre, string apellido, String actividad, DateTime fecha)
     {
         var email = new MimeMessage();
@@ -304,7 +326,7 @@ public class EmailService
             await smtp.DisconnectAsync(true); // Cierra la conexión.
         }
 
-        public async Task MandarMensajePagoSeniaCorrecto(string toEmail, string nombre, string apellido, List<ClaseReal> clases)
+    public async Task MandarMensajePagoSeniaCorrecto(string toEmail, string nombre, string apellido, List<ClaseReal> clases)
     {
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
