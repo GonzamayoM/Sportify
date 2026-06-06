@@ -116,8 +116,8 @@ public class PagarRestoPaymentService
 
     }
 
-    public bool GetRecargo(int userId)
+    public bool GetRecargo(int userId, int claseId)
     {
-        return _pagarRestoRepo.GetRecargo(userId);
+        return _pagarRestoRepo.GetRecargo(userId, claseId);
     }
 }

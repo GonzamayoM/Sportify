@@ -15,7 +15,7 @@ public class PagarConTarjetaRepo
     public int GetIdTarjeta(PagoTarjetaDto dto)
     {
         int id = _context.Tarjetas.Where(t => t.NroTarjeta == dto.CardNumber &&
-                                        t.Cvv == dto.Cvv && 
+                                        t.Cvv == dto.Cvv &&
                                         t.ExpMonth == dto.ExpMonth &&
                                         t.ExpYear == dto.ExpYear)
                                     .Select(t => t.Id)
@@ -25,8 +25,8 @@ public class PagarConTarjetaRepo
 
     public double GetFondosTarjeta(int id)
     {
-        double fondos = _context.Tarjetas.Where(t=>t.Id == id)
-                                            .Select(t=>t.MontoDisponible)
+        double fondos = _context.Tarjetas.Where(t => t.Id == id)
+                                            .Select(t => t.MontoDisponible)
                                             .FirstOrDefault();
 
         return fondos;
@@ -50,5 +50,14 @@ public class PagarConTarjetaRepo
 
         tarjeta!.MontoDisponible -= dto.Monto;
         _context.SaveChanges();
+    }
+    
+    public bool TarjetaExpirada(int id)
+    {
+        var tarjeta = _context.Tarjetas.FirstOrDefault(t => t.Id == id);
+        if (tarjeta == null) throw new Exception("Tarjeta no encontrada");
+        
+        DateTime fechaExpiracion = new DateTime(tarjeta.ExpYear, tarjeta.ExpMonth, 1).AddMonths(1).AddDays(-1);
+        return DateTime.Now > fechaExpiracion;
     }
 }

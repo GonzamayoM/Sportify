@@ -4,6 +4,7 @@ using Sportify.Server.Repositories;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
 using Sportify.Server.Services;
+using System.ComponentModel.DataAnnotations;
 
 namespace Sportify.Server.Controllers;
 
@@ -221,41 +222,49 @@ public class ClaseController : ControllerBase
     [HttpPut("eliminar")]
     public IActionResult EliminarClase([FromBody]int id)
     {
-        try {
-        ClaseCronograma clase = _claseRepo.ObtenerClaseCronogramaPorId(id);
-        if (clase == null)
+        try
         {
-            return NotFound(new { mensaje = "No se encontró la clase a eliminar." });
-        }
-         List<ClaseReal> clasesreales=  _claseRepo.getClasesReales(clase.Id);
-         foreach (ClaseReal clasere in clasesreales)
+            ClaseCronograma clase = _claseRepo.ObtenerClaseCronogramaPorId(id);
+            if (clase == null)
             {
-                List<int> usuarios= _anotadosRepo.getInscriptos(clasere.Id);
+                return NotFound(new { mensaje = "No se encontró la clase a eliminar." });
+            }
+            List<ClaseReal> clasesreales = _claseRepo.getClasesReales(clase.Id);
+            foreach (ClaseReal clasere in clasesreales)
+            {
+                List<int> usuarios = _anotadosRepo.getInscriptos(clasere.Id);
                 foreach (int idu in usuarios)
                 {
-                    Usuario usuario= _usuariorepo.getUsuario(idu);
+                    Usuario usuario = _usuariorepo.getUsuario(idu);
                     if (usuario != null)
                     {
-                        try{_email.mandarMensajeClaseEliminada(usuario.Email,usuario.Nombre,usuario.Apellido,clase.NombreActividad);}
-                        catch(Exception ex)
+                        try { _email.mandarMensajeClaseEliminada(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad); }
+                        catch (Exception ex)
                         {
                             Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
                         }
                     }
                 }
-                 usuarios= _anotadosRepo.getSeniados(clasere.Id);
+                usuarios = _anotadosRepo.getSeniados(clasere.Id);
+                Console.WriteLine($"llegueeeee");
                 foreach (int idu in usuarios)
+            
                 {
-                     _usuariorepo.agregarCupones(idu);
-                       
+                    Console.WriteLine(idu);
+                    _usuariorepo.agregarCupones(idu);
+                    Console.WriteLine("VAAAAAAAAAAAAAAAAAAAAAAADLOSLD");
+                    _anotadosRepo.cancelarTurno(idu, clasere.Id);
+
                 }
+                Console.WriteLine("wachoooooo");
             }
-        _claseRepo.EliminarClaseCronograma(id);
-        return Ok(new { mensaje = "Clase eliminada exitosamente" });
+            _claseRepo.EliminarClaseCronograma(id);
+            return Ok(new { mensaje = "Clase eliminada exitosamente" });
         }
         catch (Exception ex)
         {
-            return BadRequest(new {mensaje = ex.Message});
+            Console.WriteLine(ex.Message);
+            return BadRequest(new { mensaje = ex.Message });
         }
     }
 
@@ -321,7 +330,8 @@ public class ClaseController : ControllerBase
         return Ok(new { mensaje = "Clase cancelada exitosamente" });}
         catch (Exception ex)
         {
-            return BadRequest(new {mensaje = ex.Message});
+            Console.WriteLine(ex.Message);
+            return BadRequest(new { mensaje = ex.Message });
         }
     }
     
@@ -349,19 +359,23 @@ public class ClaseController : ControllerBase
                 nuevaClase.Inscriptos = clases[posicion].Inscriptos;
                 if (clases.Count > posicion && clases[posicion].Cancelado != true){
                     nuevaClase.Id = clases[posicion].Id;
-                    
-                    if (clases[posicion].Cupo < nuevaClase.Cupo){
-                        
-                        List<Anotado> cantidadInscriptos = _turnoRepo.TieneListadeespera(nuevaClase.Id);
-                        
-                        if(cantidadInscriptos.Count > 0) {
-                            int posusuarioEspera =0;
-                            for(int i= 0; (i < cantidadInscriptos.Count)&& (i < (nuevaClase.Cupo-clases[posicion].Cupo)); i++) {
-                                await _avanzarListaEsperaService.Execute(nuevaClase.Id,cantidadInscriptos[posusuarioEspera].UsuarioId);
-                                nuevaClase.Inscriptos++;
-                                posusuarioEspera++;
+
+                        if (clases[posicion].Cupo < nuevaClase.Cupo)
+                        {
+
+                            List<Anotado> cantidadInscriptos = _turnoRepo.TieneListadeespera(nuevaClase.Id);
+
+                            if (cantidadInscriptos.Count > 0)
+                            {
+                                int posusuarioEspera = 0;
+                                for (int i = 0; (i < cantidadInscriptos.Count) && (i < (nuevaClase.Cupo - clases[posicion].Cupo)); i++)
+                                {
+                                    await _avanzarListaEsperaService.Execute(nuevaClase.Id, cantidadInscriptos[posusuarioEspera].UsuarioId);
+                                    _anotadosRepo.cancelarTurno(cantidadInscriptos[posusuarioEspera].UsuarioId, nuevaClase.Id);
+                                    nuevaClase.Inscriptos++;
+                                    posusuarioEspera++;
+                                }
                             }
-                        }
                     }
                     _claseRepo.EditarClaseReal(nuevaClase);
                 }
@@ -431,7 +445,7 @@ public class ClaseController : ControllerBase
         }
     }
     [HttpGet("clasesReales")]
-    public ActionResult<List<ClaseReal>> getClasesReales([FromBody] int id)
+    public ActionResult<List<ClaseReal>> getClasesReales([FromQuery] int id)
     {
         try {
         return Ok(_claseRepo.getClasesReales(id));
@@ -442,9 +456,22 @@ public class ClaseController : ControllerBase
         }
     } 
      [HttpGet("getAnotados")]
-    public ActionResult<List<int>> getAnotados([FromBody] int id)
+    public ActionResult<List<int>> getAnotados([FromQuery] int id)
     {
-       return _anotadosRepo.getInscriptos(id);
+        List<ClaseReal> clases= _claseRepo.getClasesReales(id);
+        int max = 0;
+        List<int> list = new List<int>();
+        foreach (ClaseReal clase in clases)
+        {
+            List<int> aux = _anotadosRepo.getInscriptos(clase.Id);
+            if (aux.Count() > max)
+            {
+                max = aux.Count();
+                list = aux;
+            }
+
+        }
+        return list;
     }
 
 }

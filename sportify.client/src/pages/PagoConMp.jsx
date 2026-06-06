@@ -21,7 +21,7 @@ export default function PagoConMpPage (){
     const op = data?.operacion ?? sessionStorage.getItem("paymentOp");
     const selectedIds = data?.selectedIds ?? sessionStorage.getItem("paymentSelectedIds");
 
-    const timeLimit = 500000; // 5 segundos 
+    const timeLimit = 300000; // 5 segundos 
     const timeoutIdRef = useRef(null);
     const statusPollingIdRef = useRef(null);
 
@@ -272,7 +272,7 @@ export default function PagoConMpPage (){
                 onSubmit={onSubmit}
                 onError={onError}
             />
-            <button className='boton-secundario' onClick={onClickVolver}>Cancelar Pago</button>
+            <button className='boton-secundario' onClick={onClickVolver}>Volver</button>
         </>
     );
 } 

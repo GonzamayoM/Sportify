@@ -29,8 +29,8 @@ public class UsuarioRepo
     }
     public void agregarCupones(int id)
     {
-        Acreditacion user = _context.Acreditaciones.FirstOrDefault(u => u.Id == id);
-        user.Cupones += 1;
+        Acreditacion user = _context.Acreditaciones.FirstOrDefault(u => u.UsuarioId == id);
+        user.Cupones ++;
         _context.SaveChanges();
     }
 }

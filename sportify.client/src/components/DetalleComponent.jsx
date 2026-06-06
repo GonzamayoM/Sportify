@@ -154,7 +154,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                     open={isOpen}
                     onClose={() => setIsOpen(false)}
                     onPay={() => handleReservar()}
-                    monto={clase.precio}
+                    monto={clase.precio/2}
                     operacion={2}
                     selectedIds={clasesreales.length > 0 ? clasesreales : [clase.id]}
                     pagoTodo={1}

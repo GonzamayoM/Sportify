@@ -9,6 +9,7 @@ import '../assets/styles/PagarConTarjetaPage.css'
 import '../assets/styles/PagarRestoPage.css'
 
 
+
 export default function PagoConTarjetaPage() {
     
     const [tarjeta, setTarjeta] = useState({
@@ -28,7 +29,7 @@ export default function PagoConTarjetaPage() {
     const from = data?.from ?? sessionStorage.getItem("paymentFrom");
     const op = data?.operacion ?? sessionStorage.getItem("paymentOp");
     const selectedIds = data?.selectedIds ?? sessionStorage.getItem("paymentSelectedIds");
-    const timeLimit = 50000; // 5 segundos 
+    const timeLimit = 300000; // 5 segundos 
     // IMPORTANTE: tienen que guardar en session storage "paymentFrom" con la direccion de donde viene el pago
     
     const currentYear = new Date().getFullYear();

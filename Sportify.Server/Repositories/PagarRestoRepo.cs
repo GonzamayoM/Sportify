@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
 using Sportify.Server.Models;
@@ -70,12 +71,13 @@ public class PagarRestoRepo
         return await _context.SaveChangesAsync();
     }
 
-    public bool GetRecargo(int userId)
+    public bool GetRecargo(int userId, int claseId)
     {
+        Console.WriteLine("LLEGUE PORFAVOE");
         // ¿HAY UNA SOLA ACREDITACION POR USER (uso singleOrDefault porque supongo que si))?
-        var recargo = _context.Anotados.Where(a => a.UsuarioId == userId)
-                                                .Select(a => a.Recargo)
-                                                .SingleOrDefault();
+        var recargo = _context.Anotados.Any(a => a.ClaseRealId == claseId && a.UsuarioId == userId && a.Recargo);
+
+        Console.WriteLine("LLEGUE PORFAVOEe2e2ee2e2e2");
         return recargo;
     }
 }

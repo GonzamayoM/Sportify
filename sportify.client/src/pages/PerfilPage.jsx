@@ -16,6 +16,8 @@ import { formatearFecha } from "../utils/FormatearFecha";
 import { BsPerson, BsEye, BsPencilSquare, BsLock, BsWallet2, BsFileEarmarkArrowUp } from "react-icons/bs";
 import { FaFileMedical } from "react-icons/fa6";
 
+const backendBaseUrl = "http://localhost:8000";
+
 export default function PerfilPage() {
 
     const navigate = useNavigate();

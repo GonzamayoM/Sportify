@@ -120,12 +120,86 @@ namespace Sportify.Controllers
                 Rol = Rol.usuario
             };
 
+            //Hardcodeo un usuario normal, dos profesores y un admin para mostrar en la demo del 5/6.
+            Usuario defaultUser = new Usuario
+            {
+                UserName = "defaultUser@gmail.com",
+                Email = "defaultUser@gmail.com",
+                Nombre = "default",
+                Apellido = "user",
+                Planilla = planillaUrl,
+                Nacimiento = request.Nacimiento,
+                Genero = request.Genero,
+                Rol = Rol.usuario
+            };
+
+            Usuario cancelacionesUser = new Usuario
+            {
+                UserName = "cancelacionesUser@gmail.com",
+                Email = "cancelacionesUser@gmail.com",
+                Nombre = "cancelacion",
+                Apellido = "user",
+                Planilla = planillaUrl,
+                Nacimiento = request.Nacimiento,
+                Genero = request.Genero,
+                Rol = Rol.usuario
+            };
+
+            Usuario profesor1 = new Usuario
+            {
+                UserName = "profesor1Sportify@gmail.com",
+                Email = "profesor1Sportify@gmail.com",
+                Nombre = "profesor",
+                Apellido = "uno",
+                Planilla = planillaUrl,
+                Nacimiento = request.Nacimiento,
+                Genero = request.Genero,
+                Rol = Rol.profe
+            };
+
+            Usuario profesor2 = new Usuario
+            {
+                UserName = "profesor2Sportify@gmail.com",
+                Email = "profesor2Sportify@gmail.com",
+                Nombre = "profesor",
+                Apellido = "dos",
+                Planilla = planillaUrl,
+                Nacimiento = request.Nacimiento,
+                Genero = request.Genero,
+                Rol = Rol.profe
+            };
+
+            Usuario admin = new Usuario
+            {
+                UserName = "adminSportify@gmail.com",
+                Email = "adminSportify@gmail.com",
+                Nombre = "admin",
+                Apellido = "sportify",
+                Planilla = planillaUrl,
+                Nacimiento = request.Nacimiento,
+                Genero = request.Genero,
+                Rol = Rol.admin
+            };
+
             /* Qué pasa acá con la contraseña en cuanto al hash? -> 
                 ASP.NETIdentity corre el texto plano a través de un algoritmo de hash (PBKDF2 por default). Y el resultado no es la contra, sino un 'fingertip' de la misma.
                 Es 'de un solo camino', no podés revertirlo para obtener la contra original. Y es distinto cada vez, incluso para la misma password (por el random mix de salt -> esto solo sucede en el registro, para el login el salt NO se genera de nuevo, se extrae del hash guardado). 
                 La única manera de 'chequear' una contraseña es hashear el intento (en login) y comparar el resultado con el hash guardado. Si coinciden -> contraseña correcta. Nunca vez la original. Esto último lo hace CheckPasswordAsync
             */
             var result = await _userManager.CreateAsync(newUser, request.Contrasenia);
+
+            //profes hardcodeados:
+            var result2 = await _userManager.CreateAsync(profesor1, request.Contrasenia);
+            var result3 = await _userManager.CreateAsync(profesor2, request.Contrasenia);
+
+            //admin hardcodeado:
+            var result4 = await _userManager.CreateAsync(admin, request.Contrasenia);
+
+            //otro usuario hardcodeado: 
+            var result5 = await _userManager.CreateAsync(defaultUser, request.Contrasenia);
+            var result7 = await _userManager.CreateAsync(cancelacionesUser, request.Contrasenia);
+
+
 
             if (!result.Succeeded) // Si algo salió mal retorno error.
             {
@@ -142,7 +216,6 @@ namespace Sportify.Controllers
             }
             
             Usuario userAcreditado = await _userManager.FindByEmailAsync(newUser.Email); // Busco al usuario recién creado para obtener su Id y crear la acreditación.
-
             var acreditacion = new Acreditacion
             {
                 UsuarioId = userAcreditado.Id,
@@ -150,8 +223,29 @@ namespace Sportify.Controllers
                 Penalizaciones = 0
 
             };
-
             _acreditadoRepo.agregarAcreditado(acreditacion); // Creo la acreditación con los datos iniciales y la agrego a la base de datos.
+
+            // hardcodeo las acrditaciones de los users hardcodeados.
+            // ----------------------------------------------------------------------------------------------------------
+            Usuario userAcreditado2 = await _userManager.FindByEmailAsync(defaultUser.Email); 
+            var acreditacion2 = new Acreditacion
+            {
+                UsuarioId = userAcreditado2.Id,
+                Cupones = 0,
+                Penalizaciones = 0,                
+            };
+            _acreditadoRepo.agregarAcreditado(acreditacion2); 
+
+            Usuario userAcreditado4 = await _userManager.FindByEmailAsync(cancelacionesUser.Email); 
+            var acreditacion4 = new Acreditacion
+            {
+                UsuarioId = userAcreditado4.Id,
+                Cupones = 0,
+                Penalizaciones = 3,                
+            };
+            _acreditadoRepo.agregarAcreditado(acreditacion4);
+
+            //----------------------------------------------------------------------------------------------------------
 
 
             return Created(nameof(Register), new { message = "Usuario registrado exitosamente." });

@@ -118,15 +118,17 @@ public class PagarRestoHelperController : ControllerBase
             // no existen los descuentos no? al menos no estan en la base de datos
             //bool descuento = _pagarRestoRepo.GetDescuento();
 
+            Console.WriteLine("LLEGUE ACA WATFGWOJO333333333333333333333333333333W");
             // obtiene si el usuario tiene recargo o no 
-            bool recargo = _pagarRestoPaymentService.GetRecargo(user.Id);
+            //bool recargo = _pagarRestoPaymentService.GetRecargo(user.Id);
 
-            if (recargo) precio += precio * recargoPorcentaje;
+            Console.WriteLine("LLEGUE ACA WATFGWOJOW");
+            if (false) precio += precio * recargoPorcentaje;
 
             return Ok(precio);
         } catch (Exception e)
         {
-            Console.WriteLine(e);
+            Console.WriteLine("GRANEROROR "+e.Message);
             return StatusCode(500, new { message = e.Message });
         }
     }

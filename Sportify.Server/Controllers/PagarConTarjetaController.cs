@@ -44,6 +44,9 @@ public class PagarConTarjetaController : ControllerBase
             double fondos = _pagarConTarjetaRepo.GetFondosTarjeta(idTarjeta);
             if (fondos < dto.Monto) return BadRequest(new { message = "Fondos insuficientes en la tarjeta de credito" });
 
+            // chequea que la tarjeta no haya expirado
+            if (_pagarConTarjetaRepo.TarjetaExpirada(idTarjeta)) return BadRequest(new { message = "La tarjeta de credito ha expirado" });
+
             return Ok(new { message = "Pago realizado con exito" });
         } catch (Exception e)
         {

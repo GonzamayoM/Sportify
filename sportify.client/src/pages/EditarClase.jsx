@@ -51,10 +51,12 @@ export default function EditarClase() {
 
         cargarTodo();
     }, [id]);
+
     const cargarAnotados = async () => {
-        try{const datosAnotados= await getAnotados();
+        try{const datosAnotados= await getAnotados(Clase.id);
 
             setAnotados(datosAnotados);
+            return datosAnotados;
         }
         catch(error){
             setMensaje('Error en cargar anotados');
@@ -74,7 +76,7 @@ export default function EditarClase() {
 
     const handleEditarclase = async (e) => {
         e.preventDefault();
-        cargarAnotados();
+        const inscriptosActuales = await cargarAnotados();
     
         if (!Clase.nombreActividad || !Clase.descripcion || !Clase.dia || !Clase.hora || !Clase.usuarioId) {
             setMensaje('Por favor, complete todos los campos.');
@@ -88,8 +90,8 @@ export default function EditarClase() {
             setMensaje('El cupo no puede ser negativo ni cero.');
             return;
         }
-        if (Clase.cupo < anotados.length ){
-            setMensaje('El cupo no puede ser menor a los anotados : ' + anotados.length);
+        if (Clase.cupo < + inscriptosActuales.length ){
+            setMensaje('El cupo no puede ser menor a los anotados : ' + + inscriptosActuales.length);
             return;
         }
 
@@ -142,7 +144,7 @@ export default function EditarClase() {
                 </article>
 
                 <article className='descripcion'>   
-                    <input type="text" placeholder="Descripción" value={Clase.descripcion} name="descripcion" />
+                    <input type="text" placeholder="Descripción" value={Clase.descripcion} onChange={handleactualizar} name="descripcion" />
                 </article> 
 
                 <article className='precio'>
