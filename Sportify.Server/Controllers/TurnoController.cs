@@ -75,7 +75,7 @@ public class TurnoController : ControllerBase
     }*/
     
     [HttpPost("reservar/{idClaseReal}")]
-    public async Task<IActionResult> ReservarTurno([FromRoute] int idClaseReal)
+    public async Task<IActionResult> ReservarTurnoIndividual([FromRoute] int idClaseReal)
     {
         try
         {
@@ -87,6 +87,10 @@ public class TurnoController : ControllerBase
             // Verifico que ya no haya ocurrido la clase
             if (await _claseRepo.VencioClase(idClaseReal))
                 return BadRequest("Clase ya cerrada");
+            
+            // Verifico que la clase no sea mas de 7 dias
+            if (await _claseRepo.IsClaseWeek(idClaseReal))
+                return BadRequest("La clase aun no esta disponible para inscribirse");
             
             Usuario user = await _userManager.GetUserAsync(User);
             

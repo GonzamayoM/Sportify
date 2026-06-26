@@ -87,6 +87,11 @@ public class ClaseRepo
         return ! await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha > DateTime.Now);
     }
     
+    public async Task<bool> IsClaseWeek(int idClaseReal)
+    {
+        return ! await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha < DateTime.Now.AddDays(7));
+    }
+    
     // Utilizado unicamente cuando alguien que esta en la primera posicion de la lista de espera sale
     // y no hay nadie mas adelante. Y cuando se cancela un turno y no hay nadie en la lista de espera
     // Usaar bajo una transaccion
