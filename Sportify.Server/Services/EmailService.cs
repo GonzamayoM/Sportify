@@ -194,7 +194,6 @@ public class EmailService
         bodyBuilder.HtmlBody = $@"
             <h1>Hola {nombre} {apellido}!</h1>
             <p>¡Puedes reservar la clase de {actividad} del dia {fecha}!</p>
-            <p>Tienes 24hs para confirmar o de lo contrario saldras de la lista de espera!</p>
             <p>Este mensaje es automatico. Por favor no responder.</p>
             <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
         ";
