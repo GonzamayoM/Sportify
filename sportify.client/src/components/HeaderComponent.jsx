@@ -15,10 +15,10 @@ function Header(){
 		if (rol === "usuario")
 			return(<>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/perfil"}>
-					Ver Perfil
+					Perfil
 				</NavLink>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/cronograma"}>
-					Ver Cronograma
+					Clases
 				</NavLink>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
 					Cerrar Sesion
