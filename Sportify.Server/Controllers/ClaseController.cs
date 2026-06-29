@@ -5,6 +5,8 @@ using Sportify.Server.Models;
 using Sportify.Server.Enums;
 using Sportify.Server.Services;
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks.Dataflow;
 
 namespace Sportify.Server.Controllers;
 
@@ -150,6 +152,17 @@ public class ClaseController : ControllerBase
         {
             return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
         }
+        List<ClaseCronograma> clasescrono = _claseRepo.ClasesCronogramaActivas();
+        clasescrono= clasescrono.Where(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora).ToList();
+        if (clasescrono.Count() > 0)
+            {
+                int cupos=0;
+                clasescrono.ForEach(c => cupos+=c.Cupo );
+                if ((cupos + claseCronograma.Cupo) > 30)
+                {
+                    return BadRequest(new { mensaje = "el cupo ingresado supera el limite del gimnasio, cupo permitido : "+(30-(cupos))});
+                }
+            }
          _claseRepo.AgregarClaseCronograma(claseCronograma);
          DayOfWeek? diaObjetivo = ObtenerDayOfWeek(claseCronograma.Dia);
             if (diaObjetivo == null)
@@ -278,6 +291,19 @@ public class ClaseController : ControllerBase
         {
             return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
         }
+        List<ClaseCronograma> clasescrono = _claseRepo.ClasesCronogramaActivas();
+        clasescrono= clasescrono.Where(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora).ToList();
+        if (clasescrono.Count() > 0)
+            {
+                int cupos=0;
+                clasescrono.ForEach(c => cupos+=c.Cupo );
+                ClaseCronograma cla_crono=_claseRepo.ObtenerClaseCronogramaPorId(claseCronograma.Id);
+                cupos -= cla_crono.Cupo;
+                if ((cupos + claseCronograma.Cupo) > 30)
+                {
+                    return BadRequest(new { mensaje = "el cupo ingresado supera el limite del gimnasio, cupo permitido : "+(30-(cupos))});
+                }
+            }
         ClaseCronograma claseantigua= _claseRepo.ObtenerClaseCronogramaPorId(claseCronograma.Id);
         if (claseantigua.UsuarioId != claseCronograma.UsuarioId)
             {
@@ -338,7 +364,7 @@ public class ClaseController : ControllerBase
     public async Task<IActionResult> EditarClaseReal(ClaseCronograma cronograma)
     {
         try {
-        DayOfWeek? diaObjetivo = ObtenerDayOfWeek(cronograma.Dia);
+        /*DayOfWeek? diaObjetivo = ObtenerDayOfWeek(cronograma.Dia);
             if (diaObjetivo == null)
             {
                 return BadRequest(new { mensaje = "Día de la semana no válido" });
@@ -381,6 +407,15 @@ public class ClaseController : ControllerBase
                 }
                 posicion++;
             }
+        }*/
+        List<ClaseReal> clasesaEditar = _claseRepo.getClasesOrdenadas(cronograma.Id);
+        foreach (ClaseReal clasereal in clasesaEditar)
+        {
+            clasereal.Cupo=cronograma.Cupo;
+            clasereal.Descripcion=cronograma.Descripcion;
+            clasereal.UsuarioId = cronograma.UsuarioId;
+            clasereal.Precio= cronograma.Precio;
+             _claseRepo.EditarClaseReal(clasereal);
         }
         return Ok(new { mensaje = "Clase editada exitosamente" });
         }
