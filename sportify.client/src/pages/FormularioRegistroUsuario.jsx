@@ -22,8 +22,11 @@ const FormularioRegistroUsuario = () => {
         confirmarContraseña: '',
         planilla: null,
         genero: '',
-        fechaNacimiento: ''
+        fechaNacimiento: '',
+        aceptaTerminos: false
     });
+
+    const [mostrarTerminos, setMostrarTerminos] = useState(false);
 
     const [mostrarContraseña, setMostrarContraseña] = useState({
         contraseña: false,
@@ -45,11 +48,13 @@ const FormularioRegistroUsuario = () => {
 
     //Para manejar los cambios en los campos del formulario.
     const handleChange = (e) => {
-        console.log(e.target.value);
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value,
-        });
+        const { name, value, type, checked } = e.target;
+
+        setFormData(prevData => ({
+            ...prevData,
+            // Si el input es un checkbox, se lee 'checked', si es texto, lee 'value'
+            [name]: type === 'checkbox' ? checked : value,
+        }));
     };
     
     //Para manejar los cmabios del certificado/planilla.
@@ -74,6 +79,11 @@ const FormularioRegistroUsuario = () => {
 
         if(!formData.nombre || !formData.apellido || !formData.correo || !formData.contraseña || !formData.confirmarContraseña || !formData.planilla || !formData.genero || !formData.fechaNacimiento) {
             setMensaje('Todos los campos son obligatorios');
+            return false;
+        }
+
+        if(!formData.aceptaTerminos) {
+            setMensaje('Debes aceptar los términos y condiciones para registrarte')
             return false;
         }
 
@@ -122,6 +132,8 @@ const FormularioRegistroUsuario = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        console.log("Datos al enviar:", formData);
 
         if (validate()) {
             const dataToSend = new FormData(); // Creo el FormData que entiende .NET.
@@ -342,6 +354,42 @@ const FormularioRegistroUsuario = () => {
                             }
                         }}
                     />
+                </div>
+
+                {/*Campo: Aceptar términos y condiciones*/}
+                <div className="checkbox-group">
+                    <label className="checkbox-container" htmlFor="aceptaTerminos">
+                        {/* El input real (lo vamos a volver invisible) */}
+                        <input 
+                            type="checkbox" 
+                            id="aceptaTerminos"
+                            name="aceptaTerminos" 
+                            checked={!!formData.aceptaTerminos} 
+                            onChange={handleChange}
+                        />
+                        {/* El checkbox falso que nosotros dibujamos */}
+                        <span className="checkmark"></span>
+                        
+                        {/* El texto */}
+                        <span className="checkbox-text">
+                            Acepto los{' '}
+                            <span 
+                                className="terms-link"
+                                onMouseEnter={() => setMostrarTerminos(true)}
+                                onMouseLeave={() => setMostrarTerminos(false)}
+                            >
+                                términos y condiciones
+                            </span>
+                        </span>
+                    </label>
+
+                    {/* El Tooltip que aparece en el hover */}
+                    {mostrarTerminos && (
+                        <div className="tooltip-terminos">
+                            <strong>Términos y Condiciones de Sportify:</strong><br/><br/>
+                            Confirmo que mi certificado médico es válido y que estoy en condiciones de salud aptas para entrenar. Asumo la responsabilidad de mi bienestar físico durante las clases.
+                        </div>
+                    )}
                 </div>
 
                 <button type="submit" className="btn-submit">Registrar</button>
