@@ -344,14 +344,34 @@ public class ClaseController : ControllerBase
         }
     }
 
-    [HttpPut("cancelar/{id}")]
-    public IActionResult CancelarClase(int id)
+    [HttpPut("cancelar")]
+    public IActionResult CancelarClase([FromBody]int id)
     {
         try {
            var clase= _claseRepo.ObtenerClaseRealPorId(id);
            if (clase == null)           {
                return NotFound(new { mensaje = "No se encontró la clase a cancelar." });
            }
+            List<int> usuarios = _anotadosRepo.getInscriptos(clase.Id);
+                foreach (int idu in usuarios)
+                {
+                    Usuario usuario = _usuariorepo.getUsuario(idu);
+                    if (usuario != null)
+                    {
+                        try { _email.mandarMensajeClaseEliminadaReal(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha); }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
+                        }
+                    }
+                }
+                usuarios = _anotadosRepo.getSeniados(clase.Id);
+                foreach (int idu in usuarios)
+                {
+                    _usuariorepo.agregarCupones(idu);
+                    _anotadosRepo.cancelarTurno(idu, clase.Id);
+
+                }
          _claseRepo.CancelarClaseReal(clase);
         return Ok(new { mensaje = "Clase cancelada exitosamente" });}
         catch (Exception ex)
@@ -468,6 +488,19 @@ public class ClaseController : ControllerBase
             return BadRequest(new {message="error al conseguir las clases"});
         }
     }
+    [HttpGet("reales")]
+    public ActionResult<ClaseReal> getReales()
+    {
+        try
+        {
+            var clases= _claseRepo.ClasesRealesActivas();
+            return Ok(clases);
+        }
+        catch(Exception e)
+        {
+            return BadRequest(new {message="error al conseguir las clases"});
+        }
+    }
     [HttpGet("clasesEliminadas")]
     public ActionResult<ClaseCronograma> GetClasesEliminadas()
     {
@@ -507,6 +540,57 @@ public class ClaseController : ControllerBase
 
         }
         return list;
+    }
+    [HttpPut("editarReal")]
+    public async Task<IActionResult> EditarReal([FromBody] ClaseReal claseReal)
+    {
+        try
+        {
+        ClaseReal claseantigua= _claseRepo.ObtenerClaseRealPorId(claseReal.Id);
+            List<ClaseReal> clases = _claseRepo.ClasesRealesActivas();
+            clases= clases.Where(c => c.Fecha == claseReal.Fecha && c.UsuarioId == claseReal.UsuarioId).ToList();
+            if (clases != null)
+            {
+                foreach(ClaseReal clas in clases)
+                {
+                    if (clas.Id != claseReal.Id)
+                    {
+                        throw new Exception("El profesor ya tiene una clase asignada en ese horario");
+                    }
+                }
+            }
+        if (claseantigua.UsuarioId != claseReal.UsuarioId)
+            {
+                Usuario profe= _usuariorepo.getUsuario(claseReal.UsuarioId);
+                try{
+                _email.mandarMensajeClaseAsignadaReal(profe.Email, profe.Nombre,profe.Apellido,claseReal.Fecha);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
+                }
+                var usuarios= _anotadosRepo.getInscriptos(claseReal.Id);
+                foreach (int id in usuarios)
+                {
+                    Usuario usuario= _usuariorepo.getUsuario(id);
+                    if (usuario != null)
+                    {
+                        try{_email.mandarMensajeClaseModificadaReal(usuario.Email,usuario.Nombre,usuario.Apellido,claseReal.NombreActividad,claseReal.Fecha);}
+                        catch(Exception ex)
+                        {
+                            Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
+                        }
+                    }
+                }
+            }
+                _claseRepo.EditarClaseReal(claseReal);
+                return Ok();
+            
+        }
+        catch(Exception ex)
+        {
+            return BadRequest(new { mensaje = ex.Message });
+        }
     }
 
 }

@@ -6,7 +6,7 @@ import PagarRestoPage from "../pages/PagarRestoPage.jsx";
 import PagoConTarjetaPage from "../pages/PagoConTarjetaPage.jsx";
 import PagoConMpPage from "../pages/PagoConMp.jsx";
 import ListarEliminadas from "../pages/ListarEliminadas.jsx";
-
+import ListarClasesReales from "../pages/ListarClasesReales.jsx";
 import FormularioRegistroUsuario from '../pages/FormularioRegistroUsuario';
 import FormularioLogin from '../pages/FormularioLogin';
 import Logout from '../pages/Logout';
@@ -14,6 +14,7 @@ import Home from '../pages/Home';
 import CronogramaPage from "@/pages/CronogramaPage.jsx";
 import PerfilPage from "@/pages/PerfilPage.jsx";
 import UsuariosPage from "@/pages/UsuariosPage.jsx";
+import EditarClaseReal from "@/pages/EditarClaseReal.jsx";
 
 
 const AppRoutes = () => {
@@ -33,6 +34,8 @@ const AppRoutes = () => {
           <Route path="/PagoConMp" element={<PagoConMpPage/>}/>
           <Route path="/listar-eliminadas" element={<ListarEliminadas/>}/>
           <Route path={"/usuarios"} element={<UsuariosPage />}/>
+          <Route path="/listar-clasesReales" element={<ListarClasesReales />} />
+          <Route path="/editar-claseReal/:id" element={<EditarClaseReal />} />
       </Routes>
     );
   }; 

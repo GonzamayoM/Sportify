@@ -71,6 +71,10 @@ export const editarClase = async (datosClase) => {
     const response = await api.put('/clase/editar', datosClase);
     return response.data;
 };
+export const editarClaseReal = async (datosClase) => {
+    const response = await api.put('/clase/editarReal', datosClase);
+    return response.data;
+};
 export const getAnotados = async (id) => {
     const response = await api.get('/clase/getAnotados', { params: { id } });
     return response.data;
@@ -79,12 +83,20 @@ export const getClasesCronograma = async () => {
     const response = await api.get('/clase/clasesCronograma');
     return response.data;
 }
+export const getReales = async () => {
+    const response = await api.get('/clase/reales');
+    return response.data;
+}
 export const getClaseEliminadas = async () => {
     const response =await api.get('/clase/clasesEliminadas');
     return response.data;
 }
 export const eliminarClase = async (id) => {
     const response = await api.put('/clase/eliminar',id);
+    return response.data;
+}
+export const cancelarClase = async (id) => {
+    const response = await api.put('/clase/cancelar',id);
     return response.data;
 }
 export const getClaseReal = async (id) => {
