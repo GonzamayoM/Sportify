@@ -43,10 +43,22 @@ public class ProfesorController : ControllerBase
     [HttpPost("crear-profesor")]
     public async Task<IActionResult> CrearProfesor([FromForm] RegisterProfeVM request)
     {
-        if (!ModelState.IsValid) // Si el modelo no es válido (ejemplo: falta algún campo), retorno error.
+        
+        // LOGUEA LOS DATOS QUE LLEGAN
+        Console.WriteLine($"Nombre: {request.Nombre}"); 
+        Console.WriteLine($"Email: {request.Email}");   
+        Console.WriteLine($"Contrasenia: {request.Contrasenia}");   
+
+        if (!ModelState.IsValid)
         {
-            return BadRequest(new { message = "Por favor, completa todos los campos requeridos." });
+            // Esto captura el error específico de cada campo
+            var errores = ModelState.ToDictionary(
+                kvp => kvp.Key,
+                kvp => kvp.Value.Errors.Select(e => e.ErrorMessage).FirstOrDefault()
+            );
+            return BadRequest(new { message = "Validación fallida", detalles = errores });
         }
+
         // Valido que el mail no se encuentre repetido.
         var userExists = await _userManager.FindByEmailAsync(request.Email);
 
@@ -67,13 +79,13 @@ public class ProfesorController : ControllerBase
             return BadRequest(new { message = "La contraseña debe tener al menos 6 caracteres." });
         }
 
-        // 1. Calculamos la fecha máxima permitida para alguien de 12 años (Hoy menos 12 años)
-        var fechaLimite = DateTime.Today.AddYears(-12);
+        // 1. Calculamos la fecha máxima permitida para alguien de 18 años (Hoy menos 18 años)
+        var fechaLimite = DateTime.Today.AddYears(-18);
 
-        // 2. Si la fecha de nacimiento es posterior (mayor) a la fecha límite, es menor de 12 años.
+        // 2. Si la fecha de nacimiento es posterior (mayor) a la fecha límite, es menor de 18 años.
         if (request.Nacimiento.Date > fechaLimite)
         {
-            return BadRequest(new { message = "Debes tener al menos 12 años para registrarte." });
+            return BadRequest(new { message = "El profesor a registrar debe ser mayor de edad." });
         }
 
         Usuario newUser = new Usuario
