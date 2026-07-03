@@ -18,6 +18,14 @@ public class ClaseRepo
         this._context = context;
     }
     
+    public async Task<bool> isProfesorAsignado(int userId, int claseId)
+    {
+        return await _context.ClaseReales.AnyAsync(cr => cr.Id == claseId && cr.UsuarioId == userId );
+
+    }
+
+
+ //   public async Task<List<ClaseCronogramaDTO>> GetClaseCronogramas(String? actividad, bool semanal, bool soloDisponibles)
     public async Task<ClaseCronogramaDTO[][]> GetClaseCronogramas(String? actividad, bool soloDisponibles)
     {
         DateTime limite = DateTime.Today.AddHours(167);

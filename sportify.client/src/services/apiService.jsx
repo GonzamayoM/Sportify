@@ -186,3 +186,10 @@ export const createMercadoPagoPreference = (payload) =>
 // Controller: PagarConTarjeta
 export const realizarPago = (datosTarjeta) => api.post("/PagarConTarjeta/pagar", datosTarjeta);
 export const descontarMonto = (datosTarjeta) => api.post("/PagarConTarjeta/descontarMonto", datosTarjeta);
+
+// Controller: QrController
+export const validateQrGeneration = (params) => api.get("/Qr/validateQr", {params});
+export const getQrImage = (url) => api.get("/Qr/generar", {
+    params: { url },
+    responseType: "blob",
+});

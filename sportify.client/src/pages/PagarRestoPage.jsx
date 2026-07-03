@@ -17,9 +17,7 @@ export default function PagarRestoPage() {
   useEffect(() => {
     const cargarCantidad = async () => {
       try {
-        const idUsuario = 1; // esto es temporal, tendria que obtenerlo con lo 
-                            // de juli no? preguntale a gonza
-        const response = await getCantClasesAPagar(idUsuario);
+        const response = await getCantClasesAPagar();
         
         setCantClasesAPagar(response.data);
 
