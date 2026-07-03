@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { getProfesores, getReales, cancelarClase } from '../services/apiService';
 import '../assets/styles/ListarClasesReales.css';
 import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
+import PopupComponent from "../components/PopUpGenerarQrComponent.jsx";
 
 export default function ListarClases() {
     const [clasesReales, setClasesReales] = useState([]);
@@ -11,7 +12,8 @@ export default function ListarClases() {
     const [Profesores, setProfesores] = useState([]);
     const [mostrarCartel, setMostrarCartel] = useState(false);
     const [claseABorrar, setClaseABorrar] = useState(null);
-    
+    const [isOpen, setIsOpen] = useState(false);
+    const [claseIdSeleccionada, setClaseIdSeleccionada] = useState(0);
   
     const [diaFiltro, setDiaFiltro] = useState('Lunes'); 
 
@@ -135,6 +137,7 @@ const diasAMostrar = [diaFiltro];
                                                 <span className="precio">Precio: {clases.precio}</span>
                                                 <button className='boton-editar' onClick={() => navigate(`/editar-claseReal/${clases.id}`)}>EDITAR</button>
                                                 <button className='boton-eliminar' onClick={() => { setClaseABorrar(clases.id); setMostrarCartel(true); }}>CANCELAR CLASE </button>
+                                                <button className='boton-editar' onClick={() => {setIsOpen(true); setClaseIdSeleccionada(clases.id) }}>GENERAR QR </button>
                                             </div>
                                         </article>
                                     );
@@ -143,6 +146,13 @@ const diasAMostrar = [diaFiltro];
                         );
                     })
                 )}
+                <div>
+                    <PopupComponent 
+                        open={isOpen} 
+                        onClose={()=>setIsOpen(false)} 
+                        claseId={claseIdSeleccionada}>
+                    </PopupComponent>
+                </div>
             </section>
         </div>
     );

@@ -15,6 +15,7 @@ import CronogramaPage from "@/pages/CronogramaPage.jsx";
 import PerfilPage from "@/pages/PerfilPage.jsx";
 import UsuariosPage from "@/pages/UsuariosPage.jsx";
 import EditarClaseReal from "@/pages/EditarClaseReal.jsx";
+import PasarAsistencia from "@/pages/PasarAsistencia.jsx";
 
 
 const AppRoutes = () => {
@@ -36,6 +37,7 @@ const AppRoutes = () => {
           <Route path={"/usuarios"} element={<UsuariosPage />}/>
           <Route path="/listar-clasesReales" element={<ListarClasesReales />} />
           <Route path="/editar-claseReal/:id" element={<EditarClaseReal />} />
+          <Route path="/pasarAsistencia" element={<PasarAsistencia/>}></Route>
       </Routes>
     );
   }; 
