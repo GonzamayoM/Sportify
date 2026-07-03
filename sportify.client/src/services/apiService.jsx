@@ -17,6 +17,13 @@ export const LogoutUser = (refreshToken) => {
     return api.post('auth/logout-user', { refreshToken });
 }
 
+export const CrearProfesor = async (datosProfe) => {
+    const response = await api.post('/Profesor/crear-profesor', datosProfe, {
+        headers: { 'Content-Type': undefined }
+    });
+    return response.data;
+}
+
 // Obtener el cronograma
 export const getCronograma = (params) => api.get('/Clase/cronograma', {params});
 

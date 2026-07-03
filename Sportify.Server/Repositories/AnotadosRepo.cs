@@ -40,6 +40,17 @@ public class AnotadosRepo
             _context.SaveChanges();
         }
     }
-
+    public Boolean verificarMembresia(int id, int cronoid)
+    {
+        Membresia membresia= _context.Membresias.FirstOrDefault(m => m.UsuarioId == id && m.ClaseCronogramaId == cronoid && m.Vencimiento > DateTime.Now);
+        if (membresia != null)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
     
 }

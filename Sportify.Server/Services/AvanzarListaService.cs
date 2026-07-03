@@ -25,7 +25,10 @@ public class AvanzarListaService
     {
         try
         {
-            var builder = JobBuilder.Create<AvanzarListaJob>()
+            
+            // Comentado en honor al tiempo perdido en crear esto
+            
+            /*var builder = JobBuilder.Create<AvanzarListaJob>()
                 .WithIdentity("AvanzarListaJob-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService")
                 .UsingJobData("idUsuario", idUsuario)
                 .UsingJobData("idClaseReal", idClaseReal)
@@ -36,7 +39,9 @@ public class AvanzarListaService
                 .StartAt(DateTimeOffset.Now.AddDays(1))
                 .Build();
 
-            _scheduler.GetScheduler().Result.ScheduleJob(builder, trigger);
+            _scheduler.GetScheduler().Result.ScheduleJob(builder, trigger);*/
+            
+            
             await _turnoRepo.AvanzarLista(idClaseReal);
             Usuario usuario = _usuarioRepo.getUsuario(idUsuario);
             ClaseReal clase = _claseRepo.ObtenerClaseRealPorId(idClaseReal);

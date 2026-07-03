@@ -36,11 +36,11 @@ public class ClaseController : ControllerBase
 
     [Route("cronograma")]
     [HttpGet]
-    public async Task<IActionResult> GetCronogramaSemana([FromQuery] String? actividad, [FromQuery] bool semanal, [FromQuery] bool disponibles)
+    public async Task<IActionResult> GetCronogramaSemana([FromQuery] String? actividad, [FromQuery] bool disponibles)
     {
         try
         {
-            return Ok(await _claseRepo.GetClaseCronogramas(actividad,  semanal, disponibles));
+            return Ok(await _claseRepo.GetClaseCronogramas(actividad, disponibles));
         }
         catch (Exception e)
         {
@@ -251,7 +251,15 @@ public class ClaseController : ControllerBase
                     Usuario usuario = _usuariorepo.getUsuario(idu);
                     if (usuario != null)
                     {
-                        try { _email.mandarMensajeClaseEliminada(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad); }
+                        try { 
+                            if (verificarMembresia(usuario.Id,clasere.ClaseCronogramaId)){
+                            _email.mandarMensajeClaseEliminadaReal(usuario.Email, usuario.Nombre, usuario.Apellido, clasere.NombreActividad, clasere.Fecha);
+                             }
+                            else
+                            {
+                            _email.mandarMensajeClaseEliminadaReal2(usuario.Email, usuario.Nombre, usuario.Apellido, clasere.NombreActividad, clasere.Fecha);
+                            } 
+                             }
                         catch (Exception ex)
                         {
                             Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
@@ -264,7 +272,8 @@ public class ClaseController : ControllerBase
             
                 {
                     Console.WriteLine(idu);
-                    _usuariorepo.agregarCupones(idu);
+                    if(verificarMembresia(idu, clasere.ClaseCronogramaId)){
+                    _usuariorepo.agregarCupones(idu);}
                     Console.WriteLine("VAAAAAAAAAAAAAAAAAAAAAAADLOSLD");
                     _anotadosRepo.cancelarTurno(idu, clasere.Id);
 
@@ -327,7 +336,7 @@ public class ClaseController : ControllerBase
                     Usuario usuario= _usuariorepo.getUsuario(id);
                     if (usuario != null)
                     {
-                        try{_email.mandarMensajeClaseModificada(usuario.Email,usuario.Nombre,usuario.Apellido,clase.NombreActividad);}
+                        try{_email.mandarMensajeClaseModificadaReal(usuario.Email,usuario.Nombre,usuario.Apellido,clase.NombreActividad, clase.Fecha);}
                         catch(Exception ex)
                         {
                             Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
@@ -353,12 +362,20 @@ public class ClaseController : ControllerBase
                return NotFound(new { mensaje = "No se encontró la clase a cancelar." });
            }
             List<int> usuarios = _anotadosRepo.getInscriptos(clase.Id);
+            
                 foreach (int idu in usuarios)
                 {
                     Usuario usuario = _usuariorepo.getUsuario(idu);
                     if (usuario != null)
                     {
-                        try { _email.mandarMensajeClaseEliminadaReal(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha); }
+                        try {
+                            if (verificarMembresia(usuario.Id,clase.ClaseCronogramaId)){ 
+                            _email.mandarMensajeClaseEliminadaReal(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha); }
+                        else
+                        {
+                        _email.mandarMensajeClaseEliminadaReal2(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha);
+                        }
+                            }
                         catch (Exception ex)
                         {
                             Console.WriteLine($"Error al enviar el email de bienvenida: {ex.Message}");
@@ -368,7 +385,9 @@ public class ClaseController : ControllerBase
                 usuarios = _anotadosRepo.getSeniados(clase.Id);
                 foreach (int idu in usuarios)
                 {
+                    if (verificarMembresia(idu,clase.ClaseCronogramaId)){
                     _usuariorepo.agregarCupones(idu);
+                    }
                     _anotadosRepo.cancelarTurno(idu, clase.Id);
 
                 }
@@ -591,6 +610,10 @@ public class ClaseController : ControllerBase
         {
             return BadRequest(new { mensaje = ex.Message });
         }
+    }
+    public Boolean verificarMembresia(int id, int cronoid)
+    {
+        return _anotadosRepo.verificarMembresia(id, cronoid);
     }
 
 }

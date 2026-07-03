@@ -15,7 +15,6 @@ export default function CronogramaPage() {
     // Si hacemos una tabla de actividades, luego los cambio por llamadas
     const [actividades, setActividades] = useState(["Yoga", "Funcional", "Pilates"]);
     const [actividad, setActividad] = useState("");
-    const [semanal, setSemanal] = useState(true);
     const [disponibles, setDisponibles] = useState(false);
     const [idInfo, setIdInfo] = useState(null);
     const [anotados, setAnotados] = useState([]);
@@ -66,11 +65,10 @@ export default function CronogramaPage() {
                 if (actividad.length !== 0)
                     params.append('actividad', actividad);                 
                 
-                params.append('semanal', semanal);
                 params.append('disponibles', disponibles);
                 
                 let cron = await getCronograma(params);
-                
+                console.log(cron.data);
                 setCronograma(cron.data);
             }
             catch (error) {
@@ -82,7 +80,40 @@ export default function CronogramaPage() {
         }
         
         fetchCronograma();
-    }, [actividad, disponibles, semanal]);
+    }, [actividad, disponibles]);
+    
+    
+    function claseCard(clase){
+        return <div className={(
+            anotados.includes(clase.id) ? "cronograma-clase-anotado" :
+                clase.full ? "cronograma-clase-full" :
+                    clase.today ? "cronograma-clase-today" :
+                        undefined) + " cronograma-clase"}>
+            <div className={"cronograma-pin"}></div>
+            <div>
+                <h3 className={"cronograma-actividad"}>{clase.nombreActividad}</h3>
+                <div className={"cronograma-fecha-container"}>
+                    <span className={"cronograma-fecha"}>{clase.dia}</span>
+                    <span className={"cronograma-fecha"}>{clase.hora}hs</span>
+                </div>
+            </div>
+            <div><p className={"cronograma-descripcion"}>{clase.descripcion}</p></div>
+            <div className={"cronograma-boton-container"}>
+                <button
+                    onClick={() => {
+                        console.log(clase.id);
+                        setIdInfo(clase.id)
+                    }}
+                    className={(
+                        anotados.includes(clase.id) ? "cronograma-boton-anotado" :
+                            clase.full ? "cronograma-boton-full" :
+                                clase.today ? "cronograma-boton-today" :
+                                    undefined) + " cronograma-boton"}>
+                    VER DETALLES
+                </button>
+            </div>
+        </div>
+    }
     
     return(
         <div className={"main-cronograma"}>
@@ -121,13 +152,6 @@ export default function CronogramaPage() {
                             </select>
                         </div>
                         <div className={"cronograma-label-container"}>
-                            <label className={"cronograma-label"} htmlFor="semanal-filtro">Ocultar +7 dias</label>
-                            <label htmlFor="semanal-filtro" className={"cronograma-filter-option-label"}>
-                                <input defaultChecked={true} onChange={() => setSemanal(!semanal)} id={"semanal-filtro"} type="checkbox" className={"cronograma-filter-option-input"}/>
-                                <div className={"cronograma-filter-option-div"}></div>
-                            </label>
-                        </div>
-                        <div className={"cronograma-label-container"}>
                             <label className={"cronograma-label"} htmlFor="disponible-filtro">Ocultar llenas</label>
                             <label htmlFor="disponible-filtro" className={"cronograma-filter-option-label"}>
                                 <input onChange={() => setDisponibles(!disponibles)} id={"disponible-filtro"} type="checkbox" className={"cronograma-filter-option-input"}/>
@@ -142,38 +166,44 @@ export default function CronogramaPage() {
                             <p>¡No se han encontrado clases programadas!</p>
                         </div>
                         :
-                        cronograma.map(clase => (
-                            <div key={clase.id} className={(
-                                anotados.includes(clase.id) ? "cronograma-clase-anotado" :
-                                    clase.full ? "cronograma-clase-full" :
-                                        clase.today ? "cronograma-clase-today" :
-                                            undefined) + " cronograma-clase"}>
-                                <div className={"cronograma-pin"}></div>
-                                <div>
-                                    <h3 className={"cronograma-actividad"}>{clase.nombreActividad}</h3>
-                                    <div className={"cronograma-fecha-container"}>
-                                        <span className={"cronograma-fecha"}>{clase.dia}</span>
-                                        <span className={"cronograma-fecha"}>{clase.hora}hs</span>
-                                    </div>
-                                </div>
-                                <div><p className={"cronograma-descripcion"}>{clase.descripcion}</p></div>
-                                <div className={"cronograma-boton-container"}>
-                                    <button 
-                                        onClick={() => {
-                                            console.log(clase.id);
-                                            setIdInfo(clase.id)
-                                        }}
-                                        className={(
-                                            anotados.includes(clase.id) ? "cronograma-boton-anotado" :
-                                                clase.full ? "cronograma-boton-full" :
-                                                    clase.today ? "cronograma-boton-today" :
-                                                        undefined) + " cronograma-boton"}>                                         
-                                        VER DETALLES
-                                    </button>
-                                </div>
-                            </div>
-                        )
-                    )
+                        <>
+                            <ol className={"cronograma-lista-dia"}>
+                                <p className={"calendario-dia"} >Lunes</p>
+                                {
+                                    cronograma[1].map(clase => <li key={clase.id} className={"cronograma-item-clase"}>{claseCard(clase)}</li>)
+                                }
+                            </ol>
+                            <ol className={"cronograma-lista-dia"}>
+                                <p className={"calendario-dia"} >Martes</p>
+                                {
+                                    cronograma[2].map(clase => <li key={clase.id} className={"cronograma-item-clase"}>{claseCard(clase)}</li>)
+                                }
+                            </ol>
+                            <ol className={"cronograma-lista-dia"}>
+                                <p className={"calendario-dia"} >Miercoles</p>
+                                {
+                                    cronograma[3].map(clase => <li key={clase.id} className={"cronograma-item-clase"}>{claseCard(clase)}</li>)
+                                }
+                            </ol>
+                            <ol className={"cronograma-lista-dia"}>
+                                <p className={"calendario-dia"} >Jueves</p>
+                                {
+                                    cronograma[4].map(clase => <li key={clase.id} className={"cronograma-item-clase"}>{claseCard(clase)}</li>)
+                                }
+                            </ol>
+                            <ol className={"cronograma-lista-dia"}>
+                                <p className={"calendario-dia"} >Viernes</p>
+                                {
+                                    cronograma[5].map(clase => <li key={clase.id} className={"cronograma-item-clase"}>{claseCard(clase)}</li>)
+                                }
+                            </ol>
+                            <ol className={"cronograma-lista-dia"}>
+                                <p className={"calendario-dia"} >Sabado</p>
+                                {
+                                    cronograma[6].map(clase => <li key={clase.id} className={"cronograma-item-clase"}>{claseCard(clase)}</li>)
+                                } 
+                            </ol>
+                        </>
                     }
                 </article>
             </section>
