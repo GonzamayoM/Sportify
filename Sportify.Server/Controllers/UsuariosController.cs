@@ -26,14 +26,22 @@ namespace Sportify.server.controllers
         }
 
         [HttpGet()]
-        public async Task<IActionResult> ObtenerUsuarios()
+        public async Task<IActionResult> ObtenerUsuarios([FromQuery] EstadoUsuario filtro = EstadoUsuario.activo)
         {
             
             try
             {
                 // revisar como traer todos los usuarios, asi esta bien, user tiene la lista con todos
-                var usuarios = _userManager.Users
-                .Where(u => u.Rol != Rol.admin);
+                IQueryable<Usuario> usuarios;
+
+                if (filtro == EstadoUsuario.activo)
+                {
+                    usuarios = _userManager.Users
+                        .Where(u => u.Rol != Rol.admin && !u.Eliminado);
+                } else {
+                    usuarios = _userManager.Users
+                        .Where(u => u.Rol != Rol.admin && u.Eliminado);
+                }
 
                 var usuariosListar = usuarios
                     .Select(u => new UserListarVM

@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
 import "../assets/styles/UsuariosPage.css";
 import { toast } from 'react-toastify';
-import { getUsuarios} from "../services/apiService";
+import { getUsuarios, deleteUsuario} from "../services/apiService";
+
+import { RiDeleteBin6Line } from "react-icons/ri";
 
 
 export default function UsuariosPage() {
 
     const [usuarios, setUsuarios] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
+    //const [loading, setLoading] = useState(true);
+    //const [error, setError] = useState(false);
+
+    const [modalConfirmacion, setModalConfirmacion] = useState(false);
+    const [userEliminar, setUserEliminar] = useState(null);
+    const [filtroUser, setFiltroUser] = useState("activo");
 
     let generalError = "";
     const notify = () => toast.error(`${generalError}`, {theme:"colored"});
@@ -16,16 +22,15 @@ export default function UsuariosPage() {
     useEffect(() => {
         getUsers();
     
-    }, []);
+    }, [filtroUser]);
 
     const getUsers = async() => {
         try {
-            setError(false);
-            setLoading(true);
             
             // Request
-            let response = await getUsuarios();
-            
+            console.log("llego");
+            let response = await getUsuarios(filtroUser);
+            console.log(response);
             if( response.status === 200) {
                 setUsuarios(response.data);
             } else {
@@ -42,12 +47,36 @@ export default function UsuariosPage() {
             notify();
             console.log(error);
             setError(true);
+        }
+    }
+
+    const eliminarUsuario = async () => {
+        try {
+            let response = await deleteUsuario(userEliminar);
+            if(response.status === 200) {
+                setUsuarios(usuarios.filter(usuario => usuario.id !== userEliminar));
+                const ok = () => toast.success(response.data.mensaje, {theme:"colored"});
+                ok();
+            } else {
+                console.log(response);
+                generalError = "Ocurrio un error al eliminar el usuario";
+                notify();
+            }
+        } catch (error) {
+            if(error.response && error.response.data && error.response.data.mensaje) {
+                generalError = error.response.data.mensaje;
+            } else {
+                generalError = "Ocurrió un error al eliminar el usuario";
+            }
+            notify();
+            console.log(error);
         } finally {
-            setLoading(false);
+            setUserEliminar(null);
+            setModalConfirmacion(false);
         }
     }
     
-    
+    /*
     if(loading) {
         return (
             <div className="loading-item">
@@ -60,51 +89,94 @@ export default function UsuariosPage() {
         return(
             <div className="error-item">
                 <p className="error-message">An error ocurred</p>
-                <button onClick={getPerfil} className="error-button">Retry</button>
+                <button onClick={getUsers} className="error-button">Retry</button>
             </div>
         )
-    }
+    } */
 
     return(
-        <section className="usuarios-container">
+        <>
+            <section className="usuarios-container">
 
-            <h2 className="page-title">Usuarios</h2>
+                <h2 className="page-title">Usuarios</h2>
 
-            <div className="tabla-container">
+                <div className="tabla-container">
 
-                <div className="tabla-overflow-container">
-                    <table className="tabla-usuarios">
+                    <select
+                        value={filtroUser}
+                        onChange={(e) => {console.log(e.target.value); setFiltroUser(e.target.value)}}
+                    >
+                        
+                        <option value="activo">Usuarios activos</option>
+                        <option value="eliminado">Usuarios eliminados</option>
+                    </select>
 
-                        <thead className="tabla-header">
-                            <tr className="tabla-fila-header">
-                                <th>Nombre</th>
-                                <th>Apellido</th>
-                                <th>Email</th>
-                            </tr>
-                        </thead>
+                    <div className="tabla-overflow-container">
+                        <table className="tabla-usuarios">
 
-                        <tbody className="tabla-body">
-
-                            {usuarios.map((usuario) => (
-                                <tr key={usuario.id} className="tabla-fila">
-
-                                    <td>{usuario.nombre}</td>
-
-                                    <td>{usuario.apellido}</td>
-
-                                    <td>{usuario.email}</td>
+                            <thead className="tabla-header">
+                                <tr className="tabla-fila-header">
+                                    <th>Nombre</th>
+                                    <th>Apellido</th>
+                                    <th>Email</th>
                                 </tr>
-                            ))}
+                            </thead>
 
-                        </tbody>
+                            <tbody className="tabla-body">
 
-                    </table>
+                                {usuarios.map((usuario) => (
+                                    <tr key={usuario.id} className="tabla-fila">
+
+                                        <td>{usuario.nombre}</td>
+
+                                        <td>{usuario.apellido}</td>
+
+                                        <td>{usuario.email}</td>
+
+                                        { filtroUser === "activo" && (
+                                            <td>
+                                                <button className="delete-button" onClick={() => {
+                                                    setUserEliminar(usuario.id);
+                                                    setModalConfirmacion(true);
+                                                    }}>
+                                                    <RiDeleteBin6Line />
+                                            </button>
+                                        </td>
+                                        )}
+                                    </tr>
+                                ))}
+
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    
+
                 </div>
 
-                
+            </section>
 
-            </div>
+            {modalConfirmacion && (
+                <div className="modal-overlay-editar-perfil" onClick={() => setModalConfirmacion(false)}>
+                    <div className="modal-content-editar-perfil" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-content-delete">
+                            <p>¿Estás seguro de que quieres eliminar este usuario?</p>
+                            <button className="confirmar-button" onClick={() => eliminarUsuario()} >
+                                Confirmar
+                            </button>
+                            <button className="cancelar-button" onClick={() => {
+                                setUserEliminar(null);
+                                setModalConfirmacion(false);
+                                }}>
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
-        </section>
+            )}
+        </>
     );
+
 }

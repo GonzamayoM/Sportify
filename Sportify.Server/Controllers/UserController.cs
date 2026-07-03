@@ -326,85 +326,80 @@ namespace Sportify.server.controllers
             }
         }
 
-        [HttpPost("crear-acreditacion-prueba")]
-        public async Task<IActionResult> CrearAcreditacionPrueba()
-        {
+        [HttpDelete("eliminar/{id}")]
+        public async Task<IActionResult> EliminarCuenta(int id) {
+            try {
+                var usuario = await _userManager.FindByIdAsync(id.ToString());
 
-            var existeAcreditacion = await _context.Acreditaciones
-                .AnyAsync(a => a.UsuarioId == 2);
+                if (usuario == null)
+                {
+                    return NotFound(new { mensaje = "Usuario no encontrado" });
+                }
 
-            if (existeAcreditacion)
-            {
-                return BadRequest(new { mensaje = "El usuario ya tiene una acreditación" });
+                var mensajeEnviar = "Usuario eliminado correctamente";
+                if (usuario.Rol == Rol.profe)
+                {
+                    var clasesCronogramas = await _context.ClaseCronogramas
+                        .Where(c => c.UsuarioId == id)
+                        .ToListAsync();
+
+                    var clasesReales = await _context.ClaseReales
+                        .Where(c => c.UsuarioId == id)
+                        .ToListAsync();
+
+                    if (clasesCronogramas.Any() || clasesReales.Any())
+                    {
+                        return BadRequest(new { mensaje = "No se puede eliminar el profesor, primero no debe tener clases asignadas" });
+                    }
+                    
+                    /*
+                    DESCOMENTAR SEGUN QUE DIGA TADEO
+                    var clasesCronogramas = await _context.ClaseCronogramas
+                        .Where(c => c.UsuarioId == id)
+                        .ToListAsync();
+
+                    foreach (var clase in clasesCronogramas)
+                    {
+                        clase.UsuarioId = null;
+                    }
+                    var clasesReales = await _context.ClaseReales
+                        .Where(c => c.UsuarioId == id)
+                        .ToListAsync();
+
+                    foreach (var clase in clasesReales)
+                    {
+                        clase.UsuarioId = null;
+                    }
+
+                    mensajeEnviar = "Profesor eliminado correctamente, sus clases han quedado sin profesor asignado";
+                */
+                }
+
+                if( usuario.Rol == Rol.usuario || usuario.Rol == Rol.membresia)
+                {
+                    await _context.Resenias.Where(r => r.UsuarioId == id).ExecuteDeleteAsync();
+
+                    await _context.Anotados.Where(a => a.UsuarioId == id).ExecuteDeleteAsync();
+
+                    await _context.Membresias.Where(m => m.UsuarioId == id).ExecuteDeleteAsync();
+
+                    await _context.ClaseHistorial.Where(h => h.UsuarioId == id).ExecuteDeleteAsync();
+
+                    await _context.Acreditaciones.Where(a => a.UsuarioId == id).ExecuteDeleteAsync();
+                    // no hice nada en refresh tokens
+                }
+
+                
+
+                usuario.Eliminado = true;
+
+                await _context.SaveChangesAsync();
+
+                return Ok(new { mensaje = mensajeEnviar });
+            
+            } catch (Exception e) {
+                return StatusCode(500, new { mensaje = e.Message });
             }
-
-            var acreditacion = new Acreditacion
-            {
-                UsuarioId = 2,
-                Cupones = 0,
-                Penalizaciones = 0
-            };
-
-            _context.Acreditaciones.Add(acreditacion);
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                mensaje = "Acreditación creada correctamente",
-                acreditacion
-            });
-        }
-        
-        [HttpPost("crear-prueba")]
-        public async Task<IActionResult> CrearPrueba()
-        {
-            var cronograma = new ClaseCronograma
-            {
-                Cupo = 20,
-                Descripcion = "Clase cronograma de prueba 3",
-                NombreActividad = "Pilates",
-                Eliminado = false,
-                Precio = 2500,
-                Hora = new TimeOnly(17, 0),
-                Dia = Dia.martes
-            };
-
-            _context.ClaseCronogramas.Add(cronograma);
-            await _context.SaveChangesAsync();
-
-            var clase = new ClaseReal
-            {
-                Cupo = 15,
-                Cancelado = false,
-                Descripcion = "Clase real de prueba 3",
-                NombreActividad = "Yoga",
-                UsuarioId = 2,
-                ClaseCronogramaId = cronograma.Id,
-                Precio = 2500,
-                Fecha = DateTime.Now.AddDays(3)
-            };
-
-            _context.ClaseReales.Add(clase);
-            await _context.SaveChangesAsync();
-
-            var historial = new Anotado
-            {
-                UsuarioId = 2,
-                ClaseRealId = clase.Id,
-                Confirmado = false,
-                Posicion = 4
-            };
-
-            _context.Anotados.Add(historial);
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                mensaje = "Datos de prueba creados correctamente",
-                cronogramaId = cronograma.Id,
-                claseId = clase.Id,
-                historialId = historial.Id
-            });
         }
     }
 }
