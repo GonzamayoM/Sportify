@@ -23,6 +23,25 @@ public class ClaseRepo
         return await _context.ClaseReales.AnyAsync(cr => cr.Id == claseId && cr.UsuarioId == userId );
 
     }
+    
+    public async Task<bool> isUsuarioAbonado(int userId, int claseId)
+    {
+        return await _context.ClaseHistorial.AnyAsync(ch => ch.ClaseRealId == claseId && ch.UsuarioId == userId && ch.Pagada);
+
+    }
+
+    public async Task setearAsistencia(int userId, int claseId)
+    {
+        var ch = await _context.ClaseHistorial
+            .FirstOrDefaultAsync(ch => ch.ClaseRealId == claseId && ch.UsuarioId == userId);
+
+        if (ch != null)
+        {
+            ch.Asistio = true;
+        }
+
+        _context.SaveChanges();
+    }
 
 
  //   public async Task<List<ClaseCronogramaDTO>> GetClaseCronogramas(String? actividad, bool semanal, bool soloDisponibles)

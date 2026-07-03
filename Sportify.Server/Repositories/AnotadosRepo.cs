@@ -1,5 +1,6 @@
 using Sportify.Server.Context;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
 namespace Sportify.Server.Repositories;
@@ -10,6 +11,13 @@ public class AnotadosRepo
     public AnotadosRepo(SportifyDB context)
     {
         this._context = context;
+    }
+    public async Task<bool> isClienteAnotado(int userId, int claseId)
+    {
+        Usuario u = await _context.Anotados.Where(a => a.ClaseRealId == claseId && a.UsuarioId == userId && a.Seniado && a.Confirmado)
+                                            .Select(a => a.Usuario)
+                                            .FirstOrDefaultAsync();
+        return u != null;
     }
     public List<int> getInscriptos(int idclase)
     {

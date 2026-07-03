@@ -37,6 +37,7 @@ public class QrController : ControllerBase
 
             // user es un profesor
             Usuario u = _usuarioRepo.getUsuario(user.Id);
+            Console.WriteLine($"User de rol: {user.Id}");
             if (u.Rol != Rol.profe)
             {
                 return Unauthorized(new { message = "El usuario no es un profesor" });

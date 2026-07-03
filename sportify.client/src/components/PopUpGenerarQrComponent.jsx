@@ -15,7 +15,7 @@ export default function PopUpGenerarQrComponent({open, onClose, claseId}) {
             try{
                 const params = new URLSearchParams();
                 params.append("idClase", claseId);
-                //await validateQrGeneration(params);
+                await validateQrGeneration(params);
                 
                 const qrUrl = `https://handcart-mushroom-drainer.ngrok-free.dev/pasarAsistencia?idClase=${encodeURIComponent(claseId)}`;
                 const response = await getQrImage(qrUrl);
