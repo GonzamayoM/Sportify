@@ -107,7 +107,7 @@ const horasDisponibles = [
             }, 2000);
             }
             catch (error) {
-                setMensaje("Error por profesor no disponible en la fecha");
+                setMensaje(error.response?.data?.mensaje || 'Error al crear la clase.'); // Muestra el mensaje de error del backend si existe
             }} 
             CargarClase();  
     }

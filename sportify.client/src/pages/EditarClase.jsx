@@ -116,7 +116,7 @@ export default function EditarClase() {
             }, 1500);
 
         } catch (error) {
-            setMensaje("Error por profesor no disponible en la fecha");
+            setMensaje(error.response?.data?.mensaje || "Error al editar la clase");
         }
     }
 
@@ -155,22 +155,12 @@ export default function EditarClase() {
                     <input type="number" placeholder="Cupo" value={Clase.cupo} onChange={handleactualizar} name="cupo" />
                 </article>
 
-                <select name="dia" value={Clase.dia} onChange={handleactualizar} >
-                    <option value="" disabled>Seleccione un día...</option>
-                    {Dias.map(dia => (
-                        <option key={dia} value={dia}>{dia}</option>
-                    ))}
-                </select>
+                <article className='dia'>
+                    <input type="text" value={Clase.dia} readOnly name="dia" />
+                </article>
 
                 <article className='hora'>
-              <select name="hora" value={Clase.hora} onChange={handleactualizar}>
-               <option value="" disabled>Seleccione un horario...</option>
-                {horasDisponibles.map(hora => (
-                    <option key={hora} value={hora}>
-                 {hora} hs
-                 </option>
-                   ))}
-              </select>
+                    <input type="text" value={Clase.hora} readOnly name="hora" />
                 </article>
 
                 <select name="usuarioId" value={Clase.usuarioId} onChange={handleactualizar} >

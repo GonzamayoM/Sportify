@@ -255,3 +255,116 @@
         font-size: 0.9375rem;
     }
 }
+
+
+/* Contenedor del checkbox */
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    margin: 0.9375rem 0;       /* 15px de margen arriba y abajo */
+    position: relative;        /* Fundamental para que el tooltip flote acá adentro */
+}
+
+/* Contenedor principal del checkbox personalizado */
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* 1. Escondemos el input real por completo */
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+/* 2. Dibujamos la cajita base (el span) */
+.checkmark {
+    position: relative;
+    height: 1.25rem;           /* 20px */
+    width: 1.25rem;            /* 20px */
+    background-color: #0c0c0c;
+    border: 0.125rem solid #333333;
+    border-radius: 0.25rem;
+    margin-right: 0.625rem;
+    transition: all 0.2s ease;
+}
+
+/* Efecto hover sobre la cajita */
+.checkbox-container:hover input ~ .checkmark {
+    border-color: #5BB031;
+}
+
+/* 3. Cuando el input (invisible) está checked, pintamos la cajita falsa de verde */
+.checkbox-container input:checked ~ .checkmark {
+    background-color: #5BB031;
+    border-color: #5BB031;
+}
+
+/* 4. Dibujamos el tilde oculto adentro de la cajita falsa usando CSS puro */
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 0.375rem;            /* 6px */
+    top: 0.125rem;             /* 2px */
+    width: 0.3125rem;          /* 5px */
+    height: 0.625rem;          /* 10px */
+    border: solid #0c0c0c;     /* Tilde color negro */
+    border-width: 0 0.1875rem 0.1875rem 0; /* Grosor de 3px */
+    transform: rotate(45deg);
+}
+
+/* 5. Mostramos el tilde cuando el checkbox está activado */
+.checkbox-container input:checked ~ .checkmark:after {
+    display: block;
+}
+
+/* Ajustes del texto para que quede alineado */
+.checkbox-text {
+    font-size: 0.875rem;
+    color: #E0E0E0;
+    font-weight: 400;
+}
+
+/* El texto subrayado */
+.terms-link {
+    color: #5BB031;            /* Verde Sportify en vez de azul de link clásico */
+    text-decoration: underline;
+    cursor: help;              /* Pone el cursor con el signito de pregunta */
+    transition: color 0.3s ease;
+}
+
+.terms-link:hover {
+    color: #336518;            /* Verde oscuro en el hover */
+}
+
+/* El cuadrito flotante (Tooltip) */
+.tooltip-terminos {
+    position: absolute;
+    bottom: 120%;              /* Flota justo por encima del texto */
+    left: 2rem;                /* Un poquito desplazado a la derecha */
+    background-color: #0c0c0c; /* Negro Sportify Secundario */
+    border: 0.0625rem solid #336518; /* Borde verde oscuro */
+    color: #FFFFFF;
+    padding: 0.875rem;         /* 14px */
+    border-radius: 0.375rem;   /* 6px */
+    width: 17.5rem;            /* 280px */
+    font-size: 0.75rem;        /* 12px */
+    line-height: 1.5;
+    z-index: 10;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.5);
+    pointer-events: none;      /* Evita parpadeos si el mouse lo toca sin querer */
+    animation: fadeInTooltip 0.2s ease-out; /* Animación suave al aparecer */
+}
+
+/* Animación cortita para que no aparezca de golpe */
+@keyframes fadeInTooltip {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
