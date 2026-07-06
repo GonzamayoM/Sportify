@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Org.BouncyCastle.Asn1.Cms;
 using Sportify.Server.Context;
 using Sportify.Server.Dtos;
 using Sportify.Server.Enums;
@@ -17,53 +18,56 @@ public class ClaseRepo
         this._context = context;
     }
     
-    public async Task<List<ClaseCronogramaDTO>> GetClaseCronogramas(String? actividad, bool semanal, bool soloDisponibles)
+    public async Task<ClaseCronogramaDTO[][]> GetClaseCronogramas(String? actividad, bool soloDisponibles)
     {
-        int diahoy = DateTime.Now.Day;
+        DateTime limite = DateTime.Today.AddHours(167);
         var cult = CultureInfo.GetCultureInfo("es-ES");
         
         var query = _context.ClaseReales
-            .Where(real => !real.Cancelado && real.Fecha >= DateTime.Now)
+            .Where(real => !real.Cancelado && real.Fecha > DateTime.Now && real.Fecha <= limite)
+            /*.Where(real => !real.Cancelado && (real.Fecha.DayOfYear - DateTime.Now.DayOfYear) > 0 && (real.Fecha.DayOfYear - DateTime.Now.DayOfYear) <= 7)*/
             .AsQueryable();
         
         if (actividad != null && actividad.Length != 0)
             query = query.Where(c=> c.NombreActividad == actividad)
                 .AsQueryable();;
         
-        if (semanal)
-            query = query.Where(c => (c.Fecha.Day - diahoy <= 7 && c.Fecha.Day - diahoy >= 0))
-                .AsQueryable();;
-        
-        
         if (soloDisponibles)
             query = query.Where(c => c.Inscriptos < c.Cupo)
                 .AsQueryable();;
 
-        return await query
+        query = query
                 .OrderBy(c=> c.Fecha)
-                .Select(c=>
-                    new ClaseCronogramaDTO(
-                        c.Id,
-                        c.Inscriptos == c.Cupo,
-                        c.Fecha.Day == diahoy,
-                        c.Fecha.ToString("ddd d MMM", cult),
-                        c.Fecha.ToString("t", cult),
-                        c.NombreActividad,
-                        c.Descripcion))
-                .ToListAsync();
+                .AsQueryable();
 
-        
-        // Comentado en honor al antiguo cronograma
-        /*return Enumerable.Range(1, 7)
-            .Select(dia => clases
-                .Where( c=> (int)c.Fecha.DayOfWeek + 1 == dia)
-                .GroupBy(cla => cla.Fecha.ToString("t", CultureInfo.GetCultureInfo("fr-FR")))
-                .ToDictionary(
-                    cla => cla.Key,
-                    cla => cla.Select(c =>
-                        new ClaseCronogramaDTO(c.Id, c.Inscriptos == c.Cupo, c.Fecha.Day == diahoy, c.Fecha.ToString("ddd d MMM", cult), c.Fecha.ToString("t", cult), c.NombreActividad, c.Descripcion)).ToList()
-                )
-            ).ToArray();*/
+       return Enumerable.Range(1, 7)
+           .Select(dia => query
+               .Where(c => (int)c.Fecha.DayOfWeek + 1 == dia)
+               .Select(c =>
+                   new ClaseCronogramaDTO(
+                       c.Id,
+                       c.Inscriptos == c.Cupo,
+                       c.Fecha.Day == DateTime.Now.Day,
+                       c.Fecha.ToString("ddd d MMM", cult),
+                       c.Fecha.ToString("t", cult),
+                       c.NombreActividad,
+                       c.Descripcion)
+               )
+               .ToArray()
+           ).ToArray();
+
+
+       // Comentado en honor al antiguo cronograma
+       /*return Enumerable.Range(1, 7)
+           .Select(dia => clases
+               .Where( c=> (int)c.Fecha.DayOfWeek + 1 == dia)
+               .GroupBy(cla => cla.Fecha.ToString("t", CultureInfo.GetCultureInfo("fr-FR")))
+               .ToDictionary(
+                   cla => cla.Key,
+                   cla => cla.Select(c =>
+                       new ClaseCronogramaDTO(c.Id, c.Inscriptos == c.Cupo, c.Fecha.Day == diahoy, c.Fecha.ToString("ddd d MMM", cult), c.Fecha.ToString("t", cult), c.NombreActividad, c.Descripcion)).ToList()
+               )
+           ).ToArray();*/
 
     }
 
