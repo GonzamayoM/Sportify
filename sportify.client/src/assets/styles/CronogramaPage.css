@@ -31,6 +31,7 @@
     align-items: center;
     padding: 2rem;
     padding-top: 0;
+    gap: 2rem;
 }
 
 .cronograma-header-container{
@@ -159,18 +160,16 @@
 
 
 .cronograma-calendario-container{
-    margin-top: 2rem;
+    padding: 2rem 0;
     min-height: 18rem;
-    width: clamp(23rem, 50vw, 60rem);
+    width: clamp(23rem, 87vw, 70rem);
     display: flex;
-    justify-content: space-around;
+    justify-content: space-evenly;
     align-items: center;
-    flex-wrap: wrap;
-    background-color: var(--sportify-negro);
     box-shadow: 0 0 1rem 0.5rem var(--sportify-negro-secundario) inset;
     border-radius: 1rem;
-    padding: 2rem;
-    gap: 1rem 0.8rem;
+    background-color: var(--sportify-negro);
+    flex-wrap: nowrap;
 }
 
 
@@ -185,6 +184,28 @@
     border-radius: 0.8rem;
 }
 
+.cronograma-lista-dia{
+    display: flex;
+    flex-direction: column;
+    justify-content: start;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    gap: 1.5rem 1rem;
+}
+
+.calendario-dia{
+    margin: 0;
+    text-align: center;
+    font-size: 1.2rem;
+    color: white;
+    font-weight: bold;
+}
+
+.cronograma-item-clase{
+    list-style: none;
+}
+
 .cronograma-sin-clases p{
     color: white;
 }
@@ -193,7 +214,7 @@
     position: relative;
     z-index: 1;
     height: 10rem;
-    width: 12rem;
+    width: 10rem;
     border-radius: 0.8rem;
     background: var(--sportify-negro-secundario);
     display: flex;
