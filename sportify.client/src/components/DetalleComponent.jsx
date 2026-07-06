@@ -138,7 +138,10 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                                 <button className='boton-espera' onClick={() => handleLista()}>Entrar Lista De Espera</button>
                             )
                             :
-                            ( <button className='boton-reservar' onClick={() => handleBoton()}>Reservar Turno</button>)
+                            ( <>
+                                <button className='boton-reservar' onClick={() => handleBoton()}>Reservar Turno</button>
+                                <button className='boton-reservar-membresia' onClick={() => handleMembresia()}>Reservar Membresia</button>
+                            </>)
                     )
                 }
             </div>
