@@ -34,11 +34,11 @@ public class ClaseController : ControllerBase
 
     [Route("cronograma")]
     [HttpGet]
-    public async Task<IActionResult> GetCronogramaSemana([FromQuery] String? actividad, [FromQuery] bool semanal, [FromQuery] bool disponibles)
+    public async Task<IActionResult> GetCronogramaSemana([FromQuery] String? actividad, [FromQuery] bool disponibles)
     {
         try
         {
-            return Ok(await _claseRepo.GetClaseCronogramas(actividad,  semanal, disponibles));
+            return Ok(await _claseRepo.GetClaseCronogramas(actividad, disponibles));
         }
         catch (Exception e)
         {
