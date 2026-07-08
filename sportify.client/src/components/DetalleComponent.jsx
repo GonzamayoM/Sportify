@@ -1,9 +1,10 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { useRef, useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
-import { tieneCupon, getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales } from "@/services/apiService.jsx";
+import {tieneCupon, getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales, reservarTurnoCupon} from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
+import EstasSeguroComponent from "../components/EstasSeguroComponent.jsx";
 
 export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }) {
     const [clase, setClase] = useState(null);
@@ -13,18 +14,27 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [isOpen, setIsOpen] = useState(false);
     const [clasesreales,setClasesReales]=useState([]);
     const [hasCupon, setHasCupon] = useState(false);
+    const [estasSeguro, setEstasSeguro] = useState(false);
+
+    // lo podria haacer mejor, pero... -gonza
+    const operacion = useRef(-1);
     
     const navigate=useNavigate();
     
     const [mostrarmen, setMostrarmen] = useState(false);
     
+    // Informacion del cartel y verificacion de si tiene cupon
     useEffect(() => {
         const cargarDatosDelCartel = async () => {
             try {
                 setCargando(true);
 
+                let cup = await tieneCupon();
+                setHasCupon(cup.data);
+                
                 const data = await getClaseReal(claseId);
                 setClase(data);
+                
                 
             } catch (error) {
                 console.error("Error al cargar los detalles del cartel");
@@ -36,6 +46,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
         cargarDatosDelCartel();
     }, []);
     
+    // Profesor
     useEffect(() => {
         async function profesores() {
             try {
@@ -51,10 +62,15 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
         
         profesores();
     }, [clase])
+    
+    // Funcion cuando se efectua la compra
     const handleReservar = async () =>{
         await reservarTurno(clase.id);
     }
     
+    
+    
+    // Funcion cuando se efectua el ingreso a la lista de espera
     const handleLista = async () => {
         try{
             await agregarEspera(clase.id);
@@ -71,6 +87,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             setMostrarmen(true);
         }
     }
+    
     const cargarClases= async () => {
         try{
             const datos= await getClasesReales(clase.claseCronogramaId);
@@ -82,9 +99,10 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             return;
         }
     }
+    
     const handleMembresia = async () => {
-        cargarClases();
         try{
+            await cargarClases();
             await reservarMembresia();
             setIsOpen(true);
         }
@@ -102,11 +120,16 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
         );
     }
     
-    async function handleBoton(){
+    // Funcion que presionamos el boton de reservar
+    async function handleBotonReservar(op){
         try{
+            
+            // Esto se deja como respaldo de que obtenga un cupon cuando ya abrio el menu de detalle 
             let cupon = await tieneCupon();
-            setHasCupon(cupon.data)
-            setIsOpen(true)
+            setHasCupon(cupon.data);
+            
+            operacion.current = op;
+            setIsOpen(true);
         }
         catch(error){
             console.log(error.response.data);
@@ -114,7 +137,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             setMostrarmen(true);
         }
     }
-
+    
     if (!clase) return null;
 
     return (
@@ -135,15 +158,30 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                 </div>
                 {   !isAnotado &&
                      (clase.cupo === clase.inscriptos? (
-                                <button className='boton-espera' onClick={() => handleLista()}>Entrar Lista De Espera</button>
+                                <button className='boton-espera' onClick={() => 
+                                    setEstasSeguro({
+                                        advertencia: "¿Estas seguro de entrar a la lista de espera?",
+                                        confirmar: "Si, entrar",
+                                        onConfirmar: (() => handleLista())
+                                    })
+                                }>Entrar Lista De Espera</button>
                             )
                             :
-                            ( <>
-                                <button className='boton-reservar' onClick={() => handleBoton()}>Reservar Turno</button>
-                                <button className='boton-reservar-membresia' onClick={() => handleMembresia()}>Reservar Membresia</button>
+                            (hasCupon ?
+                                <button className='boton-reservar' onClick={() => setEstasSeguro({
+                                    advertencia: "¿Estas seguro de utilizar el cupon?",
+                                    confirmar: "Si, utilizar",
+                                    onConfirmar: (() => handleBotonReservar(3))
+                                })}>Reservar Turno Con Cupon</button>
+                                :
+                            <>
+                                <button className='boton-reservar' onClick={() => handleBotonReservar(1)}>Señar Turno</button>
+                                <button className='boton-reservar' onClick={() => handleBotonReservar(3)}>Reservar Turno</button>
                             </>)
                     )
                 }
+                <button className='boton-reservar-membresia' onClick={() => handleMembresia()}>Comprar Membresia</button>
+                
             </div>
             {isOpen && hasCupon ? (
                 <PopUpCuponComponent
@@ -151,18 +189,24 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                     onClose={() => setIsOpen(false)}
                     id = {claseId}
                 />
-            ):
-            (
+            ): (
                 <PopupComponent
                     open={isOpen}
                     onClose={() => setIsOpen(false)}
                     onPay={() => handleReservar()}
                     monto={clase.precio/2}
-                    operacion={2}
+                    operacion={operacion.current}
                     selectedIds={clasesreales.length > 0 ? clasesreales : [clase.id]}
                     pagoTodo={1}
                 />
-            )
+            )}
+            {
+                estasSeguro && (<EstasSeguroComponent 
+                    advertencia={estasSeguro.advertencia} 
+                    onCancelar={() =>setEstasSeguro(false)} 
+                    confirmar={estasSeguro.confirmar} 
+                    onConfirmar={() => estasSeguro.onConfirmar()}
+                />)
             }
         </div>
     );
