@@ -149,7 +149,7 @@ public class EmailService
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
         email.To.Add(MailboxAddress.Parse(toEmail)); 
-        email.Subject = "Te has inscripto correctamente a la clase "+clase.NombreActividad+"!";
+        email.Subject = "Te has inscripto correctamente a la clase de "+clase.NombreActividad+"!";
 
         var bodyBuilder = new BodyBuilder();
         var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
@@ -159,7 +159,41 @@ public class EmailService
         
         bodyBuilder.HtmlBody = $@"
             <h1>Hola {nombre} {apellido}!</h1>
-            <p>Te has inscripto a la clase {clase.NombreActividad} del dia {clase.Fecha}.</p>
+            <p>Te has inscripto a la clase de {clase.NombreActividad} del dia {clase.Fecha}.</p>
+            <p>Este mensaje es automatico. Por favor no responder.</p>
+            <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
+        ";
+
+        email.Body = bodyBuilder.ToMessageBody();
+
+        using var smtp = new SmtpClient();
+        
+        await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, MailKit.Security.SecureSocketOptions.StartTls); 
+        
+        await smtp.AuthenticateAsync(_configuration["EmailSettings:SenderEmail"], _configuration["EmailSettings:SenderPassword"]);
+        
+        await smtp.SendAsync(email);
+        
+        await smtp.DisconnectAsync(true);
+        
+    }
+    
+    public async Task MandarMensajeTurnoCancelado(string toEmail, string nombre, string apellido, ClaseReal clase)
+    {
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
+        email.To.Add(MailboxAddress.Parse(toEmail)); 
+        email.Subject = "Se ha cancelado tu turno a la clase de "+clase.NombreActividad+"!";
+
+        var bodyBuilder = new BodyBuilder();
+        var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+        var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+        image.ContentId = MimeUtils.GenerateMessageId();
+
+        
+        bodyBuilder.HtmlBody = $@"
+            <h1>Hola {nombre} {apellido}!</h1>
+            <p>Cancelas tu turno a la clase de {clase.NombreActividad} del dia {clase.Fecha}.</p>
             <p>Este mensaje es automatico. Por favor no responder.</p>
             <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
         ";
