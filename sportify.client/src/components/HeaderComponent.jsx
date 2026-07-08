@@ -89,6 +89,9 @@ function Header(){
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
 					Cerrar Sesion
 				</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/perfil-profe"}>
+					Perfil
+				</NavLink>
 			</>)
 		}
 		
