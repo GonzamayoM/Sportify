@@ -43,8 +43,15 @@ function Header(){
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
 							to={"/listar-clases"}>
-							Ver Clases
+							Clases Cronogramas
 						</NavLink>
+
+						<NavLink
+							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
+							to={"/listar-clasesReales"}>
+							Clases Individuales
+						</NavLink>
+
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
 							to={"listar-eliminadas"}>
@@ -55,6 +62,19 @@ function Header(){
 				
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/usuarios"}>
 					Usuarios
+				</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/registro-profe"}>Crear Profesor</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
+					Cerrar Sesion
+				</NavLink>
+			</>)
+		else if (rol === "profe")
+			return(<>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/perfil"}>
+					Perfil
+				</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/cronograma"}>
+					Clases
 				</NavLink>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
 					Cerrar Sesion
