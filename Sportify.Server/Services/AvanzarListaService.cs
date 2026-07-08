@@ -41,8 +41,7 @@ public class AvanzarListaService
 
             _scheduler.GetScheduler().Result.ScheduleJob(builder, trigger);*/
             
-            
-            await _turnoRepo.AvanzarLista(idClaseReal);
+
             Usuario usuario = _usuarioRepo.getUsuario(idUsuario);
             ClaseReal clase = _claseRepo.ObtenerClaseRealPorId(idClaseReal);
             
