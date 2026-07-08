@@ -21,24 +21,9 @@ const FormularioCrearProfesor = () => {
         nombre: '',
         apellido: '',
         correo: '',
-        contraseña: '',
-        confirmarContraseña: '',
         genero: '',
         fechaNacimiento: '',
     });
-
-    const [mostrarContraseña, setMostrarContraseña] = useState({
-        contraseña: false,
-        confirmarContraseña: false
-    });
-
-    // Función para alternar la visibilidad de las contraseñas.
-    const toggleMostrarContraseña = (campo) => {
-        setMostrarContraseña(prevState => ({
-            ...prevState,
-            [campo]: !prevState[campo]
-        }))
-    };
 
     const navigate = useNavigate();
 
@@ -56,18 +41,8 @@ const FormularioCrearProfesor = () => {
     const validate = () => {
         let newErrors = {};
 
-        if(!formData.nombre || !formData.apellido || !formData.correo || !formData.contraseña || !formData.confirmarContraseña || !formData.genero || !formData.fechaNacimiento) {
+        if(!formData.nombre || !formData.apellido || !formData.correo || !formData.genero || !formData.fechaNacimiento) {
             setMensaje('Todos los campos son obligatorios');
-            return false;
-        }
-
-        if (formData.contraseña !== formData.confirmarContraseña) {
-            setMensaje('Las contraseñas no coinciden');
-            return false;
-        }
-
-        if (formData.contraseña.length < 6) {
-            setMensaje('La contraseña debe tener al menos 6 caracteres.');
             return false;
         }
 
@@ -106,8 +81,6 @@ const FormularioCrearProfesor = () => {
             dataToSend.append('Nombre', formData.nombre);
             dataToSend.append('Apellido', formData.apellido);
             dataToSend.append('Email', formData.correo);
-            dataToSend.append('Contrasenia', formData.contraseña);
-            dataToSend.append('ContraseniaConfirmada', formData.confirmarContraseña);
             dataToSend.append('Genero', formData.genero);
 
             if (formData.fechaNacimiento) {
@@ -196,67 +169,6 @@ const FormularioCrearProfesor = () => {
                         value={formData.correo} 
                         onChange={handleChange}
                     />
-                </div>
-
-                {/* Campo: Contraseña */}
-                <div className="form-group">
-                    <label htmlFor="contraseña">Contraseña</label>
-                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                        <input 
-                            type={mostrarContraseña.contraseña ? "text" : "password"} 
-                            id="contraseña" 
-                            name="contraseña" 
-                            value={formData.contraseña} 
-                            onChange={handleChange}
-                            style={{ width: '100%', paddingRight: '40px' }} // Espacio para que el ojo no pise el texto
-                        />
-                        <button
-                            type="button"
-                            onClick={() => toggleMostrarContraseña('contraseña')}
-                            style={{
-                                position: 'absolute',
-                                right: '10px',
-                                background: 'none',
-                                border: 'none',
-                                cursor: 'pointer',
-                                color: '#666',
-                                display: 'flex',
-                                alignItems: 'center'
-                            }}
-                        >
-                        {mostrarContraseña.contraseña ? <FiEye size={20} /> : <FiEyeOff size={20} />}                        </button>
-                    </div>
-                </div>
-
-                {/* Campo: Confirmar Contraseña */}
-                <div className="form-group">
-                    <label htmlFor="confirmarContraseña">Confirmar Contraseña</label>
-                    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                        <input 
-                            type={mostrarContraseña.confirmarContraseña ? "text" : "password"} 
-                            id="confirmarContraseña" 
-                            name="confirmarContraseña" 
-                            value={formData.confirmarContraseña} 
-                            onChange={handleChange}
-                            style={{ width: '100%', paddingRight: '40px' }}
-                        />
-                        <button
-                            type="button"
-                            onClick={() => toggleMostrarContraseña('confirmarContraseña')}
-                            style={{
-                                position: 'absolute',
-                                right: '10px',
-                                background: 'none',
-                                border: 'none',
-                                cursor: 'pointer',
-                                color: '#666',
-                                display: 'flex',
-                                alignItems: 'center'
-                            }}
-                        >
-                            {mostrarContraseña.confirmarContraseña ? <FiEye size={20} /> : <FiEyeOff size={20} />}
-                        </button>
-                    </div>
                 </div>
 
                 {/* Campo: Género */}

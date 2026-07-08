@@ -80,6 +80,17 @@ function Header(){
 					Cerrar Sesion
 				</NavLink>
 			</>)
+
+		else if (rol === "profe") {
+			return (<>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/listar-clasesReales"}>
+					Ver lista clases reales
+				</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
+					Cerrar Sesion
+				</NavLink>
+			</>)
+		}
 		
 		return(<>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/registro"}>

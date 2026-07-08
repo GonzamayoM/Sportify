@@ -43,11 +43,7 @@ public class ProfesorController : ControllerBase
     [HttpPost("crear-profesor")]
     public async Task<IActionResult> CrearProfesor([FromForm] RegisterProfeVM request)
     {
-        
-        // LOGUEA LOS DATOS QUE LLEGAN
-        Console.WriteLine($"Nombre: {request.Nombre}"); 
-        Console.WriteLine($"Email: {request.Email}");   
-        Console.WriteLine($"Contrasenia: {request.Contrasenia}");   
+        string contra = GenerarContraseniaRandom();
 
         if (!ModelState.IsValid)
         {
@@ -65,18 +61,6 @@ public class ProfesorController : ControllerBase
         if (userExists != null)
         {
             return BadRequest(new { message = "El email ya está registrado." });
-        }
-
-        // Valido que la primera contraseña coincida con la contraseña confirmada.
-        if (request.Contrasenia != request.ContraseniaConfirmada)
-        {
-            return BadRequest(new { message = "Las contraseñas no coinciden." });
-        }
-
-        // Valido que la contraseña tenga como mínimo 6 caracteres.
-        if (request.Contrasenia.Length < 6)
-        {
-            return BadRequest(new { message = "La contraseña debe tener al menos 6 caracteres." });
         }
 
         // 1. Calculamos la fecha máxima permitida para alguien de 18 años (Hoy menos 18 años)
@@ -99,7 +83,7 @@ public class ProfesorController : ControllerBase
             Rol = Rol.profe
         };
 
-        var result = await _userManager.CreateAsync(newUser, request.Contrasenia);
+        var result = await _userManager.CreateAsync(newUser, contra);
 
         if (!result.Succeeded) // Si algo salió mal retorno error.
         {
@@ -108,7 +92,7 @@ public class ProfesorController : ControllerBase
 
         try // Manejo el error del mail aparte.
         {
-            await _emailService.mandarMensajeBienvenida(newUser.Email, newUser.Nombre, newUser.Apellido); // Mando el mail de bienvenida.
+            await _emailService.mandarMensajeBienvenidaProfe(newUser.Email, newUser.Nombre, newUser.Apellido, contra); // Mando el mail de bienvenida.
         }
         catch (Exception ex)
         {
@@ -116,6 +100,33 @@ public class ProfesorController : ControllerBase
         }
 
         return Created(nameof(CrearProfesor), new { message = "Usuario registrado exitosamente." });
+    }
+
+    private string GenerarContraseniaRandom(int longitud = 6)
+    {
+        const string mayus = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const string minus = "abcdefghijkmnpqrstuvwxyz";
+        const string numeros = "23456789";
+        const string simbolos = "!@#$%?";
+
+        var random = RandomNumberGenerator.Create();
+        var todos = mayus + minus + numeros + simbolos;
+
+        var chars = new char[longitud];
+        var bytes = new byte[longitud];
+        random.GetBytes(bytes);
+
+        // Aseguramos al menos uno de cada tipo (para cumplir requisitos de Identity)
+        chars[0] = mayus[bytes[0] % mayus.Length];
+        chars[1] = minus[bytes[1] % minus.Length];
+        chars[2] = numeros[bytes[2] % numeros.Length];
+        chars[3] = simbolos[bytes[3] % simbolos.Length];
+
+        for (int i = 4; i < longitud; i++)
+            chars[i] = todos[bytes[i] % todos.Length];
+
+        // Mezclamos para que no siempre arranque igual
+        return new string(chars.OrderBy(_ => Guid.NewGuid()).ToArray());
     }
 
 
