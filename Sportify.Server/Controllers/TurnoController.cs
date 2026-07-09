@@ -148,10 +148,10 @@ public class TurnoController : ControllerBase
             if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
                 return BadRequest("La clase ya se encuentra llena");
             
-            _pagarSeniaRepo.SetClaseSeniada(idClaseReal, user.Id);
-            _acreditadosRepo.RemoveCupon(user.Id);
+            await _pagarSeniaRepo.SetClaseSeniada(idClaseReal, user.Id);
+            await _acreditadosRepo.RemoveCupon(user.Id);
 
-            _emailService.MandarMensajeTurnoReservado(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
+            await _emailService.MandarMensajeTurnoReservado(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
             
             return Created();
         }

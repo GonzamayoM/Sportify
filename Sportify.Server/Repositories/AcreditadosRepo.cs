@@ -26,19 +26,19 @@ public class AcreditadosRepo
 
     public async Task RemoveCupon(int idUsuario)
     {
-        _context.Acreditaciones.Where(a => a.UsuarioId == idUsuario && a.Cupones > 0).ExecuteUpdateAsync(s => s
+        await _context.Acreditaciones.Where(a => a.UsuarioId == idUsuario && a.Cupones > 0).ExecuteUpdateAsync(s => s
             .SetProperty(a => a.Cupones, a => a.Cupones- 1));
     }
 
     public async Task AddCupon(int idUsuario)
     {
-        _context.Acreditaciones.ExecuteUpdateAsync(s => s
+        await _context.Acreditaciones.Where(a=> a.UsuarioId == idUsuario).ExecuteUpdateAsync(s => s
             .SetProperty(a => a.Cupones, a2 => a2.Cupones + 1));
     }
 
     public async Task AddPenalizacion(int idUsuario)
     {
-        _context.Acreditaciones.ExecuteUpdateAsync(s => s
+        await _context.Acreditaciones.Where(a=> a.UsuarioId == idUsuario).ExecuteUpdateAsync(s => s
             .SetProperty(a => a.Penalizaciones, a2 => a2.Penalizaciones + 1));
     }
 
