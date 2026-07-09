@@ -92,8 +92,7 @@ public class TurnoRepo
             int? idSiguiente = await this.AvanzarLista(idClaseReal);
 
             if (idSiguiente == null)
-                await _context.ClaseReales.ExecuteUpdateAsync(s => s.SetProperty(
-                    c => c.Inscriptos, c2 => c2.Inscriptos - 1));
+                await _claseRepo.DecrementarInscriptos(idClaseReal);
             
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
