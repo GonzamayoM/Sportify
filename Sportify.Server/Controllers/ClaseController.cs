@@ -418,7 +418,7 @@ public class ClaseController : ControllerBase
             {
                 return BadRequest(new { mensaje = "Día de la semana no válido" });
             }
-        DateTime hoy = DateTime.Today;
+        DateTime hoy = DateTime.Now;
         int añoActual = hoy.Year;
         int mesActual = hoy.Month;
         int ultimoDiaMes = DateTime.DaysInMonth(añoActual, mesActual);
