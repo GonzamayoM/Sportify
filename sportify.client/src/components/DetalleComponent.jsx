@@ -200,7 +200,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                                 })}>Reservar Turno Con Cupon</button>
                                 :
                             <>
-                                <button className='boton-reservar' onClick={() => handleBotonReservar(1)}>Señar Turno</button>
+                                <button className='boton-reservar' onClick={() => handleBotonReservar(2)}>Señar Turno</button>
                                 <button className='boton-reservar' onClick={() => handleBotonReservar(3)}>Reservar Turno</button>
                             </>)
                     )
