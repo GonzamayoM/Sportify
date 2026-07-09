@@ -118,14 +118,16 @@ export const agregarEspera = async (id) =>{
     const response = await api.post(`/turno/lista-espera/${id}`);
     return response.data; 
 }
-export const reservarMembresia = async (id) =>{
-    const response = await api.post(`/turno/reservar/${id}`);
+export const iniciarReservaMembresia = async (id) =>{
+    const response = await api.post(`/turno/iniciarReservaMembresia/${idClasesReales, fechaClaseInicial}`);
     return response.data;
 }
 export const getClasesReales = async (id) => {
     const response = await api.get('/clase/clasesReales', {params: { id }});
     return response.data;
 }
+
+export const getClasesRealesMesAct = (params) => api.get("/Clase/clasesRealesMesAct", {params});
 
 export const getPerfilUsuario = () => api.get("/api/user/perfil");
 
@@ -193,3 +195,9 @@ export const getQrImage = (url) => api.get("/Qr/generar", {
     params: { url },
     responseType: "blob",
 });
+
+// Controller: AsistenciaController
+export const validateAnotado = (params) => api.get("/Asistencia/validateAnotado", {params});
+export const validateAbonado = (params) => api.get("/Asistencia/validateAbonado", {params});
+export const validateExtra = (params) => api.get("/Asistencia/validateExtra", {params});
+export const setAsistencia = (idClaseReal) => api.put(`/Asistencia/setAsistencia/${idClaseReal}`);

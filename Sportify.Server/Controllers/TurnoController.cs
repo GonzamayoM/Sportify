@@ -30,49 +30,38 @@ public class TurnoController : ControllerBase
         _pagarSeniaRepo = pagarSeniaRepo;
     }
 
-    // PARA EL PROXIMO SPRINT PQ SI NO ANGEL SE MATA
-    // Angel tiene que modificar su modulo para que pueda recibir dos arreglos o una forma de distingir las id
-    // de las clases que estan en reserva temporal, de las clases que estan en lista de espera
-    // Asi, en su metodo de confirmacion, ademas de poner las clases como señadas, les manda el email a los que esta
-    // en lista de espera. De lo contrario, si se cancela la operacion tiene que sacarlos de la lista de espera
-    
-    /*[HttpPost("reservar-membresia")]
-    public async Task<IActionResult> ReservarMembresia([FromBody] int[] idClasesReales)
+    [HttpPost("iniciarReservaMembresia")]
+    public async Task<IActionResult> iniciarReservaMembresia([FromBody] int[] idClasesReales, [FromBody] DateTime fechaClaseInicial)
     {
+        var user = await _userManager.GetUserAsync(User);        
+        if (user == null)
+        {
+            return Unauthorized();
+        }
+
+        int semana = 1; // 1 = semana de la clase ; 2 = semana siguiente pues la primera esta ocupada
+        // chequeo que todas las clases de la semana actual tengan cupo 
+        if (await _claseRepo.isSemanaActualOcupada(idClasesReales, fechaClaseInicial, user.Id))
+        {
+            // si no, cheque que la semana siguiente hay cupo
+            if (await _claseRepo.isSemanaSiguienteOcupada(idClasesReales, fechaClaseInicial, user.Id))
+            {
+                // si no, no se puede reservar la membresia
+                return BadRequest(new { message = "No es posible reservar la membresia debido a la falta de cupos" });   
+            }    
+            semana = 2;
+        }
+        
+        // chequeo si el user tiene penalizacion 
+
+        // calculo el precio para todo el mes si tiene penalizacion o solo para las clases a las que va a asistir si no
+
+        // llamo a ReservarTurno en TurnoRepo para todas las clases desde la semana a la que asistira hasta el fin de mes
         foreach (var idClaseReal in idClasesReales)
         {
             
-            // Verifico que la id existe
-            if (await _claseRepo.NotExisteClase(idClaseReal))
-                continue;
-            
-            // Verifico que ya no haya ocurrido la clase
-            if (await _claseRepo.VencioClase(idClaseReal))
-                continue;
-            
-            Usuario user = await _userManager.GetUserAsync(User);
-            
-            // Verifico que no haya reservado antes
-            if (await _turnoRepo.IsUsuarioReservado(idClaseReal, user.Id))
-                continue;
-
-            // Verifico que este libre para esa fecha
-            if (await _turnoRepo.IsUsuarioOcupado(idClaseReal, user.Id))
-                continue;
-            
-            // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
-            {
-                
-                
-                // Mandamos el email
-                _emailService.MandarMensajeEnlistarse(user.Email, user.Nombre, user.Apellido, await _turnoRepo.GetPosicionAbsolutaEspera(idClaseReal, user.Id), await _claseRepo.GetClase(idClaseReal));
-            
-                return Created();
-                
-            }
         }
-    }*/
+    }
     
     [HttpPost("reservar/{idClaseReal}")]
     public async Task<IActionResult> ReservarTurnoIndividual([FromRoute] int idClaseReal)

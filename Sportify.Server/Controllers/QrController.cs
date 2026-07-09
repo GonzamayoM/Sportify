@@ -55,7 +55,7 @@ public class QrController : ControllerBase
             DateTime max = cr.Fecha.AddMinutes(30); 
             if (!(DateTime.Now >= min && DateTime.Now <= max))
             {
-                return Unauthorized(new { message = "La clase aun no a empezado" });
+                return Unauthorized(new { message = "solo se puede generar QR en el transcurso de la clase" });
             }
             Console.WriteLine("Valide la fecha");
 

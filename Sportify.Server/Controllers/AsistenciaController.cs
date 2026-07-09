@@ -22,7 +22,7 @@ public class AsistenciaController : ControllerBase
         _claseRepo = claseRepo;
     }
 
-    [HttpGet("validateAsistencia")]
+    [HttpGet("validateAnotado")]
     public async Task<IActionResult> validateAsistencia([FromQuery] int idClase)
     {
         try
@@ -37,17 +37,8 @@ public class AsistenciaController : ControllerBase
             // usuario esta en la clase
             if (! await _anotadoRepo.isClienteAnotado(user.Id, idClase))
             {
-                return Unauthorized(new { message = "El usuario no esta anotado a la clase" });
+                return Unauthorized(new { message = "usuario no inscripto a la clase" });
             }
-
-            // usuario esta totalmente abonado 
-            if (! await _claseRepo.isUsuarioAbonado(user.Id, idClase))
-            {
-                return Unauthorized(new { message = "El usuario no abono la clase al completo" });
-            }
-
-            // marcar asistencia 
-            await _claseRepo.setearAsistencia(user.Id, idClase);
 
             return Ok();
         }
@@ -56,5 +47,58 @@ public class AsistenciaController : ControllerBase
             Console.WriteLine(e);
             return StatusCode(500, new { message = e.Message });
         }
+    }
+    [HttpGet("validateAbonado")]
+    public async Task<IActionResult> validateAbonado([FromQuery] int idClase)
+    {
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+                
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            // usuario esta totalmente abonado 
+            if (! await _claseRepo.isUsuarioAbonado(user.Id, idClase))
+            {
+                return Unauthorized(new { message = "la clase no fue abonada completamente" });
+            }
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+    // usuario ya asistio 
+    /*[HttpGet("validateExtra")]
+    public async Task<IActionResult> validateExtra([FromQuery] int idClase)
+    {
+        
+    }*/
+
+    [HttpPut("setAsistencia/{idClaseReal}")]
+    public async Task<IActionResult> setAsistencia([FromRoute] int idClaseReal)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);
+                
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            // marcar asistencia 
+            await _claseRepo.setearAsistencia(user.Id, idClaseReal);
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        } 
     }
 }

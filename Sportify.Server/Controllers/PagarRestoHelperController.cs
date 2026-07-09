@@ -38,7 +38,7 @@ public class PagarRestoHelperController : ControllerBase
                 return Unauthorized();
             }
 
-            await _pagarRestoPaymentService.OnSuccessAsync(claseRealIds);
+            await _pagarRestoPaymentService.OnSuccessAsync(claseRealIds, user.Id);
 
             // obtiene clases en base a la lista recivida 
             List<ClaseReal> clases = await _pagarRestoRepo.GetClases(claseRealIds);

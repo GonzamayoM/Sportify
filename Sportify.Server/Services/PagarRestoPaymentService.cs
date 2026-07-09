@@ -19,9 +19,9 @@ public class PagarRestoPaymentService
         _emailService = emailService;
     }
 
-    public Task OnSuccessAsync(List<int> claseRealIds)
+    public Task OnSuccessAsync(List<int> claseRealIds, int userId)
     {
-        return _pagarRestoRepo.SetClasesPagadas(claseRealIds);
+        return _pagarRestoRepo.SetClasesPagadas(claseRealIds, userId);
     }
     public async Task OnSuccessSeniaAsync(List<int> claseRealIds, Usuario user)
     {

@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Org.BouncyCastle.Asn1.Cms;
+using Org.BouncyCastle.Bcpg;
 using Sportify.Server.Context;
 using Sportify.Server.Dtos;
 using Sportify.Server.Enums;
@@ -259,7 +260,37 @@ public class ClaseRepo
     
     public List<ClaseReal> getClasesReales(int id)
     {
-        return _context.ClaseReales.Where( c => c.ClaseCronogramaId == id && !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0).ToList();
+        return _context.ClaseReales.Where( c => c.ClaseCronogramaId == id && 
+                                           !c.Cancelado && 
+                                           c.Fecha.CompareTo(DateTime.Now) >= 0).ToList(); 
+                                           
+    }
+    
+    public List<ClaseReal> getClasesRealesMesActual(int id, int userId, DateTime fechaClaseInicial)
+    {
+        return _context.ClaseReales.Where( c => c.ClaseCronogramaId == id && 
+                                            c.UsuarioId == userId &&
+                                           !c.Cancelado && 
+                                           c.Fecha.Month == fechaClaseInicial.Month).ToList(); 
+                                           
+    }
+
+    public async Task<bool> isSemanaActualOcupada(int[] idsClaseReal, DateTime fechaClaseInicial, int idUsuario)
+    {
+        return await _context.ClaseReales.AnyAsync(cr => idsClaseReal.Contains(cr.Id) && 
+                                                    cr.UsuarioId == idUsuario && 
+                                                    !cr.Cancelado && 
+                                                    cr.Fecha.Date == fechaClaseInicial &&
+                                                    cr.Inscriptos >= cr.Cupo);
+    }
+    public async Task<bool> isSemanaSiguienteOcupada(int[] idsClaseReal, DateTime fechaClaseInicial, int idUsuario)
+    {
+        DateTime sigSemana = fechaClaseInicial.AddDays(7).Date;
+        return await _context.ClaseReales.AnyAsync(cr => idsClaseReal.Contains(cr.Id) && 
+                                                    cr.UsuarioId == idUsuario && 
+                                                    !cr.Cancelado && 
+                                                    cr.Fecha.Date == sigSemana &&
+                                                    cr.Inscriptos >= cr.Cupo);
     }
     
     public List<ClaseReal> getClasesOrdenadas(int id)

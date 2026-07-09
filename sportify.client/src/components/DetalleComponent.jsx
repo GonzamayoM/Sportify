@@ -1,9 +1,10 @@
 ﻿import React, { useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
-import { tieneCupon, getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales } from "@/services/apiService.jsx";
+import { tieneCupon, getClaseReal, getClaseRealMesAct, getProfesores, agregarEspera, reservarTurno, iniciarReservaMembresia, getClasesReales } from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
+import { getClasesRealesMesAct } from '../services/apiService.jsx';
 
 export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }) {
     const [clase, setClase] = useState(null);
@@ -12,6 +13,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [mensaje,setMensaje] = useState();
     const [isOpen, setIsOpen] = useState(false);
     const [clasesreales,setClasesReales]=useState([]);
+    const [clasesrealesMesAct,setClasesRealesMesAct]=useState([]);
     const [hasCupon, setHasCupon] = useState(false);
     
     const navigate=useNavigate();
@@ -82,14 +84,28 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             return;
         }
     }
-    const handleMembresia = async () => {
-        cargarClases();
+    const cargarClasesMesAct= async () => {
         try{
-            await reservarMembresia();
+            const params = new URLSearchParams();
+            params.append("idClaseCrono", clase.claseCronogramaId);
+            params.append("fechaClaseInicial", clase.fecha);
+            const response = await getClasesRealesMesAct(params);
+            setClasesRealesMesAct(response.data);
+        }
+        catch(error){
+            setMensaje("Error al cargar las clases");
+            setMostrarmen(true);
+            return;
+        }
+    }
+    const handleMembresia = async () => {
+        cargarClasesMesAct();
+        try{
+            await iniciarReservaMembresiaMembresia(clasesrealesMesAct, clase.fecha);
             setIsOpen(true);
         }
         catch(error){
-            setMensaje("Error al cargar la membresia");
+            setMensaje(error.response.data.message);
             setMostrarmen(true);
         }
     }

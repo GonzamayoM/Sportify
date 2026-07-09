@@ -206,7 +206,7 @@ public class MercadoPagoWebhookController : ControllerBase
             // Si la operación es "pagar resto" (1) ejecuta la lógica de marcar clases pagadas.
             if (operation == 1)
             {
-                await _pagarRestoPaymentService.OnSuccessAsync(clasesRealIds);
+                await _pagarRestoPaymentService.OnSuccessAsync(clasesRealIds, user.Id);
             }
             else if (operation == 2)
             {

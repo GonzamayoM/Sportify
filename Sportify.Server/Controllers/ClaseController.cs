@@ -7,6 +7,7 @@ using Sportify.Server.Services;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks.Dataflow;
+using Microsoft.AspNetCore.Identity;
 
 namespace Sportify.Server.Controllers;
 
@@ -22,9 +23,10 @@ public class ClaseController : ControllerBase
     private readonly EmailService _email;
     private readonly TurnoRepo _turnoRepo;
     private readonly AvanzarListaService _avanzarListaEsperaService;
+     private readonly UserManager<Usuario>  _userManager;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo, TurnoRepo turnoRepo, AvanzarListaService avanzarListaEsperaService)
+    public ClaseController( ClaseRepo claseRepo, UserManager<Usuario> userManager, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo, TurnoRepo turnoRepo, AvanzarListaService avanzarListaEsperaService)
     {
         _claseRepo = claseRepo;
         _usuariorepo= usuariorepo;
@@ -32,6 +34,7 @@ public class ClaseController : ControllerBase
         _anotadosRepo=anotadosRepo;
         _turnoRepo = turnoRepo;
         _avanzarListaEsperaService = avanzarListaEsperaService;
+        _userManager = userManager;
     }
 
     [Route("cronograma")]
@@ -536,6 +539,22 @@ public class ClaseController : ControllerBase
     {
         try {
         return Ok(_claseRepo.getClasesReales(id));
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {message="No se pudieron cargar las clases"});
+        }
+    } 
+    [HttpGet("clasesRealesMesAct")]
+    public async Task<ActionResult<List<ClaseReal>>> getClasesRealesMesAct([FromQuery] int idClaseCrono, [FromQuery] DateTime fechaClaseInicial)
+    {
+        try {
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+            return Ok(_claseRepo.getClasesRealesMesActual(idClaseCrono, user.Id, fechaClaseInicial));
         }
         catch (Exception ex)
         {
