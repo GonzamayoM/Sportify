@@ -11,7 +11,7 @@ import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
 
 export default function ProximasClasesComponent({proximas, setProximas}) {
 
-    const [mostrarSeguro, setMostrarSeguro] = useState(false);
+    const [estasSeguro, setEstasSeguro] = useState(false);
     const [hasCupon, setHasCupon] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const claseId = useRef(-1);
@@ -20,14 +20,14 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
     
     async function salirEsperar(idClaseReal){
         try{
-            setMostrarSeguro(false);
+            setEstasSeguro(false);
             await salirLista(idClaseReal);
             setProximas(proximas.filter(proxima => proxima.idClaseReal !== idClaseReal));
         }
         catch(error){
             if (!error.isCancel) {
-                console.log(error.response.data);
-                toast.error(error.response.data, {
+                console.log(error?.response?.data);
+                toast.error(error?.response?.data, {
                     position: "top-center",
                     autoClose: 5000,
                     hideProgressBar: false,
@@ -65,6 +65,7 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
     
     async function handleCancelarBoton(idClaseReal){
         try {
+            setEstasSeguro(false);
             await cancelarTurno(idClaseReal);
         }
         catch(error){
@@ -113,15 +114,12 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
                     />
                 )
             }
-            {mostrarSeguro && <EstasSeguroComponent
-                advertencia={"¿Estás seguro de que deseas salir de la lista de espera?"}
-                confirmar={"Sí, salir"}
-                onConfirmar={() => salirEsperar(claseId.current)}
-                onCancelar={() => {
-                    setMostrarSeguro(false)
-                    claseId.current = -1
-                }}
-            />}
+            {estasSeguro && (<EstasSeguroComponent
+                advertencia={estasSeguro.advertencia}
+                onCancelar={() => setEstasSeguro(false)}
+                confirmar={estasSeguro.confirmar}
+                onConfirmar={() => estasSeguro.onConfirmar()}
+            />)}
             <div className={"proximas-header"}>
                 <ul className={"proximas-anillos-container"}>
                     <li></li>
@@ -178,19 +176,26 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
                                                             <img className={"proximas-boton-img"} src={confirmar} alt="Boton para confirmar la lista de espera"/>
                                                         </button>
                                                     )}
-                                                    <button className={"proximas-boton"} onClick={() => {
-                                                        claseId.current= clase.idClaseReal
-                                                        setMostrarSeguro(true)
-                                                    }}>
+                                                    <button className={"proximas-boton"} onClick={() => 
+                                                        setEstasSeguro({
+                                                            advertencia:"¿Estás seguro de que deseas salir de la lista de espera?",
+                                                            confirmar:"Sí, salir",
+                                                            onConfirmar: (() => salirEsperar(clase.idClaseReal))
+                                                        })}>
                                                         <img className={"proximas-boton-img"} src={cancelar} alt="Boton para salir de la lista de espera"/>
                                                     </button>
                                                 </div>
                                             </>
                                         ): (
                                             <div className={"proximas-item-boton-container"}>
-                                                {<button className={"proximas-boton"} onClick={() => handleCancelarBoton(clase.idClaseReal)}>
+                                               <button className={"proximas-boton"} onClick={() =>
+                                                    setEstasSeguro({
+                                                        advertencia:"¿Estás seguro de que deseas cancelar el turno?",
+                                                        confirmar:"Sí, cancelar",
+                                                        onConfirmar: (() => handleCancelarBoton(clase.idClaseReal))
+                                                    })}>
                                                     <img className={"proximas-boton-img"} src={cancelar} alt="Boton para cancelar turno"/>
-                                                </button>}
+                                                </button>
                                             </div>
                                         )
                                     }
