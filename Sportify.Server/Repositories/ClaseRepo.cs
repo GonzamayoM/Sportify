@@ -1,9 +1,7 @@
 ﻿using System.Globalization;
 using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Asn1.Cms;
 using Sportify.Server.Context;
 using Sportify.Server.Dtos;
-using Sportify.Server.Enums;
 using Sportify.Server.Models;
 
 namespace Sportify.Server.Repositories;

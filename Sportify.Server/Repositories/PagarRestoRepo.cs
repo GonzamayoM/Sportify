@@ -1,5 +1,3 @@
-using System;
-using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
 using Sportify.Server.Models;

@@ -1,4 +1,3 @@
-using System;
 using Sportify.Server.Context;
 
 namespace Sportify.Server.Repositories;

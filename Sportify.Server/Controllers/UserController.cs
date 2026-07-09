@@ -1,20 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
-using Sportify.Server.Services;
-using Sportify.Server.ViewModel;
 using Microsoft.AspNetCore.Identity;
 using Sportify.Server.Models;
 using Sportify.Server.ViewModel.User;
 using Sportify.Server.ViewModel.Clases;
 using Sportify.Server.Enums;
-using System.Security.Claims;
 using Sportify.Server.Context;
 using Microsoft.EntityFrameworkCore;
 //de la planilla
-using Microsoft.AspNetCore.Http;
-using System.IO;
-using System.Linq;
-
-
 
 namespace Sportify.server.controllers
 {
