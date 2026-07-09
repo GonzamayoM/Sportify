@@ -57,49 +57,92 @@ public class EmailService
 
         await smtp.DisconnectAsync(true); // Cierra la conexión.
     }
+    
+    public async Task mandarMensajeBienvenidaProfe(string toEmail, string Nombre, string Apellido, string contra)
+    {
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); // El email del que se va a mandar el mensaje, lo lee del appsettings.json.
+        email.To.Add(MailboxAddress.Parse(toEmail)); // El email al que se le va a mandar el mensaje, lo recibe como parámetro.
+        email.Subject = "Bienvenido a Sportify!"; // El asunto del mensaje.
 
-    public async Task mandarMensajeClaseAsignada(string toEmail, string Nombre, string Apellido,Dia dia, TimeOnly hora)
-        {
-            var email = new MimeMessage();
-            email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); // El email del que se va a mandar el mensaje, lo lee del appsettings.json.
-            email.To.Add(MailboxAddress.Parse(toEmail)); // El email al que se le va a mandar el mensaje, lo recibe como parámetro.
-            email.Subject = "Fuiste Asignado a una Clase"; // El asunto del mensaje.
+        var bodyBuilder = new BodyBuilder();
+        var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+        var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+        image.ContentId = MimeUtils.GenerateMessageId();
 
-            var bodyBuilder = new BodyBuilder();
-            var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
-            var image = bodyBuilder.LinkedResources.Add(rutaLogo);
-            image.ContentId = MimeUtils.GenerateMessageId();
+        
+        bodyBuilder.HtmlBody = $@"
+            <h1>Hola {Nombre} {Apellido}, te damos la bienvenida a Sportify!</h1>
+            <p>Esta es tu contraseña: {contra}, podés cambiarla cuando quieras en tu perfil! Estamos emocionados de tenerte con nosotros.</p>
+            <img src=""cid:{image.ContentId}"" alt='Sportify Logo' width='200' />
+        ";
 
-            
-            bodyBuilder.HtmlBody = $@"
+        email.Body = bodyBuilder.ToMessageBody();
+
+        using var smtp = new SmtpClient();
+
+         
+        await smtp.ConnectAsync(
+            _configuration["EmailSettings:SmtpHost"],
+            587,
+            MailKit.Security.SecureSocketOptions.StartTls
+        ); // El 587 es el puerto estándar para envío de mails.
+
+
+        await smtp.AuthenticateAsync(
+            _configuration["EmailSettings:SenderEmail"],
+            _configuration["EmailSettings:SenderPassword"]
+        ); // Se autentica con uestro email y contra para poder mandar el mail.
+
+
+        await smtp.SendAsync(email); // Manda el mail
+
+
+        await smtp.DisconnectAsync(true); // Cierra la conexión.
+    }
+
+    public async Task mandarMensajeClaseAsignada(string toEmail, string Nombre, string Apellido, Dia dia, TimeOnly hora)
+    {
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); // El email del que se va a mandar el mensaje, lo lee del appsettings.json.
+        email.To.Add(MailboxAddress.Parse(toEmail)); // El email al que se le va a mandar el mensaje, lo recibe como parámetro.
+        email.Subject = "Fuiste Asignado a una Clase"; // El asunto del mensaje.
+
+        var bodyBuilder = new BodyBuilder();
+        var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+        var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+        image.ContentId = MimeUtils.GenerateMessageId();
+
+
+        bodyBuilder.HtmlBody = $@"
                 <h1>Hola {Nombre} {Apellido}, fuiste asignado como profesor a una clase!</h1>
                 <p>El dia {dia} a las {hora}, contamos contigo!.</p>
                 <img src=""cid:{image.ContentId}"" alt='Sportify Logo' width='200' />
             ";
 
-            email.Body = bodyBuilder.ToMessageBody();
+        email.Body = bodyBuilder.ToMessageBody();
 
-            using var smtp = new SmtpClient();
-
-             
-            await smtp.ConnectAsync(
-                _configuration["EmailSettings:SmtpHost"],
-                587,
-                MailKit.Security.SecureSocketOptions.StartTls
-            ); // El 587 es el puerto estándar para envío de mails.
+        using var smtp = new SmtpClient();
 
 
-            await smtp.AuthenticateAsync(
-                _configuration["EmailSettings:SenderEmail"],
-                _configuration["EmailSettings:SenderPassword"]
-            ); // Se autentica con uestro email y contra para poder mandar el mail.
+        await smtp.ConnectAsync(
+            _configuration["EmailSettings:SmtpHost"],
+            587,
+            MailKit.Security.SecureSocketOptions.StartTls
+        ); // El 587 es el puerto estándar para envío de mails.
 
 
-            await smtp.SendAsync(email); // Manda el mail
+        await smtp.AuthenticateAsync(
+            _configuration["EmailSettings:SenderEmail"],
+            _configuration["EmailSettings:SenderPassword"]
+        ); // Se autentica con uestro email y contra para poder mandar el mail.
 
 
-            await smtp.DisconnectAsync(true); // Cierra la conexión.
-        }
+        await smtp.SendAsync(email); // Manda el mail
+
+
+        await smtp.DisconnectAsync(true); // Cierra la conexión.
+    }
     
     public async Task mandarMensajeClaseModificada(string toEmail, string Nombre, string Apellido, String actividad)
         {

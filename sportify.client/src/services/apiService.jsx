@@ -129,6 +129,15 @@ export const getClasesReales = async (id) => {
     return response.data;
 }
 
+// Funcionalidades para perfil del profe
+export const getPerfilProfe = () => api.get("/api/user/perfil");
+
+export const putEditarNombreApellidoProfe = (nombre, apellido) => api.put("/api/user/nombre-apellido", { nombre, apellido });
+
+export const putEditarContraseniaProfe = (contraseniaNueva, contraseniaRepetir) => api.put("/api/user/contrasenia", { contraseniaNueva, contraseniaRepetir });
+
+
+
 export const getPerfilUsuario = () => api.get("/api/user/perfil");
 
 export const putEditarNombreApellido = (nombre, apellido) => api.put("/api/user/nombre-apellido", { nombre, apellido });
