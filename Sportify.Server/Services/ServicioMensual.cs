@@ -22,8 +22,8 @@ public class ServicioMensual
         {
             Acreditacion acre= _context.Acreditaciones.FirstOrDefault(a => a.UsuarioId == user.Id );
             acre.Penalizaciones=0;
-            _context.SaveChanges();
         }
+         _context.SaveChanges();
     }
     
     private void CrearClasesReales(ClaseCronograma claseCronograma)
@@ -32,9 +32,14 @@ public class ServicioMensual
         if (diaObjetivo != null){
         DateTime hoy = DateTime.Today;
         int añoActual = hoy.Year;
-        int mesActual = hoy.Month;
+        int mesActual = hoy.Month + 1;
+        if (mesActual == 13)
+            {
+                mesActual=1;
+                añoActual++;
+            }
         int ultimoDiaMes = DateTime.DaysInMonth(añoActual, mesActual);
-        for (int dia = hoy.Day; dia <= ultimoDiaMes; dia++)
+        for (int dia = 1; dia <= ultimoDiaMes; dia++)
         {
             DateTime fechaEvaluar = new DateTime(añoActual, mesActual, dia);
             if (fechaEvaluar.DayOfWeek == diaObjetivo.Value)

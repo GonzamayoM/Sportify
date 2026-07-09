@@ -9,6 +9,7 @@ using Sportify.Server.Enums;
 using Sportify.Server.Context;
 
 using Sportify.Server.ViewModel.ProfeAuthentication;
+using Sportify.Server.ViewModel.Profe;
 
 using Sportify.Server.Services;
 using Microsoft.IdentityModel.Tokens;
@@ -18,6 +19,7 @@ using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Dtos;
 
 namespace Sportify.Server.Controllers;
+
 [ApiController]
 [Route("[controller]")]
 public class ProfesorController : ControllerBase
@@ -43,11 +45,7 @@ public class ProfesorController : ControllerBase
     [HttpPost("crear-profesor")]
     public async Task<IActionResult> CrearProfesor([FromForm] RegisterProfeVM request)
     {
-        
-        // LOGUEA LOS DATOS QUE LLEGAN
-        Console.WriteLine($"Nombre: {request.Nombre}"); 
-        Console.WriteLine($"Email: {request.Email}");   
-        Console.WriteLine($"Contrasenia: {request.Contrasenia}");   
+        string contra = GenerarContraseniaRandom();
 
         if (!ModelState.IsValid)
         {
@@ -65,18 +63,6 @@ public class ProfesorController : ControllerBase
         if (userExists != null)
         {
             return BadRequest(new { message = "El email ya está registrado." });
-        }
-
-        // Valido que la primera contraseña coincida con la contraseña confirmada.
-        if (request.Contrasenia != request.ContraseniaConfirmada)
-        {
-            return BadRequest(new { message = "Las contraseñas no coinciden." });
-        }
-
-        // Valido que la contraseña tenga como mínimo 6 caracteres.
-        if (request.Contrasenia.Length < 6)
-        {
-            return BadRequest(new { message = "La contraseña debe tener al menos 6 caracteres." });
         }
 
         // 1. Calculamos la fecha máxima permitida para alguien de 18 años (Hoy menos 18 años)
@@ -99,7 +85,7 @@ public class ProfesorController : ControllerBase
             Rol = Rol.profe
         };
 
-        var result = await _userManager.CreateAsync(newUser, request.Contrasenia);
+        var result = await _userManager.CreateAsync(newUser, contra);
 
         if (!result.Succeeded) // Si algo salió mal retorno error.
         {
@@ -108,7 +94,7 @@ public class ProfesorController : ControllerBase
 
         try // Manejo el error del mail aparte.
         {
-            await _emailService.mandarMensajeBienvenida(newUser.Email, newUser.Nombre, newUser.Apellido); // Mando el mail de bienvenida.
+            await _emailService.mandarMensajeBienvenidaProfe(newUser.Email, newUser.Nombre, newUser.Apellido, contra); // Mando el mail de bienvenida.
         }
         catch (Exception ex)
         {
@@ -118,23 +104,169 @@ public class ProfesorController : ControllerBase
         return Created(nameof(CrearProfesor), new { message = "Usuario registrado exitosamente." });
     }
 
+    private string GenerarContraseniaRandom(int longitud = 6)
+    {
+        const string mayus = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+        const string minus = "abcdefghijkmnpqrstuvwxyz";
+        const string numeros = "23456789";
+        const string simbolos = "!@#$%?";
+
+        var random = RandomNumberGenerator.Create();
+        var todos = mayus + minus + numeros + simbolos;
+
+        var chars = new char[longitud];
+        var bytes = new byte[longitud];
+        random.GetBytes(bytes);
+
+        // Aseguramos al menos uno de cada tipo (para cumplir requisitos de Identity)
+        chars[0] = mayus[bytes[0] % mayus.Length];
+        chars[1] = minus[bytes[1] % minus.Length];
+        chars[2] = numeros[bytes[2] % numeros.Length];
+        chars[3] = simbolos[bytes[3] % simbolos.Length];
+
+        for (int i = 4; i < longitud; i++)
+            chars[i] = todos[bytes[i] % todos.Length];
+
+        // Mezclamos para que no siempre arranque igual
+        return new string(chars.OrderBy(_ => Guid.NewGuid()).ToArray());
+    }
+
 
 
     [HttpGet("profesores")]
     public ActionResult<List<Usuario>> GetProfesores()
     {
-        try {
-        var profesores = _profesorRepo.GetProfesores();
-        if (profesores == null)
+        try
         {
-            return NotFound(new { mensaje = "No se encontraron profesores." });
-        }
-        return Ok(profesores);
+            var profesores = _profesorRepo.GetProfesores();
+            if (profesores == null)
+            {
+                return NotFound(new { mensaje = "No se encontraron profesores." });
+            }
+            return Ok(profesores);
         }
         catch (Exception ex)
         {
             Console.WriteLine(ex.Message);
-            return BadRequest(new {mensaje = ex.Message});
+            return BadRequest(new { mensaje = ex.Message });
         }
     }
+
+    //Voy con el perfil del profe----------------------------------------------------------------------------------------------
+    [HttpGet("perfil-profe")]
+    public async Task<IActionResult> VerPerfil()
+    {
+        try
+        {
+            var profe = await _userManager.GetUserAsync(User);
+
+            if (profe == null)
+            {
+                return NotFound(new { mensaje = "Usuario no encontrado" });
+            }
+
+            var perfil = new ProfeReadVM
+            {
+                Email = profe.Email,
+                Nombre = profe.Nombre,
+                Apellido = profe.Apellido,
+                Nacimiento = profe.Nacimiento,
+                Rol = profe.Rol.ToString(),
+                Genero = profe.Genero.ToString()
+            };
+
+            return Ok(perfil);
+        }
+        catch (Exception e)
+        {
+            return StatusCode(500, new { mensaje = e.Message });
+        }
+    }
+
+    [HttpPut("nombre-apellido-profe")]
+    public async Task<IActionResult> EditarUsuarioNombreYApellido([FromBody] ProfeEditVM profeEditVM)
+    {
+        try
+        {
+            var profe = await _userManager.GetUserAsync(User);
+
+            if (profe == null)
+            {
+                return NotFound(new { mensaje = "Usuario no encontrado" });
+            }
+
+            //caso en el que los dos sean vacios
+            if (string.IsNullOrWhiteSpace(profeEditVM.Nombre) || string.IsNullOrWhiteSpace(profeEditVM.Apellido))
+            {
+                return BadRequest(new { mensaje = "El nombre y el apellido no pueden estar vacios" });
+            }
+            profe.Nombre = profeEditVM.Nombre;
+
+            profe.Apellido = profeEditVM.Apellido;
+
+            var resultadoUpdate = await _userManager.UpdateAsync(profe);
+
+            if (resultadoUpdate.Succeeded)
+            {
+                return Ok(new { mensaje = "Usuario actualizado correctamente" });
+            }
+            else
+            {
+                var errores = resultadoUpdate.Errors.Select(e => e.Description);
+                return BadRequest(new { mensaje = "Error al actualizar usuario", errores });
+            }
+
+        }
+        catch (Exception e)
+        {
+            return StatusCode(500, new { mensaje = e.Message });
+        }
+    }    
+    
+    [HttpPut("contrasenia-profe")]
+        public async Task<IActionResult> EditarUsuarioContrasenia([FromBody] ProfeEditVM profeEditVM)
+        {
+            try {
+                var profe = await _userManager.GetUserAsync(User);
+
+                if (profe == null)
+                {
+                    return NotFound(new { mensaje = "Usuario no encontrado" });
+                }
+
+                if (string.IsNullOrWhiteSpace(profeEditVM.ContraseniaNueva) || 
+                    string.IsNullOrWhiteSpace(profeEditVM.ContraseniaRepetir))
+                {
+                    return BadRequest(new { mensaje = "Todos los campos son obligatorios" });
+                }
+
+                if(profeEditVM.ContraseniaNueva.Length < 6)
+                {
+                    return BadRequest(new { mensaje = "La contraseña debe tener al menos 6 caracteres" });
+                }
+
+                if (profeEditVM.ContraseniaNueva != profeEditVM.ContraseniaRepetir)
+                {
+                    return BadRequest(new { mensaje = "Las nuevas contraseñas ingresadas no coinciden" });
+                }
+
+                var token = await _userManager.GeneratePasswordResetTokenAsync(profe);
+
+                var result = await _userManager.ResetPasswordAsync(
+                    profe,
+                    token,
+                    profeEditVM.ContraseniaNueva
+                );
+
+                if (result.Succeeded)
+                {
+                    return Ok(new { mensaje = "Contraseña actualizada correctamente" });
+                } else {
+                    var errores = result.Errors.Select(e => e.Description);
+                    return BadRequest(new { mensaje = "Error al actualizar contraseña", errores });
+                }
+            } catch(Exception e) {
+                return StatusCode(500, new { mensaje = e.Message });
+            }
+        }
 }

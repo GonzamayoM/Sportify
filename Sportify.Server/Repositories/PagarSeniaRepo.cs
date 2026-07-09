@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 using Sportify.Server.Context;
 using Sportify.Server.Models;
 
@@ -118,15 +117,5 @@ public class PagarSeniaRepo
 
         return await _context.SaveChangesAsync();
     }
-
-    public async Task<bool> HasUsuarioCupon(int idUsuario)
-    {
-        return await _context.Acreditaciones.AnyAsync(a => a.UsuarioId == idUsuario && a.Cupones > 0);
-    }
-
-    public async Task RemoveCupon(int idUsuario)
-    {
-        _context.Acreditaciones.Where(a => a.UsuarioId == idUsuario && a.Cupones > 0).ExecuteUpdateAsync(s => s
-            .SetProperty(a => a.Cupones, a => a.Cupones- 1));
-    }
+    
 }

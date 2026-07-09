@@ -39,6 +39,8 @@ export const tieneCupon = () => api.get('/PagarSeniaHelper/cupon')
 // Reservar turno con cupon
 export const reservarTurnoCupon = (idClaseReal) => api.post(`/turno/reservar-cupon/${idClaseReal}`);
 
+export const cancelarTurno = (idClaseReal) => api.delete(`/turno/cancelar/${idClaseReal}`);
+
 // Confirmr turno
 export const confirmarTurno = (idClaseReal) => api.put(`/turno/confirmar/${idClaseReal}`);
 
@@ -128,6 +130,14 @@ export const getClasesReales = async (id) => {
 }
 
 export const getClasesRealesMesAct = (params) => api.get("/Clase/clasesRealesMesAct", {params});
+// Funcionalidades para perfil del profe
+export const getPerfilProfe = () => api.get("/api/user/perfil");
+
+export const putEditarNombreApellidoProfe = (nombre, apellido) => api.put("/api/user/nombre-apellido", { nombre, apellido });
+
+export const putEditarContraseniaProfe = (contraseniaNueva, contraseniaRepetir) => api.put("/api/user/contrasenia", { contraseniaNueva, contraseniaRepetir });
+
+
 
 export const getPerfilUsuario = () => api.get("/api/user/perfil");
 

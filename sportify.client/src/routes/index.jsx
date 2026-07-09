@@ -13,6 +13,7 @@ import Logout from '../pages/Logout';
 import Home from '../pages/Home';
 import CronogramaPage from "@/pages/CronogramaPage.jsx";
 import PerfilPage from "@/pages/PerfilPage.jsx";
+import ProfePerfilPage from "@/pages/ProfePerfilPage.jsx";
 import UsuariosPage from "@/pages/UsuariosPage.jsx";
 import EditarClaseReal from "@/pages/EditarClaseReal.jsx";
 import PasarAsistencia from "@/pages/PasarAsistencia.jsx";
@@ -31,6 +32,7 @@ const AppRoutes = () => {
           <Route path="/editar-clase/:id" element={<EditarClase />} />
           <Route path="/listar-clases" element={<ListarClases />} />
           <Route path={"/perfil"} element={<PerfilPage />}/>
+          <Route path={"/perfil-profe"} element={<ProfePerfilPage />}/>
           <Route path="/PagarResto" element={<PagarRestoPage/>}/>
           <Route path="/PagoConTarjeta" element={<PagoConTarjetaPage/>}/>
           <Route path="/PagoConMp" element={<PagoConMpPage/>}/>

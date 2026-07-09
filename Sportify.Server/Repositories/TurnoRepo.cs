@@ -10,11 +10,13 @@ public class TurnoRepo
 {
     private readonly SportifyDB _context;
     private readonly ClaseRepo _claseRepo;
+    private readonly AcreditadosRepo _acreditadosRepo;
 
-    public TurnoRepo(SportifyDB context, ClaseRepo claseRepo)
+    public TurnoRepo(SportifyDB context, ClaseRepo claseRepo, AcreditadosRepo acreditadosRepo)
     {
         _context = context;
         _claseRepo = claseRepo;
+        _acreditadosRepo = acreditadosRepo;
     }
 
     public async Task<bool> ReservarTurno(int idClaseReal, int idUsuario)
@@ -57,6 +59,53 @@ public class TurnoRepo
             
     }
 
+    public async Task<int?> CancelarTurno(int idClaseReal, Usuario user)
+    {
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            await _context.Database.ExecuteSqlRawAsync("SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
+                idClaseReal);
+            
+            // Obtenemos el turno
+            Anotado turno = await _context.Anotados
+                .Include(a => a.Clase)
+                .FirstOrDefaultAsync(a => a.ClaseRealId == idClaseReal && a.Confirmado && a.UsuarioId == user.Id && !a.Cancelado);
+
+            turno.Cancelado = true;
+            
+            // Si cancela > 48 horas y la clase que cancela pertenece a una membresia vigente del usuario
+            // se le otorga un cupon. Si cancela <= 48 se le da una penalizacion.
+            if ((turno.Clase.Fecha - DateTime.Now).Days > 2) {
+                
+                if (await _acreditadosRepo.HaveMembresiaVigente(user.Id, turno.Clase.ClaseCronogramaId))
+                    await _acreditadosRepo.AddCupon(user.Id);
+            }
+            else
+                await _acreditadosRepo.AddPenalizacion(user.Id);
+            
+            
+            
+            // Si hay alguien en la lista de espera, mantenemos los inscriptos y avanzamos la lista
+            // y retornamos al usuario para enviarle el email. Si no hay nadie en la lista de espera
+            // disminuimos los inscriptos en 1
+            int? idSiguiente = await this.AvanzarLista(idClaseReal);
+
+            if (idSiguiente == null)
+                await _claseRepo.DecrementarInscriptos(idClaseReal);
+            
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            
+            return idSiguiente;
+        }
+        catch (Exception e)
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+    
     public async Task ReservarTurnoSinoEnlistar(int idClaseReal, int idUsuario)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();
@@ -276,7 +325,6 @@ public class TurnoRepo
     // No se guarda en el metodo ya que depende respectivamente de cada transaccion
     public async Task<int?> AvanzarLista(int idClaseReal)
     {
-        Console.WriteLine("ENTREEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE");
         // Obtenemos la posicion actual
         int pos = await _claseRepo.GetPosicionSiguiente(idClaseReal);
         

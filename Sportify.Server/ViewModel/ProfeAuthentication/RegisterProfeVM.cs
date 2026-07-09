@@ -15,12 +15,6 @@ namespace Sportify.Server.ViewModel.ProfeAuthentication
         [Required(ErrorMessage = "El apellido es obligatorio.")]
         public string Apellido { get; set; }
 
-        [Required(ErrorMessage = "La contraseña es obligatoria.")]
-        public string Contrasenia { get; set; }
-
-        [Required(ErrorMessage = "La confirmación de la contraseña es obligatoria.")]
-        public string ContraseniaConfirmada { get; set; }
-
         [Required(ErrorMessage = "El género es obligatorio.")]
         public Genero Genero { get; set; }
 
