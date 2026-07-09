@@ -34,15 +34,12 @@ public class AcreditadosRepo
     {
         _context.Acreditaciones.ExecuteUpdateAsync(s => s
             .SetProperty(a => a.Cupones, a2 => a2.Cupones + 1));
-        
-        _context.SaveChangesAsync();
     }
 
     public async Task AddPenalizacion(int idUsuario)
     {
         _context.Acreditaciones.ExecuteUpdateAsync(s => s
             .SetProperty(a => a.Penalizaciones, a2 => a2.Penalizaciones + 1));
-        _context.SaveChangesAsync();
     }
 
     // No es asincrono pq es utilizado por cancelar turno dentro de una transaccion
