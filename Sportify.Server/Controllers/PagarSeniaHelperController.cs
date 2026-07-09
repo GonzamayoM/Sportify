@@ -1,11 +1,8 @@
-using System;
 using Sportify.Server.Models;
 using Sportify.Server.Repositories;
 using Sportify.Server.Services;
 using Microsoft.AspNetCore.Mvc;
-using Sportify.Server.Controllers.DTOs;
 using Microsoft.AspNetCore.Identity;
-using Org.BouncyCastle.Pkcs;
 
 namespace Sportify.Server.Controllers;
 
@@ -21,14 +18,16 @@ public class PagarSeniaHelperController : ControllerBase
     private readonly UserManager<Usuario> _userManager;
     private readonly PagarRestoPaymentService _pagarPaymentService;
     private readonly EmailService _emailService;
+    private readonly AcreditadosRepo _acreditadosRepo;
     private const double recargoPorcentaje = 0.25;
 
-    public PagarSeniaHelperController(PagarSeniaRepo pagarSeniaRepo, UserManager<Usuario> userManager, PagarRestoPaymentService pagarPaymentService, EmailService emailService)
+    public PagarSeniaHelperController(PagarSeniaRepo pagarSeniaRepo, UserManager<Usuario> userManager, PagarRestoPaymentService pagarPaymentService, EmailService emailService, AcreditadosRepo acreditadosRepo)
     {
         _pagarSeniaRepo = pagarSeniaRepo;
         _userManager = userManager;
         _pagarPaymentService = pagarPaymentService;
         _emailService = emailService;
+        _acreditadosRepo = acreditadosRepo;
     }
 
     // cuando el pago del senias se realize correctamente, se ejecuta este metodo
@@ -99,7 +98,7 @@ public class PagarSeniaHelperController : ControllerBase
                 return Unauthorized();
             }
 
-            if (await _pagarSeniaRepo.HasUsuarioCupon(user.Id))
+            if (await _acreditadosRepo.HasUsuarioCupon(user.Id))
             {
                 return Ok(true);
             }
@@ -155,7 +154,7 @@ public class PagarSeniaHelperController : ControllerBase
         {
             var user = await _userManager.GetUserAsync(User);
         
-            return user == null ? NotFound("El usuario no existe en el sistema") : Ok(await _pagarSeniaRepo.HasUsuarioCupon(user.Id));
+            return user == null ? NotFound("El usuario no existe en el sistema") : Ok(await _acreditadosRepo.HasUsuarioCupon(user.Id));
         }
         catch (Exception e)
         {
