@@ -86,7 +86,7 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
                         onClose={() => setIsOpen(false)}
                         onPay={() => {}}
                         monto={precio.current}
-                        operacion={2}
+                        operacion={3}
                         selectedIds={[claseId.current]}
                         pagoTodo={1}
                     />
@@ -152,14 +152,16 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
                                                     <span className={"proximas-posicion"}>{clase.posicion}#</span>
                                                 </div>
                                                 <div className={"proximas-item-boton-container"}>
-                                                    {clase.siguiente && <button className={"proximas-boton"} onClick={() => handleConfirmar(clase.idClaseReal, clase.precio)}>
-                                                        <img className={"proximas-boton-img"} src={confirmar} alt="Boton de ver mas informacion"/>
-                                                    </button>}
+                                                    {clase.siguiente && (
+                                                        <button className={"proximas-boton"} onClick={() => handleConfirmar(clase.idClaseReal, clase.precio)}>
+                                                            <img className={"proximas-boton-img"} src={confirmar} alt="Boton para confirmar la lista de espera"/>
+                                                        </button>
+                                                    )}
                                                     <button className={"proximas-boton"} onClick={() => {
                                                         claseId.current= clase.idClaseReal
                                                         setMostrarSeguro(true)
                                                     }}>
-                                                        <img className={"proximas-boton-img"} src={cancelar} alt="Boton de ver mas informacion"/>
+                                                        <img className={"proximas-boton-img"} src={cancelar} alt="Boton para salir de la lista de espera"/>
                                                     </button>
                                                 </div>
                                             </>
