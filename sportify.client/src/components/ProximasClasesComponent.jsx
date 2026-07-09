@@ -2,7 +2,7 @@
 import {toast, Zoom} from 'react-toastify';
 import "../assets/styles/ProximasClasesComponent.css"
 import "../assets/styles/CronogramaPage.css"
-import {salirLista, tieneCupon} from "../services/apiService.jsx";
+import {cancelarTurno, salirLista, tieneCupon} from "../services/apiService.jsx";
 import cancelar from "../assets/img/cancelar.svg";
 import confirmar from "../assets/img/confirmar-asistencia.svg";
 import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
@@ -62,6 +62,27 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
             }
         }
     }*/
+    
+    async function handleCancelarBoton(idClaseReal){
+        try {
+            await cancelarTurno(idClaseReal);
+        }
+        catch(error){
+            if (!error.isCancel) {
+                toast.error(error.response.data, {
+                    position: "top-center",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "colored",
+                    transition: Zoom,
+                });
+            }
+        }
+    }
     
     async function handleConfirmar(idClaseReal, p){
         claseId.current = idClaseReal;
@@ -167,8 +188,9 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
                                             </>
                                         ): (
                                             <div className={"proximas-item-boton-container"}>
-                                                {/*<button className={"proximas-boton"}><img className={"proximas-boton-img"} src={cancelar} alt="Boton de ver mas informacion"/>
-                                                </button>*/}
+                                                {<button className={"proximas-boton"} onClick={() => handleCancelarBoton(clase.idClaseReal)}>
+                                                    <img className={"proximas-boton-img"} src={cancelar} alt="Boton para cancelar turno"/>
+                                                </button>}
                                             </div>
                                         )
                                     }

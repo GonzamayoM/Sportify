@@ -68,10 +68,12 @@ public class TurnoRepo
                 idClaseReal);
             
             // Obtenemos el turno
-            Anotado turno = await _context.Anotados.FirstOrDefaultAsync(a => a.ClaseRealId == idClaseReal && a.Seniado && a.UsuarioId == user.Id && !a.Cancelado);
+            Anotado turno = await _context.Anotados
+                .Include(a => a.Clase)
+                .FirstOrDefaultAsync(a => a.ClaseRealId == idClaseReal && a.Confirmado && a.UsuarioId == user.Id && !a.Cancelado);
 
-            turno.Cancelado = false;
-
+            turno.Cancelado = true;
+            
             // Si cancela > 48 horas y la clase que cancela pertenece a una membresia vigente del usuario
             // se le otorga un cupon. Si cancela <= 48 se le da una penalizacion.
             if ((turno.Clase.Fecha - DateTime.Now).Days > 2) {
@@ -81,6 +83,8 @@ public class TurnoRepo
             }
             else
                 await _acreditadosRepo.AddPenalizacion(user.Id);
+            
+            
             
             // Si hay alguien en la lista de espera, mantenemos los inscriptos y avanzamos la lista
             // y retornamos al usuario para enviarle el email. Si no hay nadie en la lista de espera

@@ -144,10 +144,9 @@ public class TurnoController : ControllerBase
             if (!await _acreditadosRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("No tienes ningun cupon!");
             
-            if (!await _turnoRepo.IsUsuarioEnlistado(idClaseReal, user.Id))
-                // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-                if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
-                    return BadRequest("La clase ya se encuentra llena");
+            // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
+            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
+                return BadRequest("La clase ya se encuentra llena");
             
             _pagarSeniaRepo.SetClaseSeniada(idClaseReal, user.Id);
             _acreditadosRepo.RemoveCupon(user.Id);
@@ -250,8 +249,8 @@ public class TurnoController : ControllerBase
     // y buscar el siguiente usuario en la lista de espera. Si no hay ninguno entonces se baja la cantidad de inscriptos
     // transformandose en una reserva normal, y no en un enlistar. Si existe un usuario entonces se le pone como confirmado
     // Y se le manda email. La lista de asistencias de las clases solo tendran aquellos usuarios que estaban confirmados y seniados
-    [HttpDelete]
-    public async Task<IActionResult> CancelarTurno([FromBody] int idClaseReal)
+    [HttpDelete("cancelar/{idClaseReal}")]
+    public async Task<IActionResult> CancelarTurno([FromRoute] int idClaseReal)
     {
         try
         {
@@ -262,7 +261,6 @@ public class TurnoController : ControllerBase
             // Verifico que ya no haya ocurrido la clase
             if (await _claseRepo.VencioClase(idClaseReal))
                 return BadRequest("Clase ya cerrada");
-            
             Usuario user = await _userManager.GetUserAsync(User);
             
             // Verifico que este anotado en la clase

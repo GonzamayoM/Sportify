@@ -39,6 +39,8 @@ export const tieneCupon = () => api.get('/PagarSeniaHelper/cupon')
 // Reservar turno con cupon
 export const reservarTurnoCupon = (idClaseReal) => api.post(`/turno/reservar-cupon/${idClaseReal}`);
 
+export const cancelarTurno = (idClaseReal) => api.delete(`/turno/cancelar/${idClaseReal}`);
+
 // Confirmr turno
 export const confirmarTurno = (idClaseReal) => api.put(`/turno/confirmar/${idClaseReal}`);
 
