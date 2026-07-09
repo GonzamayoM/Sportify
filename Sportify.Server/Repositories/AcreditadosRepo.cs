@@ -1,6 +1,6 @@
 using Sportify.Server.Context;
 using Sportify.Server.Models;
-using Sportify.Server.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Sportify.Server.Repositories;
 
@@ -17,5 +17,37 @@ public class AcreditadosRepo
     {
         _context.Acreditaciones.Add(acreditacion); // Recibo la acreditacion y la agrego a la base de datos.
         _context.SaveChanges();
+    }
+    
+    public async Task<bool> HasUsuarioCupon(int idUsuario)
+    {
+        return await _context.Acreditaciones.AnyAsync(a => a.UsuarioId == idUsuario && a.Cupones > 0);
+    }
+
+    public async Task RemoveCupon(int idUsuario)
+    {
+        _context.Acreditaciones.Where(a => a.UsuarioId == idUsuario && a.Cupones > 0).ExecuteUpdateAsync(s => s
+            .SetProperty(a => a.Cupones, a => a.Cupones- 1));
+    }
+
+    public async Task AddCupon(int idUsuario)
+    {
+        _context.Acreditaciones.ExecuteUpdateAsync(s => s
+            .SetProperty(a => a.Cupones, a2 => a2.Cupones + 1));
+        
+        _context.SaveChangesAsync();
+    }
+
+    public async Task AddPenalizacion(int idUsuario)
+    {
+        _context.Acreditaciones.ExecuteUpdateAsync(s => s
+            .SetProperty(a => a.Penalizaciones, a2 => a2.Penalizaciones + 1));
+        _context.SaveChangesAsync();
+    }
+
+    // No es asincrono pq es utilizado por cancelar turno dentro de una transaccion
+    public async Task<bool> HaveMembresiaVigente(int idUsuario, int idClaseCronograma)
+    {
+        return await _context.Membresias.AnyAsync(m=> m.UsuarioId == idUsuario && m.ClaseCronogramaId == idClaseCronograma && m.Vencimiento > DateTime.Now);
     }
 }
