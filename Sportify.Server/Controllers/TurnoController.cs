@@ -19,8 +19,9 @@ public class TurnoController : ControllerBase
     private readonly EmailService _emailService;
     private readonly AvanzarListaService _avanzarListaService;
     private readonly PagarSeniaRepo _pagarSeniaRepo;
+    private readonly AcreditadosRepo _acreditadosRepo;
     
-    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService, UserManager<Usuario> userManager, AvanzarListaService avanzarListaService, PagarSeniaRepo pagarSeniaRepo)
+    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService, UserManager<Usuario> userManager, AvanzarListaService avanzarListaService, PagarSeniaRepo pagarSeniaRepo, AcreditadosRepo acreditadosRepo)
     {
         _claseRepo = claseRepo;
         _turnoRepo = turnoRepo;
@@ -28,6 +29,7 @@ public class TurnoController : ControllerBase
         _userManager = userManager;
         _avanzarListaService = avanzarListaService;
         _pagarSeniaRepo = pagarSeniaRepo;
+        _acreditadosRepo = acreditadosRepo;
     }
 
     // PARA EL PROXIMO SPRINT PQ SI NO ANGEL SE MATA
@@ -139,7 +141,7 @@ public class TurnoController : ControllerBase
                 return BadRequest("Ya estas anotado en otra clase para la misma fecha!");
             
             // Verifico que tenga cupon
-            if (!await _pagarSeniaRepo.HasUsuarioCupon(user.Id))
+            if (!await _acreditadosRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("No tienes ningun cupon!");
             
             if (!await _turnoRepo.IsUsuarioEnlistado(idClaseReal, user.Id))
@@ -148,7 +150,7 @@ public class TurnoController : ControllerBase
                     return BadRequest("La clase ya se encuentra llena");
             
             _pagarSeniaRepo.SetClaseSeniada(idClaseReal, user.Id);
-            _pagarSeniaRepo.RemoveCupon(user.Id);
+            _acreditadosRepo.RemoveCupon(user.Id);
 
             _emailService.MandarMensajeTurnoReservado(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
             
@@ -224,7 +226,7 @@ public class TurnoController : ControllerBase
             if (! await _turnoRepo.IsUsuarioEnlistado(idClaseReal, user.Id))
                 return BadRequest("El usuario no se encuentra en la lista de espera");
 
-            // Lo saco de la lista y me retorna la id del siguiente usuario en la lista para mandar el email
+            // Lo saco de la lista y me retorna el id del siguiente usuario en la lista para mandar el email
             int? idUsuario = await _turnoRepo.SalirLista(idClaseReal, user.Id);
             
             if (idUsuario != null)
@@ -233,7 +235,6 @@ public class TurnoController : ControllerBase
             // Mandamos el email
             _emailService.MandarMensajeDesenlistarse(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
             
-            _avanzarListaService.Cancel(idClaseReal, user.Id);
             return Ok();
         }
         catch (Exception e)
@@ -242,7 +243,51 @@ public class TurnoController : ControllerBase
             return StatusCode(500, e.Message);
         }
     }
+    
+    // Cancelar turno consideraciones extras:
+    // Verficiar fecha para decidir si consigue benificio/recargo
+    // En una sola transaccion se tiene que: "eliminar" la reserva ya seniada del usuario
+    // y buscar el siguiente usuario en la lista de espera. Si no hay ninguno entonces se baja la cantidad de inscriptos
+    // transformandose en una reserva normal, y no en un enlistar. Si existe un usuario entonces se le pone como confirmado
+    // Y se le manda email. La lista de asistencias de las clases solo tendran aquellos usuarios que estaban confirmados y seniados
+    [HttpDelete]
+    public async Task<IActionResult> CancelarTurno([FromBody] int idClaseReal)
+    {
+        try
+        {
+            // Verifico que la id existe
+            if (await _claseRepo.NotExisteClase(idClaseReal))
+                return NotFound("No se encontro la clase");
+            
+            // Verifico que ya no haya ocurrido la clase
+            if (await _claseRepo.VencioClase(idClaseReal))
+                return BadRequest("Clase ya cerrada");
+            
+            Usuario user = await _userManager.GetUserAsync(User);
+            
+            // Verifico que este anotado en la clase
+            if (! await _turnoRepo.IsUsuarioReservado(idClaseReal, user.Id))
+                return BadRequest("El usuario no se encuentra anotado en la clase");
+            
+            // Cancela el turno, otorga cupon/penalizacion dependiendo de si fue antes de 48 horas y
+            // Si hay usuarios en la lista de espera avanza, si no decremente los inscriptos.
+            // Retorna el id del usuario siguiente en la lista de espera
+            int? idUsuario = await _turnoRepo.CancelarTurno(idClaseReal, user);
 
+            if (idUsuario != null)
+                await _avanzarListaService.Execute((int) idUsuario, idClaseReal);
+            
+            // Mandamos el email
+            _emailService.MandarMensajeTurnoCancelado(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+            return StatusCode(500, e.Message);
+        }
+    }
+    
     // super al pedo    
     /*[HttpPut("confirmar/{idClaseReal}")]
     public async Task<IActionResult> ConfirmarTurno([FromRoute] int idClaseReal)
@@ -297,24 +342,6 @@ public class TurnoController : ControllerBase
         }
     }
     
-    
-    // Cancelar turno consideraciones extras:
-    // Verficiar fecha para decidir si consigue benificio/recargo
-    // En una sola transaccion se tiene que: "eliminar" la reserva ya seniada del usuario
-    // y buscar el siguiente usuario en la lista de espera. Si no hay ninguno entonces se baja la cantidad de inscriptos
-    // transformandose en una reserva normal, y no en un enlistar. Si existe un usuario entonces se le pone como confirmado
-    // Y se le manda email. La lista de asistencias de las clases solo tendran aquellos usuarios que estaban confirmados y seniados
-    [HttpDelete]
-    public async Task<IActionResult> CancelarTurno([FromBody] int idUsuario)
-    {
-        try
-        {
-            return Ok();
-        }
-        catch (Exception e)
-        {
-            return StatusCode(500, e.Message);
-        }
-    }
+
     
 }
