@@ -5,6 +5,7 @@ import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
 import EstasSeguroComponent from "../components/EstasSeguroComponent.jsx";
+import {toast, Zoom} from 'react-toastify';
 
 export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }) {
     const [clase, setClase] = useState(null);
@@ -120,6 +121,30 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
         );
     }
     
+    // Metodo utilizado cuando se paga una clase completa con el boton "Reservar Turno Con Cupon"  
+    async function pagarCupon() {
+        try{
+            await reservarTurnoCupon(claseId);
+
+            setTimeout(() => {
+                window.document.location.reload();
+            }, 2000)
+        }
+        catch(error){
+            toast.error(error.response.data, {
+                position: "top-center",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "colored",
+                transition: Zoom,
+            });
+        }
+    }
+    
     // Funcion que presionamos el boton de reservar
     async function handleBotonReservar(op){
         try{
@@ -171,7 +196,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                                 <button className='boton-reservar' onClick={() => setEstasSeguro({
                                     advertencia: "¿Estas seguro de utilizar el cupon?",
                                     confirmar: "Si, utilizar",
-                                    onConfirmar: (() => handleBotonReservar(3))
+                                    onConfirmar: (() => pagarCupon())
                                 })}>Reservar Turno Con Cupon</button>
                                 :
                             <>
