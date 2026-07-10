@@ -187,12 +187,12 @@ public class EmailService
             await smtp.DisconnectAsync(true); // Cierra la conexión.
         }
 
-    public async Task MandarMensajeTurnoReservado(string toEmail, string nombre, string apellido, ClaseReal clase)
     
     
     
     
     
+    public async Task MandarMensajeTurnoReservadoConCupon(string toEmail, string nombre, string apellido, ClaseReal clase)
     {
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
@@ -207,7 +207,7 @@ public class EmailService
         
         bodyBuilder.HtmlBody = $@"
             <h1>Hola {nombre} {apellido}!</h1>
-            <p>Te has inscripto a la clase de {clase.NombreActividad} del dia {clase.Fecha}.</p>
+            <p>Has utilizado un cupon para la clase de {clase.NombreActividad} del dia {clase.Fecha}.</p>
             <p>Este mensaje es automatico. Por favor no responder.</p>
             <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
         ";
@@ -226,6 +226,40 @@ public class EmailService
         
     }
     
+    public async Task MandarMensajeTurnoReservadoCompleto(string toEmail, string nombre, string apellido, ClaseReal clase)
+    {
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
+        email.To.Add(MailboxAddress.Parse(toEmail)); 
+        email.Subject = "Te has inscripto correctamente a la clase de "+clase.NombreActividad+"!";
+
+        var bodyBuilder = new BodyBuilder();
+        var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+        var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+        image.ContentId = MimeUtils.GenerateMessageId();
+
+        
+        bodyBuilder.HtmlBody = $@"
+            <h1>Hola {nombre} {apellido}!</h1>
+            <p>Realizaste la reserva completa para la clase de {clase.NombreActividad} del dia {clase.Fecha}.</p>
+            <p>Este mensaje es automatico. Por favor no responder.</p>
+            <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
+        ";
+
+        email.Body = bodyBuilder.ToMessageBody();
+
+        using var smtp = new SmtpClient();
+        
+        await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, MailKit.Security.SecureSocketOptions.StartTls); 
+        
+        await smtp.AuthenticateAsync(_configuration["EmailSettings:SenderEmail"], _configuration["EmailSettings:SenderPassword"]);
+        
+        await smtp.SendAsync(email);
+        
+        await smtp.DisconnectAsync(true);
+        
+    }
+
     public async Task MandarMensajeTurnoCancelado(string toEmail, string nombre, string apellido, ClaseReal clase)
     {
         var email = new MimeMessage();
@@ -429,7 +463,8 @@ public class EmailService
         
         bodyBuilder.HtmlBody = $@"
             <h1>Hola {nombre} {apellido}!</h1>
-            <p>Te has inscripto a la clase {clases.First().NombreActividad} del dia {clases.First().Fecha}.</p>
+            <p>Has señado la clase {clases.First().NombreActividad} del dia {clases.First().Fecha}.</p>
+            <p>Recuerda terminar de pagar la clase para completar la inscripcion!</p>
             <p>Este mensaje es automatico. Por favor no responder.</p>
             <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
         ";
