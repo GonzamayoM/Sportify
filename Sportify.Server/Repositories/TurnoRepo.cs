@@ -60,6 +60,48 @@ public class TurnoRepo
         }
             
     }
+    
+    // Reserva la clase directamente con el cupon
+    public async Task<bool> ReservarConCupon(int idClaseReal, int idUsuario)
+    {
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            await _context.Database.ExecuteSqlRawAsync(
+                "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
+                idClaseReal);
+            
+            int exito = await _context.ClaseReales
+                .Where(c => c.Id == idClaseReal && c.Inscriptos < c.Cupo)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Inscriptos, c => c.Inscriptos + 1));
+
+            if (exito == 0)
+            {
+                await transaction.CommitAsync();
+                return false;
+            }
+
+            _context.Anotados.Add(new Anotado
+            {
+                EstadoInscripcion = EstadoInscripcion.cupon,
+                UsuarioId = idUsuario,
+                ClaseRealId = idClaseReal
+            });
+            
+            await _acreditadosRepo.RemoveCupon(idUsuario);
+                
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+            
+    }
 
     public async Task<int?> CancelarTurno(int idClaseReal, Usuario user)
     {
@@ -304,4 +346,12 @@ public class TurnoRepo
                 .SetProperty(a=> a.EstadoInscripcion, EstadoInscripcion.completo));
     }
     
+    // Utilizado unicamente si se compra la clase con cupon desde la lista de espera
+    public async Task SetEstadoCupon(int idClaseReal, int idUsuario)
+    {
+        await _context.Anotados
+            .Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Cancelado && a.EstadoInscripcion == EstadoInscripcion.enlistado)
+            .ExecuteUpdateAsync(s=> s
+                .SetProperty(a=> a.EstadoInscripcion, EstadoInscripcion.cupon));
+    }
 }

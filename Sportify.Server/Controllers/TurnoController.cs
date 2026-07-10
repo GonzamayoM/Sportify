@@ -104,6 +104,10 @@ public class TurnoController : ControllerBase
             if (await _turnoRepo.IsUsuarioOcupado(idClaseReal, user.Id))
                 return BadRequest("Ya estas anotado en otra clase para la misma fecha!");
             
+            // Verifico que no tenga cupon
+            if (await _acreditadosRepo.HasUsuarioCupon(user.Id))
+                return BadRequest("Tienes un cupon para utilizar!");
+            
             // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
             if (!await _turnoRepo.ReservarCupoDuranteCompra(idClaseReal, user.Id))
                 return BadRequest("La clase ya se encuentra llena");
@@ -117,7 +121,7 @@ public class TurnoController : ControllerBase
     }
     
     [HttpPost("reservar-cupon/{idClaseReal}")]
-    public async Task<IActionResult> ReservarTurnoConCupon([FromRoute] int idClaseReal)
+    public async Task<IActionResult> ComprarConCupon([FromRoute] int idClaseReal)
     {
         try
         {
@@ -144,14 +148,16 @@ public class TurnoController : ControllerBase
             if (!await _acreditadosRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("No tienes ningun cupon!");
             
+            // Verifico que si se utiliza el cupon para confirmaar la lista de espera entonces nada mas seteo el cupon
+            if (await _turnoRepo.IsNextUsuario(idClaseReal, user.Id))
+            {
+                await _turnoRepo.SetEstadoCupon(idClaseReal, user.Id);
+            }
             // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
+            else if (!await _turnoRepo.ReservarConCupon(idClaseReal, user.Id))
                 return BadRequest("La clase ya se encuentra llena");
-            
-            await _pagarSeniaRepo.SetClaseSeniada(idClaseReal, user.Id);
-            await _acreditadosRepo.RemoveCupon(user.Id);
 
-            await _emailService.MandarMensajeTurnoReservado(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
+            await _emailService.MandarMensajeTurnoReservadoConCupon(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
             
             return Created();
         }
