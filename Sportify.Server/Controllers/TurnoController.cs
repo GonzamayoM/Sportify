@@ -77,7 +77,7 @@ public class TurnoController : ControllerBase
     }*/
     
     [HttpPost("reservar/{idClaseReal}")]
-    public async Task<IActionResult> ReservarTurnoIndividual([FromRoute] int idClaseReal)
+    public async Task<IActionResult> ReservarCupoDuranteCompra([FromRoute] int idClaseReal)
     {
         try
         {
@@ -105,7 +105,7 @@ public class TurnoController : ControllerBase
                 return BadRequest("Ya estas anotado en otra clase para la misma fecha!");
             
             // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
+            if (!await _turnoRepo.ReservarCupoDuranteCompra(idClaseReal, user.Id))
                 return BadRequest("La clase ya se encuentra llena");
             
             return Created();

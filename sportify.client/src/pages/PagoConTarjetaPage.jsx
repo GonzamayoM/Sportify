@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { getPrecioAPagarResto, getPrecioAPagarSenia, onFailSeniaNormal } from "../services/apiService";
+import { getPrecioAPagarResto, getPrecioAPagarSenia, onFailSeniaNormal, getPrecioAPagarCompleto } from "../services/apiService";
 import { onFailRestoNormal, onFailResto } from "../services/apiService";
-import { onSuccessResto, onSuccessSenia, getHasCupon } from "../services/apiService";
+import { onSuccessResto, onSuccessSenia, getHasCupon, onSuccessCompleto, onSuccessLista, onFailCompleto } from "../services/apiService";
 import { realizarPago } from "../services/apiService";
 import { descontarMonto } from "../services/apiService";
 import '../assets/styles/PagarConTarjetaPage.css'
@@ -63,6 +63,7 @@ export default function PagoConTarjetaPage() {
                 return undefined;
             }
         }
+        
         fail();
         
         const CheckForCupones = async () => {
@@ -103,14 +104,26 @@ export default function PagoConTarjetaPage() {
                 data.selectedIds.forEach(id => url.append("claseRealIds", id));
                 //url.append("userId", userId);
 
-                if (data.operacion == 1){
-                    const response = await getPrecioAPagarResto(url);
-                    setPrecioPagar(response.data);
+                switch (op) {
+                    case 1:{
+                        const response = await getPrecioAPagarResto(url);
+                        setPrecioPagar(response.data);
+                        break;
+                    }
+                    case 2:{
+                        const response = await getPrecioAPagarSenia(url);
+                        setPrecioPagar(response.data);
+                        break;
+                    }
+                    case 3 :
+                    case 4 :{
+                        console.log(data.selectedIds[0])
+                        let response = await getPrecioAPagarCompleto(data.selectedIds[0]);
+                        setPrecioPagar(response.data);
+                        break
+                    }
                 }
-                else if (data.operacion == 2){
-                    const response = await getPrecioAPagarSenia(url);
-                    setPrecioPagar(response.data);
-                }
+                
             }catch(error){
                 console.error("Error al obtener el precio a pagar:", error);
                 setPrecioPagar(data.monto)
@@ -154,11 +167,20 @@ export default function PagoConTarjetaPage() {
     const onFail = async () => {
         try{
             // chequeo la operacion recivida y llamo al endpoint onFail correspondiente 
-            if (op == 1) {
-                await onFailRestoNormal();
-            }
-            else if(op == 2){
-                await onFailSeniaNormal(selectedIds);
+            switch (op) {
+                case 1:{
+                    await onFailRestoNormal();
+                    break;
+                }
+                case 2:{
+                    await onFailSeniaNormal(selectedIds);
+                    break;
+                }
+                case 3:{
+                    console.log(data.selectedIds[0])
+                    await onFailCompleto(data.selectedIds[0]);
+                    break
+                }
             }
 
         }catch(error){
@@ -185,11 +207,22 @@ export default function PagoConTarjetaPage() {
             console.log(data);
             
             // chequeo la operacion recivida y llamo al endpoint onSuccess correspondiente 
-            if (data.operacion == 1) {
-                await onSuccessResto(data.selectedIds); // clasese reales
-            }
-            else if (data.operacion == 2){
-                await onSuccessSenia(data.selectedIds);
+            switch (op) {
+                case 1:{
+                    await onSuccessResto(data.selectedIds); // clasese reales
+                    break;
+                }
+                case 2:{
+                    await onSuccessSenia(data.selectedIds);
+                    break;
+                }
+                case 3:{
+                    await onSuccessCompleto(data.selectedIds[0]);
+                    break
+                }
+                case 4:{
+                    await onSuccessLista(data.selectedIds[0]);
+                }
             }
 
             // reducir de la tarjeta el monto pagado

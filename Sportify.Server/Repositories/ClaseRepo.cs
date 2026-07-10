@@ -118,6 +118,10 @@ public class ClaseRepo
         return await _context.ClaseReales.FindAsync(idClaseReal);
     }
     
+    public async Task<double> GetPrecio(int idClaseReal)
+    {
+        return await _context.ClaseReales.Where(c => c.Id == idClaseReal).Select(c => c.Precio).FirstOrDefaultAsync();
+    }
     
     // el hdp de emilio
     

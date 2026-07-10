@@ -42,31 +42,11 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
         }
     }
     
-    /*async function confirmarT(idClaseReal){
-        try {
-            await confirmarTurno(idClaseReal);
-        }
-        catch (error) {
-            if (!error.isCancel) {
-                toast.error(error.response.data, {
-                    position: "top-center",
-                    autoClose: 5000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: true,
-                    draggable: true,
-                    progress: undefined,
-                    theme: "colored",
-                    transition: Zoom,
-                });
-            }
-        }
-    }*/
-    
     async function handleCancelarBoton(idClaseReal){
         try {
             setEstasSeguro(false);
             await cancelarTurno(idClaseReal);
+            setTimeout(() => window.document.location.reload(), 500);
         }
         catch(error){
             if (!error.isCancel) {
@@ -86,11 +66,28 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
     }
     
     async function handleConfirmar(idClaseReal, p){
-        claseId.current = idClaseReal;
-        precio.current = p;
-        let cupon = await tieneCupon();
-        setHasCupon(cupon.data)
-        setIsOpen(true)
+        try {
+            claseId.current = idClaseReal;
+            precio.current = p;
+            let cupon = await tieneCupon();
+            setHasCupon(cupon.data)
+            setIsOpen(true)
+        }
+        catch (error) {
+            if (!error.isCancel) {
+                toast.error(error?.response?.data, {
+                    position: "top-center",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "colored",
+                    transition: Zoom,
+                });
+            }
+        }
     }
     
     return (
@@ -108,7 +105,7 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
                         onClose={() => setIsOpen(false)}
                         onPay={() => {}}
                         monto={precio.current}
-                        operacion={3}
+                        operacion={4}
                         selectedIds={[claseId.current]}
                         pagoTodo={1}
                     />

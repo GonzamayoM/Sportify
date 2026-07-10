@@ -190,6 +190,13 @@ export const onFailSeniaNormal = (claseRealIds) => api.post("/PagarSeniaHelper/f
 export const getPrecioAPagarSenia = (params) => api.get("/PagarSeniaHelper/precio", {params});
 export const getHasCupon = () => api.get("/PagarSeniaHelper/tieneCupon");
 
+export const onSuccessCompleto = (idClaseReal) => api.post("/PagarCompleto/PagarCompletoExito", idClaseReal);
+
+export const onFailCompleto = (idClaseReal) => api.post("/PagarCompleto/PagarCompletoFalla", idClaseReal);
+
+export const onSuccessLista = (idClaseReal) => api.post("/PagarCompleto/ConfirmarEsperaExito", idClaseReal);
+
+export const getPrecioAPagarCompleto = (idClaseReal) => api.get(`/PagarCompleto/GetPrecio/${idClaseReal}`);
 // Controller: MercadoPago
 export const createMercadoPagoPreference = (payload) =>
 	api.post("/MercadoPago/preference", payload);

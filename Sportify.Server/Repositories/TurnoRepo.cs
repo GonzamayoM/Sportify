@@ -20,7 +20,9 @@ public class TurnoRepo
         _acreditadosRepo = acreditadosRepo;
     }
 
-    public async Task<bool> ReservarTurno(int idClaseReal, int idUsuario)
+    // Reserva el cupo de la clase, si es que hay, y añade la fila en anotados en estado "comprando".
+    // Utilizado unicamente por la compra de seña/completo de clase.
+    public async Task<bool> ReservarCupoDuranteCompra(int idClaseReal, int idUsuario)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -292,8 +294,14 @@ public class TurnoRepo
         return await _context.Anotados.CountAsync(a=> a.ClaseRealId == idClaseReal && a.EstadoInscripcion == EstadoInscripcion.enlistado && !a.Cancelado && a.Posicion >= posAct && a.Posicion <= posUsuario);
     }
 
+    // Utilizado desde pagar completo y confirmar turno desde lista de espera normal
+    public async Task SetEstadoCompleto(int idClaseReal, int idUsuario)
     {
-        return _context.Anotados.Where(a => a.ClaseRealId == id && !a.Confirmado && !a.Cancelado).ToList();
+        await _context.Anotados
+            .Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Cancelado &&
+                        (a.EstadoInscripcion == EstadoInscripcion.comprando || a.EstadoInscripcion == EstadoInscripcion.enlistado))
+            .ExecuteUpdateAsync(s=> s
+                .SetProperty(a=> a.EstadoInscripcion, EstadoInscripcion.completo));
     }
     
 }
