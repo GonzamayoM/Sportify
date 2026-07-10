@@ -138,15 +138,16 @@ export default function PagoConTarjetaPage() {
             getPrecioRealAPagar();
         }
         
-        
         async function addEvento(){
             window.addEventListener("beforeunload", await handleCerrar);
+            window.addEventListener("popstate", await handleCerrar);
         }
         
         addEvento();
 
         async function removeEvento(){
             window.removeEventListener("beforeunload", await handleCerrar);
+            window.removeEventListener("popstate", await handleCerrar);
         }
         
         return () => {
@@ -158,7 +159,6 @@ export default function PagoConTarjetaPage() {
     const handleCerrar = async (e) => {
         clearPaymentTimeout();
         await onFail();
-        console.log("WCHO");
         e.preventDefault();
         e.returnValue = "";
     };
@@ -226,7 +226,7 @@ export default function PagoConTarjetaPage() {
             }
 
             // reducir de la tarjeta el monto pagado
-            const resposne = await descontarMonto({
+            await descontarMonto({
                     monto: precioPagar,
                     cardNumber: tarjeta.nroTarjeta,
                     expMonth: tarjeta.expMonth,
@@ -236,6 +236,7 @@ export default function PagoConTarjetaPage() {
 
             setMensaje('pago realizado exitosamente');
             window.removeEventListener("beforeunload", await handleCerrar);
+            window.removeEventListener("popstate", await handleCerrar);
 
             sessionStorage.removeItem("paymentFrom");
 
@@ -255,7 +256,7 @@ export default function PagoConTarjetaPage() {
                 }, 2000)
             
         }catch (error) {
-                console.error("Error al al modificar la base de datos del pago:", error);
+                console.error("Error al modificar la base de datos del pago:", error);
             }
     };
     
