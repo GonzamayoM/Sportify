@@ -17,7 +17,7 @@ public class AvanzarListaService
         _claseRepo = claseRepo;
     }
 
-    public async Task Execute(int idClaseReal, int idUsuario)
+    public async Task Execute(int idUsuario, int idClaseReal)
     {
         try
         {
@@ -39,13 +39,14 @@ public class AvanzarListaService
             
 
             Usuario usuario = _usuarioRepo.getUsuario(idUsuario);
-            ClaseReal clase = _claseRepo.ObtenerClaseRealPorId(idClaseReal);
+            ClaseReal clase = await _claseRepo.GetClase(idClaseReal);
             
-            _emailService.MandarMensajeConfirmarLista(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha);
+            await _emailService.MandarMensajeConfirmarLista(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha);
+            
         }
         catch (Exception e)
         {
-            Console.WriteLine("ERROR ENORME MIO: "+ e.Message);
+            Console.WriteLine("ERROR ENORME MIO EN AVANZR LISTA SERVICIO: "+ e.Message);
         }
         
     }
