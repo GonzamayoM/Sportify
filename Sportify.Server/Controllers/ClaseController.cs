@@ -77,8 +77,11 @@ public class ClaseController : ControllerBase
         DateTime hoy = DateTime.Today;
         int añoActual = hoy.Year;
         int mesActual = hoy.Month;
+        int diasmes = hoy.Day;
+        for (int i=0; i < 2; i++)
+            {
         int ultimoDiaMes = DateTime.DaysInMonth(añoActual, mesActual);
-        for (int dia = hoy.Day; dia <= ultimoDiaMes; dia++)
+        for (int dia = diasmes; dia <= ultimoDiaMes; dia++)
         {
             DateTime fechaEvaluar = new DateTime(añoActual, mesActual, dia);
             if (fechaEvaluar.DayOfWeek == diaObjetivo.Value)
@@ -88,6 +91,13 @@ public class ClaseController : ControllerBase
                 AgregarClaseReal(nuevaClase);
             }
         }
+        mesActual++;
+        diasmes=1;
+        if (mesActual==13) {
+            mesActual=1;
+            añoActual++;
+            }
+            }
             Usuario profe= _usuariorepo.getUsuario(claseCronograma.UsuarioId);
            try{ _email.mandarMensajeClaseAsignada(profe.Email, profe.Nombre,profe.Apellido,claseCronograma.Dia,claseCronograma.Hora);}
            catch(Exception ex)
@@ -313,7 +323,7 @@ public class ClaseController : ControllerBase
             {
                 return BadRequest(new { mensaje = "Día de la semana no válido" });
             }
-        DateTime hoy = DateTime.Today;
+        DateTime hoy = DateTime.Now;
         int añoActual = hoy.Year;
         int mesActual = hoy.Month;
         int ultimoDiaMes = DateTime.DaysInMonth(añoActual, mesActual);
