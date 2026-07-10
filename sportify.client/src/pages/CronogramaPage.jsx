@@ -112,6 +112,24 @@ export default function CronogramaPage() {
                     VER DETALLES
                 </button>
             </div>
+            <div className={"cronograma-etiqueta-container"}>
+                {anotados.includes(clase.id) ? 
+                    <p className={"cronograma-etiqueta-anotado cronograma-etiqueta"}>
+                        ANOTADO
+                    </p> :
+                        clase.full ? 
+                            <p className={"cronograma-etiqueta-full cronograma-etiqueta"}>
+                                LLENA
+                            </p> :
+                            clase.today ? 
+                                <p className={"cronograma-etiqueta-today cronograma-etiqueta"}>
+                                    HOY
+                                </p> :
+                                <p className={"cronograma-etiqueta"}>
+                                    DISPONIBLE
+                                </p>
+                }
+            </div>
         </div>
     }
     
