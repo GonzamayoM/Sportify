@@ -144,17 +144,27 @@
     
 }
 
-.proximas-posicion-container{
+.proximas-enlistado-container{
     display: flex;
     flex-direction: column;
     align-items: center;
 }
 
-.proximas-posicion-titulo{
+.proximas-posicion-container{
+    display: flex;
+    align-items: center;
+    column-gap: 0.3rem;
+}
+
+.proximas-enlistado-titulo{
     margin: 0;
     font-weight: unset;
     font-size: 0.9rem;
     color: #aac851;
+}
+
+.proximas-posicion{
+    font-size: 0.8rem;
 }
 
 .proximas-boton{

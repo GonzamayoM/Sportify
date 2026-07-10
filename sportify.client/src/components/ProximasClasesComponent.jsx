@@ -9,7 +9,7 @@ import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
 
-export default function ProximasClasesComponent({proximas, setProximas}) {
+export default function ProximasClasesComponent({proximas, setProximas, anotados, setAnotados}) {
 
     const [estasSeguro, setEstasSeguro] = useState(false);
     const [hasCupon, setHasCupon] = useState(false);
@@ -22,7 +22,7 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
         try{
             setEstasSeguro(false);
             await salirLista(idClaseReal);
-            setProximas(proximas.filter(proxima => proxima.idClaseReal !== idClaseReal));
+            setTimeout(() => window.document.location.reload(), 500);
         }
         catch(error){
             if (!error.isCancel) {
@@ -163,10 +163,14 @@ export default function ProximasClasesComponent({proximas, setProximas}) {
                                     {
                                         !clase.seniado ? (
                                             <>
-                                                <div className={"proximas-posicion-container"}>
-                                                    <h3 className={"proximas-posicion-titulo"}>POSICION</h3>
-                                                    <span className={"proximas-posicion"}>{clase.posicion}#</span>
+                                                <div className={"proximas-enlistado-container"}>
+                                                    <h3 className={"proximas-enlistado-titulo"}>EN LISTA</h3>
+                                                    <div className={"proximas-posicion-container"}>
+                                                        <span className={"cronograma-fecha"}>Posicion: </span>
+                                                        <span className={"proximas-posicion"}>{clase.posicion}#</span>
+                                                    </div>
                                                 </div>
+                                                
                                                 <div className={"proximas-item-boton-container"}>
                                                     {clase.siguiente && (
                                                         <button className={"proximas-boton"} onClick={() => handleConfirmar(clase.idClaseReal, clase.precio)}>
