@@ -20,18 +20,14 @@ public class ClaseController : ControllerBase
     private readonly ClaseRepo _claseRepo;
     private readonly UsuarioRepo _usuariorepo;
     private readonly EmailService _email;
-    private readonly TurnoRepo _turnoRepo;
-    private readonly AvanzarListaService _avanzarListaEsperaService;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo, TurnoRepo turnoRepo, AvanzarListaService avanzarListaEsperaService)
+    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo)
     {
         _claseRepo = claseRepo;
         _usuariorepo= usuariorepo;
         _email= email;
         _anotadosRepo=anotadosRepo;
-        _turnoRepo = turnoRepo;
-        _avanzarListaEsperaService = avanzarListaEsperaService;
     }
 
     [Route("cronograma")]
@@ -47,97 +43,6 @@ public class ClaseController : ControllerBase
             Console.WriteLine(e);
             return StatusCode(500,e.Message);
         }
-    }
-
-    // Utilizado para testear
-    
-    [HttpPost]
-    public async Task<IActionResult> CrearClase()
-    {
-        int id = 1;
-        /*ClaseCronograma id = _claseRepo.AddUsuario();*/
-        
-        _claseRepo.AgregarClaseReal(new ClaseReal
-        {
-            Cupo = 20,
-            Fecha = new DateTime(2026, 5, 21, 5, 55, 0),
-            Cancelado = false,
-            Inscriptos = 5,
-            UsuarioId = 3,
-            NombreActividad = "Yoga",
-            ClaseCronogramaId = id,
-            Precio = 200
-        });
-        
-        _claseRepo.AgregarClaseReal(new ClaseReal
-        {
-            Cupo = 20,
-            Fecha = new DateTime(2026, 5, 21, 5, 55, 0),
-            Cancelado = false,
-            Inscriptos = 20,
-            UsuarioId = 3,
-            NombreActividad = "Yoga",
-            ClaseCronogramaId = id,
-            Precio = 200
-        });
-        
-        _claseRepo.AgregarClaseReal(new ClaseReal
-        {
-            Cupo = 20,
-            Fecha = new DateTime(2026, 5, 24, 18, 0, 0),
-            Cancelado = false,
-            UsuarioId = 3,
-            NombreActividad = "Yoga",
-            ClaseCronogramaId = id,
-            Precio = 200
-        });
-        
-        _claseRepo.AgregarClaseReal(new ClaseReal
-        {
-            Cupo = 20,
-            Fecha = new DateTime(2026, 5, 20, 14, 20, 0),
-            Cancelado = false,
-            UsuarioId = 3,
-            NombreActividad = "Yoga",
-            ClaseCronogramaId = id,
-            Precio = 200
-        });
-
-        _claseRepo.AgregarClaseReal(new ClaseReal
-        {
-            Cupo = 20,
-            Fecha = new DateTime(2026, 5, 25, 18, 00, 0),
-            Cancelado = false,
-            UsuarioId = 3,
-            NombreActividad = "Yoga",
-            ClaseCronogramaId = id,
-            Precio = 200
-        });
-
-
-        _claseRepo.AgregarClaseReal(new ClaseReal
-        {
-            Cupo = 20,
-            Fecha = new DateTime(2026, 5, 24, 0, 0, 0),
-            Cancelado = false,
-            UsuarioId = 3,
-            NombreActividad = "Pilates",
-            ClaseCronogramaId = id,
-            Precio = 200
-        });
-        
-        _claseRepo.AgregarClaseReal(new ClaseReal
-        {
-            Cupo = 20,
-            Fecha = new DateTime(2026, 5, 19, 8, 17, 0),
-            Cancelado = false,
-            UsuarioId = 3,
-            NombreActividad = "Funcional",
-            ClaseCronogramaId = id,
-            Precio = 200
-        });
-
-        return Ok();
     }
     
     [HttpPost("crearClase")]

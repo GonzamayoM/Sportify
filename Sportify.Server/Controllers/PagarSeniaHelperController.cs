@@ -79,6 +79,7 @@ public class PagarSeniaHelperController : ControllerBase
                 return Unauthorized(new {message = "Las clases ya estan pagadas"});
             }
 
+            
             await _pagarPaymentService.OnFailSeniaAsync(claseRealIds, user.Id);
             return Ok();
         }catch(Exception e)

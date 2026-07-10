@@ -16,14 +16,16 @@ public class ClaseRepo
         this._context = context;
     }
     
+    // angel
+    
     public async Task<bool> isProfesorAsignado(int userId, int claseId)
     {
         return await _context.ClaseReales.AnyAsync(cr => cr.Id == claseId && cr.UsuarioId == userId );
 
     }
 
+    // gonza
 
- //   public async Task<List<ClaseCronogramaDTO>> GetClaseCronogramas(String? actividad, bool semanal, bool soloDisponibles)
     public async Task<ClaseCronogramaDTO[][]> GetClaseCronogramas(String? actividad, bool soloDisponibles)
     {
         DateTime limite = DateTime.Today.AddHours(167);
@@ -31,16 +33,15 @@ public class ClaseRepo
         
         var query = _context.ClaseReales
             .Where(real => !real.Cancelado && real.Fecha > DateTime.Now && real.Fecha <= limite)
-            /*.Where(real => !real.Cancelado && (real.Fecha.DayOfYear - DateTime.Now.DayOfYear) > 0 && (real.Fecha.DayOfYear - DateTime.Now.DayOfYear) <= 7)*/
             .AsQueryable();
         
         if (actividad != null && actividad.Length != 0)
             query = query.Where(c=> c.NombreActividad == actividad)
-                .AsQueryable();;
+                .AsQueryable();
         
         if (soloDisponibles)
             query = query.Where(c => c.Inscriptos < c.Cupo)
-                .AsQueryable();;
+                .AsQueryable();
 
         query = query
                 .OrderBy(c=> c.Fecha)
@@ -116,7 +117,6 @@ public class ClaseRepo
     {
         return await _context.ClaseReales.FindAsync(idClaseReal);
     }
-    
     
     
     // el hdp de emilio
@@ -197,7 +197,6 @@ public class ClaseRepo
     
     public ClaseReal ObtenerClaseRealPorId(int id)
     {
-        
         return _context.ClaseReales.FirstOrDefault(c => c.Id == id && !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0);
      }
     
@@ -250,5 +249,7 @@ public class ClaseRepo
     {
         return _context.ClaseCronogramas.Where(c => c.Eliminado).ToList();
     }
+    
+    
 
 }

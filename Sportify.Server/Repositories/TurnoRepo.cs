@@ -106,64 +106,6 @@ public class TurnoRepo
         }
     }
     
-    public async Task ReservarTurnoSinoEnlistar(int idClaseReal, int idUsuario)
-    {
-        using var transaction = await _context.Database.BeginTransactionAsync();
-
-        try
-        {
-            await _context.Database.ExecuteSqlRawAsync(
-                "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
-                idClaseReal);
-            
-            int exito = await _context.ClaseReales
-                .Where(c => c.Id == idClaseReal && c.Inscriptos < c.Cupo)
-                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Inscriptos, c => c.Inscriptos + 1));
-
-            if (exito == 0)
-            {
-                if (await this.IsUsuarioEnlistado(idClaseReal, idUsuario))
-                {
-                    await transaction.CommitAsync();
-                    return;
-                }
-                
-                int pos = await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal).MaxAsync(a => a.Posicion) ?? 0;
-        
-                _context.Anotados.Add(new Anotado
-                {
-                    Confirmado = false,
-                    Seniado = false,
-                    Posicion = pos +1,
-                    UsuarioId = idUsuario,
-                    ClaseRealId = idClaseReal
-                });
-            }
-            else
-                _context.Anotados.Add(new Anotado
-                {
-                    Confirmado = true,
-                    Seniado = false,
-                    UsuarioId = idUsuario,
-                    ClaseRealId = idClaseReal
-                });
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-        }
-        catch (Exception e)
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
-            
-    }
-    
-    public async Task<int> GetInscriptos(int idClaseReal)
-    {
-        return await _context.Anotados.CountAsync(a => a.ClaseRealId == idClaseReal && a.Confirmado);
-    }
-
     public async Task<bool> IsUsuarioReservado(int idClaseReal, int idUsuario)
     {
         return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.Seniado);
@@ -284,43 +226,6 @@ public class TurnoRepo
 
     }
     
-    // Super al pedo
-    /*public async Task<bool> ConfirmarUsuario(int idClaseReal, int idUsuario)
-    {
-        using var transaction = await _context.Database.BeginTransactionAsync();
-        try
-        {
-            await _context.Database.ExecuteSqlRawAsync(
-                "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
-                idClaseReal);
-            
-            int exito = await _context.ClaseReales
-                .Where(c => c.Id == idClaseReal && c.Inscriptos < c.Cupo)
-                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Inscriptos, c => c.Inscriptos + 1));
-
-            if (exito == 0)
-            {
-                await transaction.CommitAsync();
-                return false;
-            }
-            
-            await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(a => a.Confirmado, true));
-            
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-            
-            return true;
-        }
-        catch (Exception e)
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
-
-    }*/
-    
     // Llamado cuando se sale de la lista el usuario q estaba en la posicion siguiente y cuando se cancela el turno.
     // No se guarda en el metodo ya que depende respectivamente de cada transaccion
     public async Task<int?> AvanzarLista(int idClaseReal)
@@ -375,7 +280,8 @@ public class TurnoRepo
             .ToArrayAsync();
     }
     
-    // Utilizado originalmente para GetProximosTurnos pero reemplazado por una consulta extensa debido a incompatibilidades. 
+    // Utilizado originalmente para GetProximosTurnos pero reemplazado por una consulta extensa debido a incompatibilidades.
+    // Se utiliza para mandar el email
     public async Task<int?> GetPosicionAbsolutaEspera(int idClaseReal, int idUsuario)
     {
         int? posUsuario = await _context.Anotados.Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Seniado && !a.Cancelado)

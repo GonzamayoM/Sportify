@@ -21,6 +21,7 @@ public class AnotadosRepo
         }
         return usuarios;
     }
+    
     public List<int> getSeniados(int idclase)
     {
         List<Anotado> historial = _context.Anotados.Where(c => c.ClaseRealId == idclase && c.Seniado == true).ToList();
@@ -31,6 +32,7 @@ public class AnotadosRepo
         }
         return usuarios;
     }
+    
     public void cancelarTurno(int id, int idclase)
     {
         Anotado user = _context.Anotados.FirstOrDefault(u => u.UsuarioId == id && u.ClaseRealId == idclase && !u.Cancelado);

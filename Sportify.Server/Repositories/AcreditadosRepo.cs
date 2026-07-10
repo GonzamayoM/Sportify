@@ -42,7 +42,7 @@ public class AcreditadosRepo
             .SetProperty(a => a.Penalizaciones, a2 => a2.Penalizaciones + 1));
     }
 
-    // No es asincrono pq es utilizado por cancelar turno dentro de una transaccion
+    // Utilizado por cancelar turno dentro de una transaccion
     public async Task<bool> HaveMembresiaVigente(int idUsuario, int idClaseCronograma)
     {
         return await _context.Membresias.AnyAsync(m=> m.UsuarioId == idUsuario && m.ClaseCronogramaId == idClaseCronograma && m.Vencimiento > DateTime.Now);

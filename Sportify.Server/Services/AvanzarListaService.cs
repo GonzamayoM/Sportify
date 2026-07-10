@@ -6,19 +6,15 @@ namespace Sportify.Server.Services;
 
 public class AvanzarListaService
 {
-    private readonly ISchedulerFactory _scheduler;
     private readonly UsuarioRepo _usuarioRepo;
     private readonly ClaseRepo _claseRepo;
-    private readonly TurnoRepo _turnoRepo;
     private readonly EmailService _emailService;
 
-    public AvanzarListaService(ISchedulerFactory scheduler, TurnoRepo turnoRepo, UsuarioRepo usuarioRepo, EmailService emailService, ClaseRepo claseRepo)
+    public AvanzarListaService(UsuarioRepo usuarioRepo, EmailService emailService, ClaseRepo claseRepo)
     {
-        _scheduler = scheduler;
         _usuarioRepo = usuarioRepo;
         _emailService = emailService;
         _claseRepo = claseRepo;
-        _turnoRepo = turnoRepo;
     }
 
     public async Task Execute(int idClaseReal, int idUsuario)
@@ -53,10 +49,5 @@ public class AvanzarListaService
         }
         
     }
-
-    public void Cancel(int idClaseReal, int idUsuario)
-    {
-        _scheduler.GetScheduler().Result
-            .UnscheduleJob(new TriggerKey("AvanzarListaJob-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService"));
-    }
+    
 }
