@@ -28,14 +28,14 @@ public class ClaseRepo
 
     public async Task<ClaseCronogramaDTO[][]> GetClaseCronogramas(String? actividad, bool soloDisponibles)
     {
-        DateTime limite = DateTime.Today.AddHours(167);
+        DateTime limite = DateTime.Now.AddHours(167);
         var cult = CultureInfo.GetCultureInfo("es-ES");
         
         var query = _context.ClaseReales
             .Where(real => !real.Cancelado && real.Fecha > DateTime.Now && real.Fecha <= limite)
             .AsQueryable();
         
-        if (actividad != null && actividad.Length != 0)
+        if (!String.IsNullOrEmpty(actividad))
             query = query.Where(c=> c.NombreActividad == actividad)
                 .AsQueryable();
         
