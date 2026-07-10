@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
 using Sportify.Server.Dtos;
+using Sportify.Server.Enums;
 using Sportify.Server.Models;
 
 namespace Sportify.Server.Repositories;
@@ -41,8 +42,7 @@ public class TurnoRepo
 
             _context.Anotados.Add(new Anotado
             {
-                Confirmado = true,
-                Seniado = false,
+                EstadoInscripcion = EstadoInscripcion.comprando,
                 UsuarioId = idUsuario,
                 ClaseRealId = idClaseReal
             });
@@ -68,9 +68,10 @@ public class TurnoRepo
                 idClaseReal);
             
             // Obtenemos el turno
+            // El turno se puede cancelar desde si esta reservado como miembro, seniado, completo o con cupon. 
             Anotado turno = await _context.Anotados
                 .Include(a => a.Clase)
-                .FirstOrDefaultAsync(a => a.ClaseRealId == idClaseReal && a.Confirmado && a.UsuarioId == user.Id && !a.Cancelado);
+                .FirstOrDefaultAsync(a => a.ClaseRealId == idClaseReal && a.EstadoInscripcion >= EstadoInscripcion.reservado && a.UsuarioId == user.Id && !a.Cancelado);
 
             turno.Cancelado = true;
             
@@ -108,12 +109,12 @@ public class TurnoRepo
     
     public async Task<bool> IsUsuarioReservado(int idClaseReal, int idUsuario)
     {
-        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.Seniado);
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.EstadoInscripcion >= EstadoInscripcion.reservado);
     }
     
     public async Task<bool> IsUsuarioEnlistado(int idClaseReal, int idUsuario)
     {
-        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && !a.Seniado);
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.EstadoInscripcion == EstadoInscripcion.enlistado);
     }
     
     public async Task<bool> IsUsuarioOcupado(int idClaseReal, int idUsuario)
@@ -133,7 +134,7 @@ public class TurnoRepo
     public async Task<bool> IsNextUsuario(int idClaseReal, int idUsuario)
     {
         int? pos = await _context.Anotados
-            .Where(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && !a.Seniado)
+            .Where(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.EstadoInscripcion == EstadoInscripcion.enlistado)
             .Select(a => a.Posicion).FirstOrDefaultAsync();
 
         return await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.SigListaPos >= pos);
@@ -159,8 +160,7 @@ public class TurnoRepo
         
             _context.Anotados.Add(new Anotado
             {
-                Confirmado = false,
-                Seniado = false,
+                EstadoInscripcion = EstadoInscripcion.enlistado,
                 Posicion = pos +1,
                 UsuarioId = idUsuario,
                 ClaseRealId = idClaseReal
@@ -239,8 +239,6 @@ public class TurnoRepo
         // Si avanzo la posicion (es decir q hay mas gente) Lo ponemos en confirmado al nuevo
         if (sig != null)
         {
-            await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal && a.Posicion == sig.Posicion)
-                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Confirmado, true));
             
             // Seteamos la nueva posicion
             await _context.ClaseReales.Where(c => c.Id == idClaseReal)
@@ -261,10 +259,10 @@ public class TurnoRepo
             .OrderBy(a => a.Clase!.Fecha)
             .Select(a  => new ProximaClaseDto(a.Clase!.NombreActividad,
                 a.Clase!.Fecha.ToString("ddd d MMM", cult),
-                a.Clase!.Fecha.ToString("t", cult), a.Seniado,
-                a.Seniado ? null : _context.Anotados
+                a.Clase!.Fecha.ToString("t", cult), a.EstadoInscripcion >= EstadoInscripcion.reservado,
+                !(a.EstadoInscripcion == EstadoInscripcion.enlistado) ? null : _context.Anotados
                     .Count(p=> p.ClaseRealId == a.ClaseRealId
-                               && !p.Seniado
+                               && p.EstadoInscripcion == EstadoInscripcion.enlistado
                                && !p.Cancelado
                                && p.Posicion >= _context.ClaseReales
                                    .Where(c=> c.Id == a.ClaseRealId)
@@ -284,17 +282,16 @@ public class TurnoRepo
     // Se utiliza para mandar el email
     public async Task<int?> GetPosicionAbsolutaEspera(int idClaseReal, int idUsuario)
     {
-        int? posUsuario = await _context.Anotados.Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Seniado && !a.Cancelado)
+        int? posUsuario = await _context.Anotados.Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && a.EstadoInscripcion == EstadoInscripcion.enlistado && !a.Cancelado)
             .Select(a => a.Posicion).FirstOrDefaultAsync();
 
         if (posUsuario == null)
             return null;
         
         int posAct = await _claseRepo.GetPosicionSiguiente(idClaseReal);
-        return await _context.Anotados.CountAsync(a=> a.ClaseRealId == idClaseReal && !a.Seniado && !a.Cancelado && a.Posicion >= posAct && a.Posicion <= posUsuario);
+        return await _context.Anotados.CountAsync(a=> a.ClaseRealId == idClaseReal && a.EstadoInscripcion == EstadoInscripcion.enlistado && !a.Cancelado && a.Posicion >= posAct && a.Posicion <= posUsuario);
     }
 
-    public List<Anotado> TieneListadeespera(int id)
     {
         return _context.Anotados.Where(a => a.ClaseRealId == id && !a.Confirmado && !a.Cancelado).ToList();
     }

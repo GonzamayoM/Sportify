@@ -283,8 +283,7 @@ namespace Sportify.server.controllers
                             Fecha = h.Clase.Fecha,
                             Hora = h.Clase.ClaseCronograma.Hora,
                             Precio = h.Clase.Precio,
-                            Asistio = h.Asistio,
-                            Pagada = h.Pagada
+                            Asistio = h.Asistio
                         })
                         .ToListAsync();
                         return Ok(clasesUser);

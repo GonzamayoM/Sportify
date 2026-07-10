@@ -16,6 +16,5 @@ public class ClaseHistorial{
     public ClaseReal? Clase { get; set; }
     
     public bool Asistio { get; set; }
-    public bool Pagada { get; set; }
 
 }

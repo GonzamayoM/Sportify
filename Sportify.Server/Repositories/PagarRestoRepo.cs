@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
+using Sportify.Server.Enums;
 using Sportify.Server.Models;
 
 namespace Sportify.Server.Repositories;
@@ -17,13 +18,11 @@ public class PagarRestoRepo
     // con el fin de saber sus datos  
     public List<ClaseReal?> GetClasesAPagar(int userId)
     {
-        var deudas = _context.ClaseHistorial
-            .Include(ch => ch.Clase)
-            .Where(ch => ch.UsuarioId == userId && !ch.Pagada && ch.Clase != null && !ch.Clase.Cancelado)
-            .Select(ch => ch.Clase)
+        return _context.Anotados
+            .Include(a => a.Clase)
+            .Where(a=> a.UsuarioId == userId && a.EstadoInscripcion == EstadoInscripcion.seniado && !a.Clase.Cancelado)
+            .Select(a=> a.Clase)
             .ToList();
-
-        return deudas;
     }
     public async Task<List<ClaseReal>> GetClases(List<int> clasesRealIds)
     {
@@ -59,12 +58,12 @@ public class PagarRestoRepo
             return 0;
         }
 
-        var clases = await _context.ClaseHistorial
-            .Where(ch => clasesRealIds.Contains(ch.ClaseRealId) && ch.Pagada == false)
+        var clases = await _context.Anotados
+            .Where(ch => clasesRealIds.Contains(ch.ClaseRealId) && ch.EstadoInscripcion == EstadoInscripcion.seniado)
             .ToListAsync();
 
         foreach(var c in clases)
-            c.Pagada = true;
+            c.EstadoInscripcion = EstadoInscripcion.completo;
 
         return await _context.SaveChangesAsync();
     }
