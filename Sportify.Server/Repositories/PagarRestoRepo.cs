@@ -62,7 +62,7 @@ public class PagarRestoRepo
         }
 
         var clases = await _context.ClaseHistorial
-            .Where(ch => clasesRealIds.Contains(ch.ClaseRealId) && ch.Pagada == false && ch.UsuarioId == userId)
+            .Where(ch => clasesRealIds.Contains(ch.ClaseRealId) && ch.Pagada == false)
             .ToListAsync();
 
         foreach(var c in clases)

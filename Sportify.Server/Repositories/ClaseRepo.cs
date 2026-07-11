@@ -234,11 +234,8 @@ public class ClaseRepo
             clase.NombreActividad = claseReal.NombreActividad;
             clase.Descripcion = claseReal.Descripcion;
             clase.Precio = claseReal.Precio;
-<<<<<<< Updated upstream
             clase.Inscriptos = claseReal.Inscriptos;
-=======
             clase.Fecha = claseReal.Fecha;
->>>>>>> Stashed changes
             clase.Cupo = claseReal.Cupo;
             _context.SaveChanges();
         }
@@ -270,33 +267,45 @@ public class ClaseRepo
                                            
     }
     
-    public List<ClaseReal> getClasesRealesMesActual(int id, int userId, DateTime fechaClaseInicial)
+    public List<ClaseReal> getClasesRealesMesActual(int id, DateTime fechaClaseInicial)
     {
         return _context.ClaseReales.Where( c => c.ClaseCronogramaId == id && 
-                                            c.UsuarioId == userId &&
                                            !c.Cancelado && 
                                            c.Fecha.Month == fechaClaseInicial.Month).ToList(); 
                                            
     }
 
-    public async Task<bool> isSemanaActualOcupada(int[] idsClaseReal, DateTime fechaClaseInicial, int idUsuario)
+    public async Task<bool> isSemanaActualOcupada(int[] idsClaseReal, DateTime fechaClaseInicial)
     {
         return await _context.ClaseReales.AnyAsync(cr => idsClaseReal.Contains(cr.Id) && 
-                                                    cr.UsuarioId == idUsuario && 
                                                     !cr.Cancelado && 
                                                     cr.Fecha.Date == fechaClaseInicial &&
                                                     cr.Inscriptos >= cr.Cupo);
     }
-    public async Task<bool> isSemanaSiguienteOcupada(int[] idsClaseReal, DateTime fechaClaseInicial, int idUsuario)
+    public async Task<bool> isSemanaSiguienteOcupada(int[] idsClaseReal, DateTime fechaClaseInicial)
     {
         DateTime sigSemana = fechaClaseInicial.AddDays(7).Date;
-        return await _context.ClaseReales.AnyAsync(cr => idsClaseReal.Contains(cr.Id) && 
-                                                    cr.UsuarioId == idUsuario && 
+        return await _context.ClaseReales.AnyAsync(cr => idsClaseReal.Contains(cr.Id) &&
                                                     !cr.Cancelado && 
                                                     cr.Fecha.Date == sigSemana &&
                                                     cr.Inscriptos >= cr.Cupo);
     }
     
+    public async Task<double> calcularPrecioMesCompleto(int[] idsClaseReal, DateTime fechaInicial)
+    {
+        return _context.ClaseReales.Where(cr=>idsClaseReal.Contains(cr.Id) && cr.Fecha.Month == fechaInicial.Month && !cr.Cancelado)
+                                    .Select(cr=>cr.Precio)
+                                    .Sum();
+    } 
+    public async Task<double> calcularPrecioDesdeFechaInicial(int[] idsClaseReal, DateTime fechaInicial)
+    {
+        return _context.ClaseReales.Where(cr=>idsClaseReal.Contains(cr.Id) &&
+                                          cr.Fecha.Month == fechaInicial.Month && cr.Fecha >= fechaInicial &&
+                                          !cr.Cancelado)
+                                    .Select(cr=>cr.Precio)
+                                    .Sum();
+    } 
+
     public List<ClaseReal> getClasesOrdenadas(int id)
     {
         return _context.ClaseReales.Where(c => c.ClaseCronogramaId == id && c.Fecha.CompareTo(DateTime.Now) >= 0).OrderBy(c => c.Fecha).ToList();

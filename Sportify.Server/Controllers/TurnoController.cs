@@ -55,8 +55,14 @@ public class TurnoController : ControllerBase
         }
         
         // chequeo si el user tiene penalizacion 
-
-        // calculo el precio para todo el mes si tiene penalizacion o solo para las clases a las que va a asistir si no
+        if (await _acreditadosRepo.HasPenalizacion(user.Id))
+        {
+            // calculo precio para todo el mes
+        }
+        else
+        {
+            // calculo precio desde la fecha de la clase inicial 
+        }
 
         // llamo a ReservarTurno en TurnoRepo para todas las clases desde la semana a la que asistira hasta el fin de mes
         foreach (var idClaseReal in idClasesReales)
