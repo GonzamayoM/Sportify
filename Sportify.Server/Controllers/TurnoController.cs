@@ -20,8 +20,10 @@ public class TurnoController : ControllerBase
     private readonly AvanzarListaService _avanzarListaService;
     private readonly PagarSeniaRepo _pagarSeniaRepo;
     private readonly AcreditadosRepo _acreditadosRepo;
+    private readonly AnotadosRepo _anotadosRepo;
+    private readonly MembresiaService _membresiaService;
     
-    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService, UserManager<Usuario> userManager, AvanzarListaService avanzarListaService, PagarSeniaRepo pagarSeniaRepo, AcreditadosRepo acreditadosRepo)
+    public TurnoController(MembresiaService membresiaService ,AnotadosRepo anotadosRepo, ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService, UserManager<Usuario> userManager, AvanzarListaService avanzarListaService, PagarSeniaRepo pagarSeniaRepo, AcreditadosRepo acreditadosRepo)
     {
         _claseRepo = claseRepo;
         _turnoRepo = turnoRepo;
@@ -30,6 +32,8 @@ public class TurnoController : ControllerBase
         _avanzarListaService = avanzarListaService;
         _pagarSeniaRepo = pagarSeniaRepo;
         _acreditadosRepo = acreditadosRepo;
+        _anotadosRepo = anotadosRepo;
+        _membresiaService = membresiaService;
     }
 
     [HttpPost("iniciarReservaMembresia")]
@@ -112,6 +116,53 @@ public class TurnoController : ControllerBase
         }catch (Exception e)
         {
             Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpPost("failMembresia")]
+    public async Task<IActionResult> OnFailMembresia([FromBody] int[] idClasesReales)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            // obtengo el cronogramaId de la primer id de idClasesReales
+            if(await _membresiaService.verificarMembresia(idClasesReales, user.Id))
+            {
+                return Unauthorized(new {message = "El usuario ya tiene la membresia"});
+            }
+            
+            await _pagarSeniaRepo.onPagoSeniaFail(idClasesReales.ToList(), user.Id);
+            return Ok();
+        }catch(Exception e)
+        {
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpPost("successMembresia")]
+    public async Task<IActionResult> OnSuccessMembresia([FromBody] int[] idClasesReales, [FromBody] DateTime fechaClaseInicial)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            _membresiaService.crearMembresia(idClasesReales, fechaClaseInicial, user.Id);
+
+            // aca va lo de reservar el siguiente mes
+
+            return Ok();
+        }catch(Exception e)
+        {
             return StatusCode(500, new { message = e.Message });
         }
     }

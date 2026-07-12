@@ -3,7 +3,7 @@ import { toast, Zoom} from 'react-toastify';
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from "react-router-dom";
 
-export default function PopupComponent({open, onClose, onPay,monto, operacion, selectedIds, pagoTodo}) {
+export default function PopupComponent({open, onClose, onPay,monto, operacion, selectedIds, pagoTodo, semanaInicio, fechaInicio}) {
     const location = useLocation();
     const navigate = useNavigate();
     const portalRoot = document.getElementById('portal')
@@ -23,6 +23,7 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
                     from: location.pathname,
                     operacion,
                     pagoTodo,
+                    fechaInicio
                 },
             });
         }
@@ -53,6 +54,7 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
                     from: location.pathname,
                     operacion,
                     pagoTodo,
+                    fechaInicio
                 },
             });
         }
@@ -75,6 +77,8 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
         <>
             <section className="overlay-style"></section>
             <section className="popup-container">
+                {semanaInicio === 1 && <h2>Compra de membresía desde la semana actual</h2>}
+                {semanaInicio === 2 && <h2>Compra de membresía desde la semana sigiente por falta de cupos en la semana actual</h2>}
                 <h2>Selecciona un metodo de pago</h2>
                 <h3>Total a pagar: ${monto}</h3>
                 <article>

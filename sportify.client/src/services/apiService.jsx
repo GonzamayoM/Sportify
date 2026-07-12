@@ -135,6 +135,14 @@ export const iniciarReservaMembresia = async (id) =>{
     const response = await api.post(`/turno/iniciarReservaMembresia/${idClasesReales, fechaClaseInicial}`);
     return response.data;
 }
+export const onFailMembresia = async (id) =>{
+    const response = await api.post(`/turno/failMembresia/${idClasesReales}`);
+    return response.data;
+}
+export const onSuccessMembresia = async (id) =>{
+    const response = await api.post(`/turno/successMembresia/${idClasesReales, fechaClaseInicial}`);
+    return response.data;
+}
 export const getClasesReales = async (id) => {
     const response = await api.get('/clase/clasesReales', {params: { id }});
     return response.data;
@@ -142,7 +150,6 @@ export const getClasesReales = async (id) => {
 
 export const hasCuposMembresia = (params) => api.get("/Turno/hasCuposMembresia", {params});
 export const getPrecioMembresia = (params) => api.get("/Turno/getPrecioMembresia", {params});
-
 
 export const getClasesRealesMesAct = (params) => api.get("/Clase/clasesRealesMesAct", {params});
 // Funcionalidades para perfil del profe

@@ -70,7 +70,8 @@ public class MercadoPagoController : ControllerBase
                 {
                     user_id = user.Id,
                     clase_real_ids = dto.ClaseRealIds,
-                    operation = dto.Operation
+                    operation = dto.Operation,
+                    fechaClaseInicial = dto.fechaClaseInicial
                 },
                 notification_url = notificationUrl,
                 // Forzar solo Wallet de Mercado Pago

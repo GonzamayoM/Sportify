@@ -29,6 +29,7 @@ public class TurnoRepo
         try
         {
             await _context.Database.ExecuteSqlRawAsync(
+                // yo cuando quiero ser unico y diferente: 
                 "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
                 idClaseReal);
             

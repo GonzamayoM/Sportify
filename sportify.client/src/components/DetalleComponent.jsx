@@ -1,6 +1,7 @@
 ﻿import React, { useRef, useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
-import { tieneCupon, getClaseReal, getClaseRealMesAct, getProfesores, agregarEspera, reservarTurno, iniciarReservaMembresia, getClasesReales, reservarTurnoCupon } from "@/services/apiService.jsx";
+import { tieneCupon, getClaseReal, getClaseRealMesAct, getProfesores, agregarEspera, reservarTurno, getClasesReales, reservarTurnoCupon } from "@/services/apiService.jsx";
+import { hasCuposMembresia, getPrecioMembresia, iniciarReservaMembresia} from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
@@ -18,6 +19,8 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [clasesrealesMesAct,setClasesRealesMesAct]=useState([]);
     const [hasCupon, setHasCupon] = useState(false);
     const [estasSeguro, setEstasSeguro] = useState(false);
+    const [precioMembresia, setPrecioMembresia] = useState(0);
+    const [semanaInicio, setSemanaInicio] = useState(0);
 
     // lo podria haacer mejor, pero... -gonza
     const operacion = useRef(-1);
@@ -114,10 +117,24 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             return;
         }
     }
+    const handleReservaMembresia = async () => {
+        await iniciarReservaMembresia(clasesrealesMesAct, clase.fecha);
+    } 
+
     const handleMembresia = async () => {
         cargarClasesMesAct();
         try{
-            await iniciarReservaMembresiaMembresia(clasesrealesMesAct, clase.fecha);
+            const params = new URLSearchParams();
+            clasesrealesMesAct.forEach(id => params.append("idClasesReales", id));
+            params.append("fechaClaseInicial", clase.fecha);
+            const responseWeek = await hasCuposMembresia(params);
+            setSemanaInicio(responseWeek.data);
+
+            const responsePrice = await getPrecioMembresia(params);
+            setPrecioMembresia(responsePrice.data);
+
+            operacion.current = 5; // 5 = pago de membresia
+
             setIsOpen(true);
         }
         catch(error){
@@ -231,10 +248,10 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                 <PopupComponent
                     open={isOpen}
                     onClose={() => setIsOpen(false)}
-                    onPay={() => handleReservar()}
-                    monto={operacion.current === 2 ? clase.precio/2 : clase.precio}
+                    onPay={operacion.current === 5 ? ()=>handleReservaMembresia : () => handleReservar()}
+                    monto={operacion.current === 5 ? precioMembresia : (operacion.current === 2 ? clase.precio/2 : clase.precio)}
                     operacion={operacion.current}
-                    selectedIds={clasesreales.length > 0 ? clasesreales : [clase.id]}
+                    selectedIds={operacion.current === 5 ? clasesrealesMesAct : (clasesreales.length > 0 ? clasesreales : [clase.id])}
                     pagoTodo={1}
                 />
             )}

@@ -305,6 +305,13 @@ public class ClaseRepo
                                     .Select(cr=>cr.Precio)
                                     .Sum();
     } 
+    // obtiene la id de la claseCronograma correspondiente a la claseReal recivida
+    public async Task<int> getIdClaseCronograma(int claseRealId)
+    {
+        return await _context.ClaseReales.Where(cr => cr.Id == claseRealId).Select(cr => cr.ClaseCronogramaId).FirstOrDefaultAsync();        
+    }
+
+    
 
     public List<ClaseReal> getClasesOrdenadas(int id)
     {

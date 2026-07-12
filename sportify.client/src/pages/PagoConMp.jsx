@@ -124,6 +124,7 @@ export default function PagoConMpPage (){
                     amount: montoCalculado,
                     claseRealIds: data.selectedIds ?? [],
                     operation: data.operacion,
+                    fechaClaseInicial: data.fechaInicio,
                     title: data.operacion === 1 ? "Pago de resto" : "Pago de senia",
                     description: data.operacion === 1 ? "Pago del resto de clases pendientes" : "Pago de senia de clase reservada",
                     currencyId: "ARS",

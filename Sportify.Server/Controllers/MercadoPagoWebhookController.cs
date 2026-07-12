@@ -14,18 +14,22 @@ public class MercadoPagoWebhookController : ControllerBase
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly PagarRestoPaymentService _pagarRestoPaymentService;
+    private readonly MembresiaService _membresiaService;
+    
     private readonly UserManager<Usuario> _userManager;
 
     public MercadoPagoWebhookController(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         PagarRestoPaymentService pagarRestoPaymentService,
-        UserManager<Usuario> userManager)
+        UserManager<Usuario> userManager,
+        MembresiaService membresiaService)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _pagarRestoPaymentService = pagarRestoPaymentService;
         _userManager = userManager;
+        _membresiaService = membresiaService;
     }
 
     [HttpPost]
@@ -163,6 +167,7 @@ public class MercadoPagoWebhookController : ControllerBase
         // extrae datos desde metadata (opcional)
         int operation = 0;
         List<int> clasesRealIds = [];
+        DateTime fechaClaseInicial = DateTime.Today;
 
         if (paymentJson.TryGetProperty("metadata", out var metadataProp2) && metadataProp2.ValueKind == JsonValueKind.Object)
         {
@@ -172,6 +177,18 @@ public class MercadoPagoWebhookController : ControllerBase
                     operation = opInt;
                 else if (opProp.ValueKind == JsonValueKind.String && int.TryParse(opProp.GetString(), out var opParsed))
                     operation = opParsed;
+            }
+
+            if (metadataProp2.TryGetProperty("fechaClaseInicial", out var fechaProp))
+            {
+                if (fechaProp.ValueKind == JsonValueKind.String && DateTime.TryParse(fechaProp.GetString(), out var fechaParsed))
+                {
+                    fechaClaseInicial = fechaParsed;
+                }
+                else if (fechaProp.ValueKind == JsonValueKind.Number && fechaProp.TryGetInt64(out var fechaUnixMs))
+                {
+                    fechaClaseInicial = DateTimeOffset.FromUnixTimeMilliseconds(fechaUnixMs).DateTime;
+                }
             }
 
 
@@ -214,6 +231,10 @@ public class MercadoPagoWebhookController : ControllerBase
                 await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds, user);
                 Console.WriteLine("paso payment de op 2");
             }
+            else if (operation == 5){
+                await _membresiaService.crearMembresia(clasesRealIds.ToArray(), fechaClaseInicial, user.Id);
+                // aca va lo de reservar
+            }
 
             return Ok();
         }
@@ -234,6 +255,15 @@ public class MercadoPagoWebhookController : ControllerBase
             }
             else if (operation == 2 && clasesRealIds.Count > 0)
             {
+                await _pagarRestoPaymentService.OnFailSeniaAsync(clasesRealIds, user.Id);
+            }
+            else if (operation == 5){
+                // obtengo el cronogramaId de la primer id de idClasesReales
+                if(await _membresiaService.verificarMembresia(clasesRealIds.ToArray(), user.Id))
+                {
+                    return Unauthorized(new {message = "El usuario ya tiene la membresia"});
+                }
+
                 await _pagarRestoPaymentService.OnFailSeniaAsync(clasesRealIds, user.Id);
             }
 

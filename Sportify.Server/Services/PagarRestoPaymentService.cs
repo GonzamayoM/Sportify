@@ -28,7 +28,8 @@ public class PagarRestoPaymentService
         await _pagarSeniaRepo.SetClasesSeniadas(claseRealIds, user.Id);
 
         if (await _pagarSeniaRepo.GetRecargo(user.Id)){
-            // Te pongo el primero pq es IMPOSIBLE que señes mas de una clase en una misma peticion -gonza
+            // Te pongo el primero pq es IMPOSIBLE que señes mas de una clase en una misma peticion -gonza 
+            // boludito -angel
             await _pagarSeniaRepo.marcarRecargo(user.Id, claseRealIds.First());
             await _pagarSeniaRepo.reducirPenalizaciones(user.Id);
         }

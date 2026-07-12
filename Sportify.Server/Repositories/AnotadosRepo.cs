@@ -62,5 +62,38 @@ public class AnotadosRepo
             return false;
         }
     }
+
+    public async Task crearMembresia(int userId, int idCrono, DateTime fechaClaseInicial)
+    {
+        DateTime finDeMes = new DateTime(fechaClaseInicial.Year, 
+                                         fechaClaseInicial.Month, 
+                                         DateTime.DaysInMonth(fechaClaseInicial.Year, fechaClaseInicial.Month));
+
+        _context.Membresias.Add(new Membresia
+        {
+            UsuarioId = userId,
+            ClaseCronogramaId = idCrono,
+            Vencimiento = finDeMes.AddDays(1)
+        });
+
+        await _context.SaveChangesAsync();
+    }
+
+    
+
+    public async Task marcarClasesComoCompletas(int[] idClasesReales, int userId)
+    {
+        var clases = await _context.Anotados
+            .Where(a => idClasesReales.Contains(a.ClaseRealId) && 
+                                               a.EstadoInscripcion == EstadoInscripcion.comprando  && 
+                                               a.UsuarioId == userId && 
+                                               a.Cancelado == false)
+            .ToListAsync();
+
+        foreach(var c in clases)
+            c.EstadoInscripcion = EstadoInscripcion.completo;
+
+        await _context.SaveChangesAsync();
+    }
     
 }
