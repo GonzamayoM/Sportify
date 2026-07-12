@@ -6,22 +6,18 @@ namespace Sportify.Server.Services;
 
 public class AvanzarListaService
 {
-    private readonly ISchedulerFactory _scheduler;
     private readonly UsuarioRepo _usuarioRepo;
     private readonly ClaseRepo _claseRepo;
-    private readonly TurnoRepo _turnoRepo;
     private readonly EmailService _emailService;
 
-    public AvanzarListaService(ISchedulerFactory scheduler, TurnoRepo turnoRepo, UsuarioRepo usuarioRepo, EmailService emailService, ClaseRepo claseRepo)
+    public AvanzarListaService(UsuarioRepo usuarioRepo, EmailService emailService, ClaseRepo claseRepo)
     {
-        _scheduler = scheduler;
         _usuarioRepo = usuarioRepo;
         _emailService = emailService;
         _claseRepo = claseRepo;
-        _turnoRepo = turnoRepo;
     }
 
-    public async Task Execute(int idClaseReal, int idUsuario)
+    public async Task Execute(int idUsuario, int idClaseReal)
     {
         try
         {
@@ -43,20 +39,16 @@ public class AvanzarListaService
             
 
             Usuario usuario = _usuarioRepo.getUsuario(idUsuario);
-            ClaseReal clase = _claseRepo.ObtenerClaseRealPorId(idClaseReal);
+            ClaseReal clase = await _claseRepo.GetClase(idClaseReal);
             
-            _emailService.MandarMensajeConfirmarLista(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha);
+            await _emailService.MandarMensajeConfirmarLista(usuario.Email, usuario.Nombre, usuario.Apellido, clase.NombreActividad, clase.Fecha);
+            
         }
         catch (Exception e)
         {
-            Console.WriteLine("ERROR ENORME MIO: "+ e.Message);
+            Console.WriteLine("ERROR ENORME MIO EN AVANZR LISTA SERVICIO: "+ e.Message);
         }
         
     }
-
-    public void Cancel(int idClaseReal, int idUsuario)
-    {
-        _scheduler.GetScheduler().Result
-            .UnscheduleJob(new TriggerKey("AvanzarListaJob-U" + idUsuario + "-C" + idClaseReal, "AvanzarListaService"));
-    }
+    
 }

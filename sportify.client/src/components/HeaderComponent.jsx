@@ -111,10 +111,12 @@ function Header(){
 		<header>
 			<div>
 				<img className={"logo"} src={sportify} alt="Logo del gimnasio"/>
-				<h1 className={"header-sportify-h1"} onClick={() => navigate("/")} >
-					<span className={"header-sport"}>Sport</span>
-					<span className={"header-ify"}>ify</span>
-				</h1>
+				<NavLink className={"header-sportify-boton"} to={"/"} >
+					<h1 className={"header-sportify-h1"}>
+						<span className={"header-sport"}>Sport</span>
+						<span className={"header-ify"}>ify</span>
+					</h1>
+				</NavLink>
 			</div>
 			<nav className={"nav"}>
 				{navbar()}

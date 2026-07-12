@@ -29,11 +29,9 @@ export default function CronogramaPage() {
     useEffect(() => {
         async function loadProximas(){
 
-            // Temporal le paso id usuario
             try {
                 let p = await getProximasClases();
                 setProximas(p.data);
-                console.log(p.data)
                 setAnotados(p.data.flatMap(c=> c.idClaseReal))
             }
             catch (error) {
@@ -112,6 +110,24 @@ export default function CronogramaPage() {
                     VER DETALLES
                 </button>
             </div>
+            <div className={"cronograma-etiqueta-container"}>
+                {anotados.includes(clase.id) ? 
+                    <p className={"cronograma-etiqueta-anotado cronograma-etiqueta"}>
+                        ANOTADO
+                    </p> :
+                        clase.full ? 
+                            <p className={"cronograma-etiqueta-full cronograma-etiqueta"}>
+                                LLENA
+                            </p> :
+                            clase.today ? 
+                                <p className={"cronograma-etiqueta-today cronograma-etiqueta"}>
+                                    HOY
+                                </p> :
+                                <p className={"cronograma-etiqueta"}>
+                                    DISPONIBLE
+                                </p>
+                }
+            </div>
         </div>
     }
     
@@ -119,7 +135,7 @@ export default function CronogramaPage() {
         <div className={"main-cronograma"}>
             {idInfo != null && <DetalleComponent claseId={idInfo} onClose={() => setIdInfo(null)} onRefresh={() => setRefresh(!refresh)} isAnotado={anotados.includes(idInfo)}/>}
             <section className={"proximas-container"}>
-                <ProximasClasesComponent proximas={proximas} setProximas={(nueva) => setProximas(nueva)} />
+                <ProximasClasesComponent proximas={proximas} setProximas={(nueva) => setProximas(nueva)} anotados={anotados} setAnotados={(nueva) => setAnotados(nueva)} />
             </section>
             <section className={"cronograma-container"}>
                 <article className="cronograma-header-container">
@@ -161,7 +177,7 @@ export default function CronogramaPage() {
                     </div>
                 </article>
                 <article className={"cronograma-calendario-container"}>
-                    {cronograma.length === 0 ?
+                    {cronograma.filter((dia)=> dia?.length > 0).length === 0 ?
                         <div className={"cronograma-sin-clases"}>
                             <p>¡No se han encontrado clases programadas!</p>
                         </div>

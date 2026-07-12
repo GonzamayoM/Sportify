@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { initMercadoPago, Payment } from "@mercadopago/sdk-react";
-import { createMercadoPagoPreference, onFailResto, onFailRestoNormal, onFailSeniaNormal } from "../services/apiService";
+import {
+    createMercadoPagoPreference,
+    getPrecioAPagarCompleto, onFailCompleto,
+    onFailResto,
+    onFailRestoNormal,
+    onFailSeniaNormal
+} from "../services/apiService";
 import { getPrecioAPagarResto, getPrecioAPagarSenia, getHasCupon } from "../services/apiService";
 import { getRestoPaymentStatus } from "../services/apiService";
 import '../assets/styles/PagarRestoPage.css'
@@ -87,14 +93,22 @@ export default function PagoConMpPage (){
                 data.selectedIds.forEach(id => url.append("claseRealIds", id));
                 //url.append("userId", idUsuario);
 
-                if (data.operacion == 1){
-                    const response = await getPrecioAPagarResto(url);
-                    return response.data;
+                switch (op) {
+                    case 1:{
+                        const response = await getPrecioAPagarResto(url);
+                        return response.data;
+                    }
+                    case 2:{
+                        const response = await getPrecioAPagarSenia(url);
+                        return response.data;
+                    }
+                    case 3 :
+                    case 4 :{
+                        let response = await getPrecioAPagarCompleto(data.selectedIds[0]);
+                        return response.data;
+                    }
                 }
-                else if (data.operacion == 2){
-                    const response = await getPrecioAPagarSenia(url);
-                    return response.data;
-                }
+                
             }catch(error){
                 console.error("Error al obtener el precio a pagar:", error);
                 return data.monto;
@@ -194,12 +208,19 @@ export default function PagoConMpPage (){
             // esto es igual tanto para pago de resto como pago de senia
             // chequeo la operacion recivida y llamo al endpoint onFail correspondiente
             await onFailResto(preferenceId);
-            if (op == 1) {
-                // esto ejecuta la logica de fallo normal, que en el caso de operacion == 1 es hacer nda
-                await onFailRestoNormal();
-            }
-            else if (op == 2){
-                await onFailSeniaNormal(selectedIds);
+            switch (op) {
+                case 1:{
+                    await onFailRestoNormal();
+                    break;
+                }
+                case 2:{
+                    await onFailSeniaNormal(selectedIds);
+                    break;
+                }
+                case 3:{
+                    await onFailCompleto(data.selectedIds[0]);
+                    break
+                }
             }
             returnToOriginPage();
         } catch (error) {

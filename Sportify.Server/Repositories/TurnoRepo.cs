@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
 using Sportify.Server.Dtos;
+using Sportify.Server.Enums;
 using Sportify.Server.Models;
 
 namespace Sportify.Server.Repositories;
@@ -19,7 +20,9 @@ public class TurnoRepo
         _acreditadosRepo = acreditadosRepo;
     }
 
-    public async Task<bool> ReservarTurno(int idClaseReal, int idUsuario)
+    // Reserva el cupo de la clase, si es que hay, y añade la fila en anotados en estado "comprando".
+    // Utilizado unicamente por la compra de seña/completo de clase.
+    public async Task<bool> ReservarCupoDuranteCompra(int idClaseReal, int idUsuario)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();
 
@@ -41,12 +44,53 @@ public class TurnoRepo
 
             _context.Anotados.Add(new Anotado
             {
-                Confirmado = true,
-                Seniado = false,
+                EstadoInscripcion = EstadoInscripcion.comprando,
                 UsuarioId = idUsuario,
                 ClaseRealId = idClaseReal
             });
 
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+            
+    }
+    
+    // Reserva la clase directamente con el cupon
+    public async Task<bool> ReservarConCupon(int idClaseReal, int idUsuario)
+    {
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            await _context.Database.ExecuteSqlRawAsync(
+                "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
+                idClaseReal);
+            
+            int exito = await _context.ClaseReales
+                .Where(c => c.Id == idClaseReal && c.Inscriptos < c.Cupo)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Inscriptos, c => c.Inscriptos + 1));
+
+            if (exito == 0)
+            {
+                await transaction.CommitAsync();
+                return false;
+            }
+
+            _context.Anotados.Add(new Anotado
+            {
+                EstadoInscripcion = EstadoInscripcion.cupon,
+                UsuarioId = idUsuario,
+                ClaseRealId = idClaseReal
+            });
+            
+            await _acreditadosRepo.RemoveCupon(idUsuario);
+                
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
             return true;
@@ -68,9 +112,10 @@ public class TurnoRepo
                 idClaseReal);
             
             // Obtenemos el turno
+            // El turno se puede cancelar desde si esta reservado como miembro, seniado, completo o con cupon. 
             Anotado turno = await _context.Anotados
                 .Include(a => a.Clase)
-                .FirstOrDefaultAsync(a => a.ClaseRealId == idClaseReal && a.Confirmado && a.UsuarioId == user.Id && !a.Cancelado);
+                .FirstOrDefaultAsync(a => a.ClaseRealId == idClaseReal && a.EstadoInscripcion >= EstadoInscripcion.reservado && a.UsuarioId == user.Id && !a.Cancelado);
 
             turno.Cancelado = true;
             
@@ -106,72 +151,14 @@ public class TurnoRepo
         }
     }
     
-    public async Task ReservarTurnoSinoEnlistar(int idClaseReal, int idUsuario)
-    {
-        using var transaction = await _context.Database.BeginTransactionAsync();
-
-        try
-        {
-            await _context.Database.ExecuteSqlRawAsync(
-                "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
-                idClaseReal);
-            
-            int exito = await _context.ClaseReales
-                .Where(c => c.Id == idClaseReal && c.Inscriptos < c.Cupo)
-                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Inscriptos, c => c.Inscriptos + 1));
-
-            if (exito == 0)
-            {
-                if (await this.IsUsuarioEnlistado(idClaseReal, idUsuario))
-                {
-                    await transaction.CommitAsync();
-                    return;
-                }
-                
-                int pos = await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal).MaxAsync(a => a.Posicion) ?? 0;
-        
-                _context.Anotados.Add(new Anotado
-                {
-                    Confirmado = false,
-                    Seniado = false,
-                    Posicion = pos +1,
-                    UsuarioId = idUsuario,
-                    ClaseRealId = idClaseReal
-                });
-            }
-            else
-                _context.Anotados.Add(new Anotado
-                {
-                    Confirmado = true,
-                    Seniado = false,
-                    UsuarioId = idUsuario,
-                    ClaseRealId = idClaseReal
-                });
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-        }
-        catch (Exception e)
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
-            
-    }
-    
-    public async Task<int> GetInscriptos(int idClaseReal)
-    {
-        return await _context.Anotados.CountAsync(a => a.ClaseRealId == idClaseReal && a.Confirmado);
-    }
-
     public async Task<bool> IsUsuarioReservado(int idClaseReal, int idUsuario)
     {
-        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.Seniado);
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.EstadoInscripcion >= EstadoInscripcion.reservado);
     }
     
     public async Task<bool> IsUsuarioEnlistado(int idClaseReal, int idUsuario)
     {
-        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && !a.Seniado);
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.EstadoInscripcion == EstadoInscripcion.enlistado);
     }
     
     public async Task<bool> IsUsuarioOcupado(int idClaseReal, int idUsuario)
@@ -191,7 +178,7 @@ public class TurnoRepo
     public async Task<bool> IsNextUsuario(int idClaseReal, int idUsuario)
     {
         int? pos = await _context.Anotados
-            .Where(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && !a.Seniado)
+            .Where(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario && !a.Cancelado && a.EstadoInscripcion == EstadoInscripcion.enlistado)
             .Select(a => a.Posicion).FirstOrDefaultAsync();
 
         return await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.SigListaPos >= pos);
@@ -217,8 +204,7 @@ public class TurnoRepo
         
             _context.Anotados.Add(new Anotado
             {
-                Confirmado = false,
-                Seniado = false,
+                EstadoInscripcion = EstadoInscripcion.enlistado,
                 Posicion = pos +1,
                 UsuarioId = idUsuario,
                 ClaseRealId = idClaseReal
@@ -284,43 +270,6 @@ public class TurnoRepo
 
     }
     
-    // Super al pedo
-    /*public async Task<bool> ConfirmarUsuario(int idClaseReal, int idUsuario)
-    {
-        using var transaction = await _context.Database.BeginTransactionAsync();
-        try
-        {
-            await _context.Database.ExecuteSqlRawAsync(
-                "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
-                idClaseReal);
-            
-            int exito = await _context.ClaseReales
-                .Where(c => c.Id == idClaseReal && c.Inscriptos < c.Cupo)
-                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Inscriptos, c => c.Inscriptos + 1));
-
-            if (exito == 0)
-            {
-                await transaction.CommitAsync();
-                return false;
-            }
-            
-            await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal && a.UsuarioId == idUsuario)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(a => a.Confirmado, true));
-            
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-            
-            return true;
-        }
-        catch (Exception e)
-        {
-            await transaction.RollbackAsync();
-            throw;
-        }
-
-    }*/
-    
     // Llamado cuando se sale de la lista el usuario q estaba en la posicion siguiente y cuando se cancela el turno.
     // No se guarda en el metodo ya que depende respectivamente de cada transaccion
     public async Task<int?> AvanzarLista(int idClaseReal)
@@ -334,8 +283,6 @@ public class TurnoRepo
         // Si avanzo la posicion (es decir q hay mas gente) Lo ponemos en confirmado al nuevo
         if (sig != null)
         {
-            await _context.Anotados.Where(a => a.ClaseRealId == idClaseReal && a.Posicion == sig.Posicion)
-                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Confirmado, true));
             
             // Seteamos la nueva posicion
             await _context.ClaseReales.Where(c => c.Id == idClaseReal)
@@ -356,10 +303,10 @@ public class TurnoRepo
             .OrderBy(a => a.Clase!.Fecha)
             .Select(a  => new ProximaClaseDto(a.Clase!.NombreActividad,
                 a.Clase!.Fecha.ToString("ddd d MMM", cult),
-                a.Clase!.Fecha.ToString("t", cult), a.Seniado,
-                a.Seniado ? null : _context.Anotados
+                a.Clase!.Fecha.ToString("t", cult), a.EstadoInscripcion >= EstadoInscripcion.reservado,
+                !(a.EstadoInscripcion == EstadoInscripcion.enlistado) ? null : _context.Anotados
                     .Count(p=> p.ClaseRealId == a.ClaseRealId
-                               && !p.Seniado
+                               && p.EstadoInscripcion == EstadoInscripcion.enlistado
                                && !p.Cancelado
                                && p.Posicion >= _context.ClaseReales
                                    .Where(c=> c.Id == a.ClaseRealId)
@@ -375,22 +322,36 @@ public class TurnoRepo
             .ToArrayAsync();
     }
     
-    // Utilizado originalmente para GetProximosTurnos pero reemplazado por una consulta extensa debido a incompatibilidades. 
+    // Utilizado originalmente para GetProximosTurnos pero reemplazado por una consulta extensa debido a incompatibilidades.
+    // Se utiliza para mandar el email
     public async Task<int?> GetPosicionAbsolutaEspera(int idClaseReal, int idUsuario)
     {
-        int? posUsuario = await _context.Anotados.Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Seniado && !a.Cancelado)
+        int? posUsuario = await _context.Anotados.Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && a.EstadoInscripcion == EstadoInscripcion.enlistado && !a.Cancelado)
             .Select(a => a.Posicion).FirstOrDefaultAsync();
 
         if (posUsuario == null)
             return null;
         
         int posAct = await _claseRepo.GetPosicionSiguiente(idClaseReal);
-        return await _context.Anotados.CountAsync(a=> a.ClaseRealId == idClaseReal && !a.Seniado && !a.Cancelado && a.Posicion >= posAct && a.Posicion <= posUsuario);
+        return await _context.Anotados.CountAsync(a=> a.ClaseRealId == idClaseReal && a.EstadoInscripcion == EstadoInscripcion.enlistado && !a.Cancelado && a.Posicion >= posAct && a.Posicion <= posUsuario);
     }
 
-    public List<Anotado> TieneListadeespera(int id)
+    // Utilizado desde pagar completo y confirmar turno desde lista de espera normal
+    public async Task SetEstadoCompleto(int idClaseReal, int idUsuario)
     {
-        return _context.Anotados.Where(a => a.ClaseRealId == id && !a.Confirmado && !a.Cancelado).ToList();
+        await _context.Anotados
+            .Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Cancelado &&
+                        (a.EstadoInscripcion == EstadoInscripcion.comprando || a.EstadoInscripcion == EstadoInscripcion.enlistado))
+            .ExecuteUpdateAsync(s=> s
+                .SetProperty(a=> a.EstadoInscripcion, EstadoInscripcion.completo));
     }
     
+    // Utilizado unicamente si se compra la clase con cupon desde la lista de espera
+    public async Task SetEstadoCupon(int idClaseReal, int idUsuario)
+    {
+        await _context.Anotados
+            .Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Cancelado && a.EstadoInscripcion == EstadoInscripcion.enlistado)
+            .ExecuteUpdateAsync(s=> s
+                .SetProperty(a=> a.EstadoInscripcion, EstadoInscripcion.cupon));
+    }
 }

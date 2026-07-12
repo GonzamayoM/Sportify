@@ -35,44 +35,89 @@ public class TurnoController : ControllerBase
     [HttpPost("iniciarReservaMembresia")]
     public async Task<IActionResult> iniciarReservaMembresia([FromBody] int[] idClasesReales, [FromBody] DateTime fechaClaseInicial)
     {
-        var user = await _userManager.GetUserAsync(User);        
-        if (user == null)
-        {
-            return Unauthorized();
-        }
-
-        int semana = 1; // 1 = semana de la clase ; 2 = semana siguiente pues la primera esta ocupada
-        // chequeo que todas las clases de la semana actual tengan cupo 
-        if (await _claseRepo.isSemanaActualOcupada(idClasesReales, fechaClaseInicial, user.Id))
-        {
-            // si no, cheque que la semana siguiente hay cupo
-            if (await _claseRepo.isSemanaSiguienteOcupada(idClasesReales, fechaClaseInicial, user.Id))
+        try{
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
             {
-                // si no, no se puede reservar la membresia
-                return BadRequest(new { message = "No es posible reservar la membresia debido a la falta de cupos" });   
-            }    
-            semana = 2;
+                return Unauthorized();
+            }
+            // llamo a ReservarTurno en TurnoRepo para todas las clases desde la semana a la que asistira hasta el fin de mes
+            foreach (var idClaseReal in idClasesReales)
+            {
+                _turnoRepo.ReservarCupoDuranteCompra(idClaseReal, user.Id);
+            }
+            return Ok();
         }
-        
-        // chequeo si el user tiene penalizacion 
-        if (await _acreditadosRepo.HasPenalizacion(user.Id))
+        catch (Exception e)
         {
-            // calculo precio para todo el mes
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
         }
-        else
-        {
-            // calculo precio desde la fecha de la clase inicial 
-        }
+    }
+    
+    [HttpGet("hasCuposMembresia")]
+    public async Task<IActionResult> hasCuposMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
 
-        // llamo a ReservarTurno en TurnoRepo para todas las clases desde la semana a la que asistira hasta el fin de mes
-        foreach (var idClaseReal in idClasesReales)
+            int semana = 1; // 1 = semana de la clase ; 2 = semana siguiente pues la primera esta ocupada
+            // chequeo que todas las clases de la semana actual tengan cupo 
+            if (await _claseRepo.isSemanaActualOcupada(idClasesReales, fechaClaseInicial))
+            {
+                // si no, cheque que la semana siguiente hay cupo
+                if (await _claseRepo.isSemanaSiguienteOcupada(idClasesReales, fechaClaseInicial))
+                {
+                    // si no, no se puede reservar la membresia
+                    return BadRequest(new { message = "No es posible reservar la membresia debido a la falta de cupos" });   
+                }    
+                semana = 2;
+            }
+            return Ok(semana);
+        }
+        catch (Exception e)
         {
-            
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpGet("getPrecioMembresia")]
+    public async Task<IActionResult> getPrecioMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            double precio;
+            // chequeo si el user tiene penalizacion 
+            if (await _acreditadosRepo.HasPenalizacion(user.Id))
+            {
+                // calculo precio para todo el mes
+                precio = await _claseRepo.calcularPrecioMesCompleto(idClasesReales, fechaClaseInicial);
+            }
+            else
+            {
+                // calculo precio desde la fecha de la clase inicial 
+                precio = await _claseRepo.calcularPrecioDesdeFechaInicial(idClasesReales, fechaClaseInicial);
+            }
+            return Ok(precio);
+        }catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
         }
     }
     
     [HttpPost("reservar/{idClaseReal}")]
-    public async Task<IActionResult> ReservarTurnoIndividual([FromRoute] int idClaseReal)
+    public async Task<IActionResult> ReservarCupoDuranteCompra([FromRoute] int idClaseReal)
     {
         try
         {
@@ -99,8 +144,12 @@ public class TurnoController : ControllerBase
             if (await _turnoRepo.IsUsuarioOcupado(idClaseReal, user.Id))
                 return BadRequest("Ya estas anotado en otra clase para la misma fecha!");
             
+            // Verifico que no tenga cupon
+            if (await _acreditadosRepo.HasUsuarioCupon(user.Id))
+                return BadRequest("Tienes un cupon para utilizar!");
+            
             // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
+            if (!await _turnoRepo.ReservarCupoDuranteCompra(idClaseReal, user.Id))
                 return BadRequest("La clase ya se encuentra llena");
             
             return Created();
@@ -112,7 +161,7 @@ public class TurnoController : ControllerBase
     }
     
     [HttpPost("reservar-cupon/{idClaseReal}")]
-    public async Task<IActionResult> ReservarTurnoConCupon([FromRoute] int idClaseReal)
+    public async Task<IActionResult> ComprarConCupon([FromRoute] int idClaseReal)
     {
         try
         {
@@ -139,14 +188,16 @@ public class TurnoController : ControllerBase
             if (!await _acreditadosRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("No tienes ningun cupon!");
             
+            // Verifico que si se utiliza el cupon para confirmaar la lista de espera entonces nada mas seteo el cupon
+            if (await _turnoRepo.IsNextUsuario(idClaseReal, user.Id))
+            {
+                await _turnoRepo.SetEstadoCupon(idClaseReal, user.Id);
+            }
             // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
+            else if (!await _turnoRepo.ReservarConCupon(idClaseReal, user.Id))
                 return BadRequest("La clase ya se encuentra llena");
-            
-            await _pagarSeniaRepo.SetClaseSeniada(idClaseReal, user.Id);
-            await _acreditadosRepo.RemoveCupon(user.Id);
 
-            await _emailService.MandarMensajeTurnoReservado(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
+            await _emailService.MandarMensajeTurnoReservadoConCupon(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
             
             return Created();
         }

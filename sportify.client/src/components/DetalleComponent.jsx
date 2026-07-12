@@ -71,8 +71,6 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
         await reservarTurno(clase.id);
     }
     
-    
-    
     // Funcion cuando se efectua el ingreso a la lista de espera
     const handleLista = async () => {
         try{
@@ -140,10 +138,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     async function pagarCupon() {
         try{
             await reservarTurnoCupon(claseId);
-
-            setTimeout(() => {
-                window.document.location.reload();
-            }, 2000)
+            window.document.location.reload();
         }
         catch(error){
             toast.error(error.response.data, {
@@ -202,7 +197,10 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                                     setEstasSeguro({
                                         advertencia: "¿Estas seguro de entrar a la lista de espera?",
                                         confirmar: "Si, entrar",
-                                        onConfirmar: (() => handleLista())
+                                        onConfirmar: (() => {
+                                            handleLista();
+                                            setEstasSeguro(false);
+                                        })
                                     })
                                 }>Entrar Lista De Espera</button>
                             )
@@ -234,7 +232,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                     open={isOpen}
                     onClose={() => setIsOpen(false)}
                     onPay={() => handleReservar()}
-                    monto={clase.precio/2}
+                    monto={operacion.current === 2 ? clase.precio/2 : clase.precio}
                     operacion={operacion.current}
                     selectedIds={clasesreales.length > 0 ? clasesreales : [clase.id]}
                     pagoTodo={1}

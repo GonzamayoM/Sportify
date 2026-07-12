@@ -1,10 +1,7 @@
 ﻿using System.Globalization;
 using Microsoft.EntityFrameworkCore;
-using Org.BouncyCastle.Asn1.Cms;
-using Org.BouncyCastle.Bcpg;
 using Sportify.Server.Context;
 using Sportify.Server.Dtos;
-using Sportify.Server.Enums;
 using Sportify.Server.Models;
 
 namespace Sportify.Server.Repositories;
@@ -19,6 +16,8 @@ public class ClaseRepo
         this._context = context;
     }
     
+    // angel
+    
     public async Task<bool> isProfesorAsignado(int userId, int claseId)
     {
         return await _context.ClaseReales.AnyAsync(cr => cr.Id == claseId && cr.UsuarioId == userId );
@@ -27,7 +26,7 @@ public class ClaseRepo
     
     public async Task<bool> isUsuarioAbonado(int userId, int claseId)
     {
-        return await _context.ClaseHistorial.AnyAsync(ch => ch.ClaseRealId == claseId && ch.UsuarioId == userId && ch.Pagada);
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == claseId && a.UsuarioId == userId && a.EstadoInscripcion == Enums.EstadoInscripcion.completo);
 
     }
 
@@ -44,25 +43,24 @@ public class ClaseRepo
         _context.SaveChanges();
     }
 
+    // gonza
 
- //   public async Task<List<ClaseCronogramaDTO>> GetClaseCronogramas(String? actividad, bool semanal, bool soloDisponibles)
     public async Task<ClaseCronogramaDTO[][]> GetClaseCronogramas(String? actividad, bool soloDisponibles)
     {
-        DateTime limite = DateTime.Today.AddHours(167);
+        DateTime limite = DateTime.Now.AddHours(167);
         var cult = CultureInfo.GetCultureInfo("es-ES");
         
         var query = _context.ClaseReales
             .Where(real => !real.Cancelado && real.Fecha > DateTime.Now && real.Fecha <= limite)
-            /*.Where(real => !real.Cancelado && (real.Fecha.DayOfYear - DateTime.Now.DayOfYear) > 0 && (real.Fecha.DayOfYear - DateTime.Now.DayOfYear) <= 7)*/
             .AsQueryable();
         
-        if (actividad != null && actividad.Length != 0)
+        if (!String.IsNullOrEmpty(actividad))
             query = query.Where(c=> c.NombreActividad == actividad)
-                .AsQueryable();;
+                .AsQueryable();
         
         if (soloDisponibles)
             query = query.Where(c => c.Inscriptos < c.Cupo)
-                .AsQueryable();;
+                .AsQueryable();
 
         query = query
                 .OrderBy(c=> c.Fecha)
@@ -139,7 +137,10 @@ public class ClaseRepo
         return await _context.ClaseReales.FindAsync(idClaseReal);
     }
     
-    
+    public async Task<double> GetPrecio(int idClaseReal)
+    {
+        return await _context.ClaseReales.Where(c => c.Id == idClaseReal).Select(c => c.Precio).FirstOrDefaultAsync();
+    }
     
     // el hdp de emilio
     
@@ -219,7 +220,6 @@ public class ClaseRepo
     
     public ClaseReal ObtenerClaseRealPorId(int id)
     {
-        
         return _context.ClaseReales.FirstOrDefault(c => c.Id == id && !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0);
      }
     
@@ -315,5 +315,7 @@ public class ClaseRepo
     {
         return _context.ClaseCronogramas.Where(c => c.Eliminado).ToList();
     }
+    
+    
 
 }

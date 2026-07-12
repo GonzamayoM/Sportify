@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Context;
+using Sportify.Server.Enums;
 using Sportify.Server.Models;
 
 
@@ -46,13 +47,16 @@ public class PagarSeniaRepo
         return await _context.Acreditaciones.AnyAsync(a => a.UsuarioId == userId && a.Penalizaciones >= 3);
     }
     // cuando pagar seña retornta success, se debe marcar el recargo como true y eliminar las 3 penalizaciones
-    public async Task marcarRecargo(int userId)
+    // Utilizaado tambien para pagar clase completo
+    public async Task marcarRecargo(int userId, int idClaseReal)
     {
-        var anotado = _context.Anotados.FirstOrDefault(a => a.UsuarioId == userId);
-        anotado.Recargo = true;
-        _context.SaveChanges();
+        await _context.Anotados
+                .Where(a => a.UsuarioId == userId && a.ClaseRealId == idClaseReal && !a.Cancelado && a.EstadoInscripcion == EstadoInscripcion.comprando)
+                .ExecuteUpdateAsync(s=> s
+                    .SetProperty(a=> a.Recargo, true));
     }
     // cuando pagar seña retornta success, se debe marcar el recargo como true y eliminar las 3 penalizaciones
+    // Utilizaado tambien para pagar clase completo
     public async Task reducirPenalizaciones(int userId)
     {
         var acreditado = _context.Acreditaciones.FirstOrDefault(a => a.UsuarioId == userId);
@@ -70,22 +74,15 @@ public class PagarSeniaRepo
 
         var clases = await _context.Anotados
             .Where(a => clasesRealIds.Contains(a.ClaseRealId) && 
-                                               a.Seniado == false && 
+                                               a.EstadoInscripcion == EstadoInscripcion.comprando  && 
                                                a.UsuarioId == userId && 
                                                a.Cancelado == false)
             .ToListAsync();
 
         foreach(var c in clases)
-            c.Seniado = true;
+            c.EstadoInscripcion = EstadoInscripcion.seniado;
 
         return await _context.SaveChangesAsync();
-    }
-
-    public async Task SetClaseSeniada(int idClaseReal, int idUsuario)
-    {
-        await this._context.Anotados
-            .Where(a => a.UsuarioId == idUsuario && a.ClaseRealId == idClaseReal && !a.Cancelado && !a.Seniado)
-            .ExecuteUpdateAsync(s => s.SetProperty(a => a.Seniado, true));
     }
     
     // usado para ver si el usuario ya pago antes de hacer el onFail
@@ -94,7 +91,7 @@ public class PagarSeniaRepo
     {
         return await _context.Anotados.AnyAsync(a => clasesRealIds.Contains(a.ClaseRealId) &&
                                                      a.UsuarioId == idUsuario && 
-                                                     a.Seniado == true);
+                                                     a.EstadoInscripcion == EstadoInscripcion.seniado);
     }
 
     public async Task<int> onPagoSeniaFail(List<int> clasesRealIds, int userId)
@@ -104,7 +101,7 @@ public class PagarSeniaRepo
             return 0;
         }
         await _context.Anotados
-            .Where(a => clasesRealIds.Contains(a.ClaseRealId) && a.UsuarioId == userId && !a.Seniado)
+            .Where(a => clasesRealIds.Contains(a.ClaseRealId) && a.UsuarioId == userId && a.EstadoInscripcion == EstadoInscripcion.comprando && !a.Cancelado)
             .ExecuteDeleteAsync();
 
         var clases = await _context.ClaseReales

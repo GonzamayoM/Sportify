@@ -26,7 +26,7 @@ public class PagarRestoHelperController : ControllerBase
     }
     
     // cuando el pago del resto se realize correctamente, se ejecuta este metodo
-    // basicamente setea todos los bools "Pagada" en true
+    // basicamente setea todos los enums de EstadoInscripcion en completo
     [HttpPost("success")]
     public async Task<IActionResult> OnSuccess([FromBody] List<int> claseRealIds)
     {

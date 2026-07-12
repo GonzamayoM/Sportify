@@ -9,6 +9,8 @@ export  const Registrar = (datosToSend) => {
     });
 }
 
+/* SESION */
+
 export const LoginUser = (datosLogin) => {
     return api.post('auth/login-user', datosLogin);
 }
@@ -23,6 +25,10 @@ export const CrearProfesor = async (datosProfe) => {
     });
     return response.data;
 }
+
+
+/* TURNOS Y CRONOGRAMA */
+
 
 // Obtener el cronograma
 export const getCronograma = (params) => api.get('/Clase/cronograma', {params});
@@ -39,10 +45,15 @@ export const tieneCupon = () => api.get('/PagarSeniaHelper/cupon')
 // Reservar turno con cupon
 export const reservarTurnoCupon = (idClaseReal) => api.post(`/turno/reservar-cupon/${idClaseReal}`);
 
+// Cancelar turno
 export const cancelarTurno = (idClaseReal) => api.delete(`/turno/cancelar/${idClaseReal}`);
 
 // Confirmr turno
 export const confirmarTurno = (idClaseReal) => api.put(`/turno/confirmar/${idClaseReal}`);
+
+
+
+
 
 // 1. OBTENER PROFESORES
 export const getProfesores = async () => {
@@ -129,6 +140,10 @@ export const getClasesReales = async (id) => {
     return response.data;
 }
 
+export const hasCuposMembresia = (params) => api.get("/Turno/hasCuposMembresia", {params});
+export const getPrecioMembresia = (params) => api.get("/Turno/getPrecioMembresia", {params});
+
+
 export const getClasesRealesMesAct = (params) => api.get("/Clase/clasesRealesMesAct", {params});
 // Funcionalidades para perfil del profe
 export const getPerfilProfe = () => api.get("/api/user/perfil");
@@ -164,6 +179,10 @@ export const putEditarPlanilla = (planilla) => {
     });
 };
 
+
+/* PAGOS */
+
+
 // Controller : PagarResto
 export const getCantClasesAPagar = () =>
 	api.get("/PagarResto/CantidadClases");
@@ -189,7 +208,19 @@ export const getRestoPaymentStatus = (preferenceId) =>
 export const onSuccessSenia = (claseRealIds) => api.post("/PagarSeniaHelper/success", claseRealIds);
 export const onFailSeniaNormal = (claseRealIds) => api.post("/PagarSeniaHelper/failNormal", claseRealIds);
 export const getPrecioAPagarSenia = (params) => api.get("/PagarSeniaHelper/precio", {params});
+
 export const getHasCupon = () => api.get("/PagarSeniaHelper/tieneCupon");
+
+export const onSuccessCompleto = (idClaseReal) => api.post("/PagarCompleto/PagarCompletoExito", idClaseReal);
+
+export const onFailCompleto = (idClaseReal) => api.post("/PagarCompleto/PagarCompletoFalla", idClaseReal);
+
+export const onSuccessLista = (idClaseReal) => api.post("/PagarCompleto/ConfirmarEsperaExito", idClaseReal);
+
+export const getPrecioAPagarCompleto = (idClaseReal) => api.get(`/PagarCompleto/GetPrecio/${idClaseReal}`);
+
+
+
 
 // Controller: MercadoPago
 export const createMercadoPagoPreference = (payload) =>
@@ -198,6 +229,7 @@ export const createMercadoPagoPreference = (payload) =>
 // Controller: PagarConTarjeta
 export const realizarPago = (datosTarjeta) => api.post("/PagarConTarjeta/pagar", datosTarjeta);
 export const descontarMonto = (datosTarjeta) => api.post("/PagarConTarjeta/descontarMonto", datosTarjeta);
+
 
 // Controller: QrController
 export const validateQrGeneration = (params) => api.get("/Qr/validateQr", {params});
