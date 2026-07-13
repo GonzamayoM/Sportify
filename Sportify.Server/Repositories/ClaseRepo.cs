@@ -215,11 +215,7 @@ public class ClaseRepo
             clase.NombreActividad = claseReal.NombreActividad;
             clase.Descripcion = claseReal.Descripcion;
             clase.Precio = claseReal.Precio;
-<<<<<<< Updated upstream
             clase.Inscriptos = claseReal.Inscriptos;
-=======
-            clase.Fecha = claseReal.Fecha;
->>>>>>> Stashed changes
             clase.Cupo = claseReal.Cupo;
             _context.SaveChanges();
         }
