@@ -174,6 +174,9 @@ export const putEditarPlanilla = (planilla) => {
     });
 };
 
+// Obtener el nombre y apellido para la nav bar
+export const getNombre = () => api.get("/api/user/nombre");
+
 
 /* PAGOS */
 

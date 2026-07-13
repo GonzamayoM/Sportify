@@ -392,5 +392,21 @@ namespace Sportify.server.controllers
                 return StatusCode(500, new { mensaje = e.Message });
             }
         }
+
+        [HttpGet("nombre")]
+        public async Task<IActionResult> GetNombre()
+        {
+            try
+            {
+                Usuario usuario = await _userManager.GetUserAsync(User);
+                
+                return usuario == null ? Ok() : Ok(new { nombre = usuario.Nombre , apellido = usuario.Apellido });
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+                return StatusCode(500, e.Message);
+            }
+        }
     }
 }
