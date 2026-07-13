@@ -17,16 +17,16 @@ public class PagarCompletoController : ControllerBase
     private readonly UserManager<Usuario> _userManager;
     private readonly PagarSeniaRepo _pagarSeniaRepo;
     private readonly TurnoRepo _turnoRepo;
-    private readonly EmailService _emailService;
+    private readonly PagarCompletoService _pagarCompletoService;
 
-    public PagarCompletoController(ClaseRepo claseRepo, AcreditadosRepo acreditadosRepo, UserManager<Usuario> userManager, PagarSeniaRepo pagarSeniaRepo, TurnoRepo turnoRepo, EmailService emailService)
+    public PagarCompletoController(ClaseRepo claseRepo, AcreditadosRepo acreditadosRepo, UserManager<Usuario> userManager, PagarSeniaRepo pagarSeniaRepo, TurnoRepo turnoRepo, PagarCompletoService pagarCompletoService)
     {
         _claseRepo = claseRepo;
+        _pagarCompletoService = pagarCompletoService;
         _acreditadosRepo = acreditadosRepo;
         _userManager = userManager;
         _pagarSeniaRepo = pagarSeniaRepo;
         _turnoRepo = turnoRepo;
-        _emailService = emailService;
     }
     
     [HttpPost("PagarCompletoExito")]
@@ -47,25 +47,8 @@ public class PagarCompletoController : ControllerBase
             // Verifico que no tenga cupon
             if (await _acreditadosRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("Tienes un cupon para utilizar!");
-            
-            // Se deberia de hacer en una transaccion, pero meh:
-            
-            // Si tiene recargo, se baja las penalizaciones y se pone el boolean de recargo en true
-            if (await _pagarSeniaRepo.GetRecargo(user.Id))
-            {
-                
-                // En realidad, si tiene un recargo esto deberiaa ser tambien algo concurrente ya que si
-                // compra dos clases al mismo tiempo, se le aplica el recargo a las dos, pero a 
-                // estas alturas no importa
-                await _pagarSeniaRepo.marcarRecargo(user.Id, idClaseReal);
-                await _pagarSeniaRepo.reducirPenalizaciones(user.Id);
-            }
-            
-            // Se cambia estado de comprando a completo
-            await _turnoRepo.SetEstadoCompleto(idClaseReal, user.Id);
-            
-            await _emailService.MandarMensajeTurnoReservadoCompleto(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
-            
+
+            _pagarCompletoService.OnSucces(idClaseReal, user);
             
             return Ok();
         }
@@ -80,7 +63,6 @@ public class PagarCompletoController : ControllerBase
     {
         try
         {
-            Console.WriteLine("EJECUTANDO PAGAR COMPLETO FALLA");
             await _pagarSeniaRepo.onPagoSeniaFail([idClaseReal], (await _userManager.GetUserAsync(User)).Id);
             return Ok();
         }
@@ -113,24 +95,7 @@ public class PagarCompletoController : ControllerBase
             if (await _acreditadosRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("Tienes un cupon para utilizar!");
             
-            // Se deberia de hacer en una transaccion, pero meh:
-            
-            // Si tiene recargo, se baja las penalizaciones y se pone el boolean de recargo en true
-            if (await _pagarSeniaRepo.GetRecargo(user.Id))
-            {
-                
-                // En realidad, si tiene un recargo esto deberiaa ser tambien algo concurrente ya que si
-                // compra dos clases al mismo tiempo, se le aplica el recargo a las dos, pero a 
-                // estas alturas no importa
-                await _pagarSeniaRepo.marcarRecargo(user.Id, idClaseReal);
-                await _pagarSeniaRepo.reducirPenalizaciones(user.Id);
-            }
-            
-            // Se cambia estado de comprando a completo
-            await _turnoRepo.SetEstadoCompleto(idClaseReal, user.Id);
-            
-            await _emailService.MandarMensajeTurnoReservadoCompleto(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
-            
+            _pagarCompletoService.OnSucces(idClaseReal, user);
             
             return Ok();
         }

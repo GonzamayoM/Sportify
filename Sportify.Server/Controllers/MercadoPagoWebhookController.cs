@@ -15,17 +15,20 @@ public class MercadoPagoWebhookController : ControllerBase
     private readonly IConfiguration _configuration;
     private readonly PagarRestoPaymentService _pagarRestoPaymentService;
     private readonly UserManager<Usuario> _userManager;
+    private readonly PagarCompletoService _pagarCompletoService;
 
     public MercadoPagoWebhookController(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         PagarRestoPaymentService pagarRestoPaymentService,
-        UserManager<Usuario> userManager)
+        UserManager<Usuario> userManager,
+        PagarCompletoService pagarCompletoService)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _pagarRestoPaymentService = pagarRestoPaymentService;
         _userManager = userManager;
+        _pagarCompletoService = pagarCompletoService;
     }
 
     [HttpPost]
@@ -204,16 +207,25 @@ public class MercadoPagoWebhookController : ControllerBase
             }
 
             // Si la operación es "pagar resto" (1) ejecuta la lógica de marcar clases pagadas.
-            if (operation == 1)
+            switch (operation)
             {
-                await _pagarRestoPaymentService.OnSuccessAsync(clasesRealIds);
+                case 1: {
+                    await _pagarRestoPaymentService.OnSuccessAsync(clasesRealIds);
+                    break;
+                }
+                case 2: {
+                    Console.WriteLine("Entro a op 2");
+                    await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds, user);
+                    Console.WriteLine("paso payment de op 2");
+                    break;
+                }
+                case 3:
+                case 4: {
+                    _pagarCompletoService.OnSucces(clasesRealIds[0], user);
+                    break;
+                }
             }
-            else if (operation == 2)
-            {
-                Console.WriteLine("Entro a op 2");
-                await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds, user);
-                Console.WriteLine("paso payment de op 2");
-            }
+
 
             return Ok();
         }
@@ -232,7 +244,7 @@ public class MercadoPagoWebhookController : ControllerBase
             {
                 await _pagarRestoPaymentService.OnFailAsync();
             }
-            else if (operation == 2 && clasesRealIds.Count > 0)
+            else if ((operation == 2 || operation == 3) && clasesRealIds.Count > 0)
             {
                 await _pagarRestoPaymentService.OnFailSeniaAsync(clasesRealIds, user.Id);
             }
