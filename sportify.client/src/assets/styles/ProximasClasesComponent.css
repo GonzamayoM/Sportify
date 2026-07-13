@@ -131,6 +131,7 @@
     display: flex;
     align-items: start;
     flex-direction: column;
+    width: 7.4rem;
 }
 
 .proximas-item-info h3{
@@ -139,8 +140,10 @@
 
 .proximas-item-boton-container{
     display: flex;
-    justify-content: space-between;
+    justify-content: right;
     align-items: center;
+    flex-grow: 0;
+    width: 3.2rem;
     
 }
 
@@ -148,6 +151,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 5rem;
 }
 
 .proximas-posicion-container{
@@ -178,10 +182,18 @@
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+.proximas-boton:enabled{
     cursor: pointer;
 }
 
-.proximas-boton:hover{
+.proximas-boton:disabled{
+    cursor: not-allowed;
+    filter: brightness(50%);
+}
+
+.proximas-boton:enabled:hover{
     transform: scale(1.4);
 }
 

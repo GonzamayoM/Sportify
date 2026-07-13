@@ -2,12 +2,13 @@
 
 public record ProximaClaseDto(
     String NombreActividad,
-    String dia,
-    String hora,
-    bool seniado,
+    String Dia,
+    String Hora,
+    bool Seniado,
     int? Posicion,
     int IdAnotado,
-    bool siguiente,
+    bool Siguiente,
     int IdClaseReal,
-    double precio
+    double Precio,
+    bool OffCancelar
 );

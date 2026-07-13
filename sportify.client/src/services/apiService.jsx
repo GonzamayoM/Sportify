@@ -51,7 +51,8 @@ export const cancelarTurno = (idClaseReal) => api.delete(`/turno/cancelar/${idCl
 // Confirmr turno
 export const confirmarTurno = (idClaseReal) => api.put(`/turno/confirmar/${idClaseReal}`);
 
-
+// Obtener consecuencia de cancelar turno
+export const getConsecuencia = (idClaseReal) => api.get(`/turno/cancelar/${idClaseReal}`)
 
 
 

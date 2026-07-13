@@ -121,7 +121,7 @@ public class TurnoRepo
             
             // Si cancela > 48 horas y la clase que cancela pertenece a una membresia vigente del usuario
             // se le otorga un cupon. Si cancela <= 48 se le da una penalizacion.
-            if ((turno.Clase.Fecha - DateTime.Now).Days > 2) {
+            if ( ! await _claseRepo.IsWithin48Hours(idClaseReal)) {
                 
                 if (await _acreditadosRepo.HaveMembresiaVigente(user.Id, turno.Clase.ClaseCronogramaId))
                     await _acreditadosRepo.AddCupon(user.Id);
@@ -299,11 +299,15 @@ public class TurnoRepo
         var cult = CultureInfo.GetCultureInfo("es-ES");
         
         return await _context.Anotados
-            .Where(a => a.UsuarioId == idUsuario && a.Clase!.Fecha > DateTime.Now && !a.Cancelado)
+            .Where(a => a.UsuarioId == idUsuario &&
+                        a.Clase!.Fecha > DateTime.Now &&
+                        !a.Cancelado &&
+                        a.EstadoInscripcion != EstadoInscripcion.comprando &&
+                        a.EstadoInscripcion != EstadoInscripcion.reservado)
             .OrderBy(a => a.Clase!.Fecha)
             .Select(a  => new ProximaClaseDto(a.Clase!.NombreActividad,
                 a.Clase!.Fecha.ToString("ddd d MMM", cult),
-                a.Clase!.Fecha.ToString("t", cult), a.EstadoInscripcion >= EstadoInscripcion.reservado,
+                a.Clase!.Fecha.ToString("t", cult), a.EstadoInscripcion == EstadoInscripcion.seniado,
                 !(a.EstadoInscripcion == EstadoInscripcion.enlistado) ? null : _context.Anotados
                     .Count(p=> p.ClaseRealId == a.ClaseRealId
                                && p.EstadoInscripcion == EstadoInscripcion.enlistado
@@ -318,7 +322,8 @@ public class TurnoRepo
                 , a.Id,
                 _context.ClaseReales.Any(c => c.Id == a.ClaseRealId && c.SigListaPos == a.Posicion),
                 a.Clase.Id,
-                a.Clase.Precio))
+                a.Clase.Precio,
+                a.Clase.Fecha > DateTime.Now.AddHours(167)))
             .ToArrayAsync();
     }
     
