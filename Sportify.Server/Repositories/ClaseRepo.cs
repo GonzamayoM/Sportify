@@ -235,6 +235,7 @@ public class ClaseRepo
             clase.Descripcion = claseReal.Descripcion;
             clase.Precio = claseReal.Precio;
             clase.Inscriptos = claseReal.Inscriptos;
+            clase.Fecha = claseReal.Fecha;
             clase.Cupo = claseReal.Cupo;
             _context.SaveChanges();
         }

@@ -241,3 +241,7 @@ export const getQrImage = (url) => api.get("/Qr/generar", {
     params: { url },
     responseType: "blob",
 });
+
+
+// Controller: Resenia
+export const crearResenia = (reseniaData) => api.post("/Resenia/resenia", reseniaData);

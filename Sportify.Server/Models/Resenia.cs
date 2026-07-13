@@ -4,7 +4,6 @@ namespace Sportify.Server.Models;
 
 public class Resenia
 {
-
     public int Id { get; set; }
     public int UsuarioId { get; set; }
 

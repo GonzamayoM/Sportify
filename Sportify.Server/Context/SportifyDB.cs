@@ -34,6 +34,11 @@ public class SportifyDB : IdentityDbContext<Usuario, IdentityRole<int>, int>
         builder.Entity<IdentityUserLogin<int>>().ToTable("UsuariosLogins");
         builder.Entity<IdentityUserToken<int>>().ToTable("UsuariosTokens");
         builder.Entity<IdentityRoleClaim<int>>().ToTable("RolesClaims");
+
+        // Respaldo en la db para que un mismo usuario no pueda reseniar más de una vez la misma clase cronograma.
+        builder.Entity<Resenia>()
+            .HasIndex(r => new { r.UsuarioId, r.IdClaseCronograma }) // Esta combinación de columnas (el usuario y la claseCronograma)
+            .IsUnique(); // Es una combinación que no se puede repetir
     }      
 
 
