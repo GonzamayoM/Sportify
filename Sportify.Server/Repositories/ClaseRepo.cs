@@ -267,12 +267,20 @@ public class ClaseRepo
                                            
     }
     
-    public List<ClaseReal> getClasesRealesMesActual(int id, DateTime fechaClaseInicial)
+    public List<ClaseReal> getClasesRealesMesActual(int cronoId, DateTime fechaClaseInicial)
     {
-        return _context.ClaseReales.Where( c => c.ClaseCronogramaId == id && 
+        return _context.ClaseReales.Where( c => c.ClaseCronogramaId == cronoId && 
                                            !c.Cancelado && 
                                            c.Fecha.Month == fechaClaseInicial.Month).ToList(); 
                                            
+    }
+
+    public List<ClaseReal> GetClasesRealesReservadas(int cronoId, int userId, DateTime vencimiento)
+    {
+        return _context.Anotados.Where(a=>a.Clase.ClaseCronogramaId == cronoId &&
+                                    a.UsuarioId == userId && 
+                                    a.EstadoInscripcion == Enums.EstadoInscripcion.reservado &&
+                                    a.Clase.Fecha.Month == vencimiento.Month).Select(a=>a.Clase).ToList();
     }
 
     public async Task<bool> isSemanaActualOcupada(int[] idsClaseReal, DateTime fechaClaseInicial)
@@ -305,13 +313,29 @@ public class ClaseRepo
                                     .Select(cr=>cr.Precio)
                                     .Sum();
     } 
+
+    public async Task<double> calcularPrecioMesCompletoRenovacion(int[] idsClaseReal)
+    {
+        return _context.ClaseReales.Where(cr=>idsClaseReal.Contains(cr.Id) && !cr.Cancelado)
+                                    .Select(cr=>cr.Precio)
+                                    .Sum();
+    } 
+    public async Task<double> calcularPrecioDesdeFechaActualRenovacion(int[] idsClaseReal)
+    {
+        return _context.ClaseReales.Where(cr=>idsClaseReal.Contains(cr.Id) &&
+                                          cr.Fecha >= DateTime.Today &&
+                                          !cr.Cancelado)
+                                    .Select(cr=>cr.Precio)
+                                    .Sum();
+    } 
+
     // obtiene la id de la claseCronograma correspondiente a la claseReal recivida
     public async Task<int> getIdClaseCronograma(int claseRealId)
     {
         return await _context.ClaseReales.Where(cr => cr.Id == claseRealId).Select(cr => cr.ClaseCronogramaId).FirstOrDefaultAsync();        
     }
 
-    
+
 
     public List<ClaseReal> getClasesOrdenadas(int id)
     {

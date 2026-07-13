@@ -20,6 +20,45 @@ public class TurnoRepo
         _acreditadosRepo = acreditadosRepo;
     }
 
+    // metodo que para nada fue descaradamente copiado del metodo ReservarCupoDuranteCompra
+    public async Task reservarClasesMembresia(int userId, int idClaseReal)
+    {
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            await _context.Database.ExecuteSqlRawAsync(
+                "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
+                idClaseReal);
+            // mantengo el chequeo de cupos pero igual DEBERIA ser IMPOSIBLE que no haya cupos al momento de reservar
+            int exito = await _context.ClaseReales
+                .Where(c => c.Id == idClaseReal && c.Inscriptos < c.Cupo)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Inscriptos, c => c.Inscriptos + 1));
+
+            if (exito == 0)
+            {
+                await transaction.CommitAsync();
+                return;
+            }
+
+            _context.Anotados.Add(new Anotado
+            {
+                EstadoInscripcion = EstadoInscripcion.reservado,
+                UsuarioId = userId,
+                ClaseRealId = idClaseReal
+            });
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return;
+        }
+        catch (Exception e)
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
     // Reserva el cupo de la clase, si es que hay, y añade la fila en anotados en estado "comprando".
     // Utilizado unicamente por la compra de seña/completo de clase.
     public async Task<bool> ReservarCupoDuranteCompra(int idClaseReal, int idUsuario)

@@ -480,7 +480,31 @@ public class ClaseController : ControllerBase
             return BadRequest(new {message="No se pudieron cargar las clases"});
         }
     } 
-     [HttpGet("getAnotados")]
+
+    // logica para renovar membresia, tendria que haber hecho un membresiaConttroller lpm
+    public async Task<ActionResult<List<ClaseReal>>> getClasesRealesRenovar([FromQuery] int idClaseCrono)
+    {
+        try {
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            return Ok(
+                _claseRepo.GetClasesRealesReservadas(
+                    idClaseCrono, 
+                    user.Id, 
+                    await _anotadosRepo.getVencimientoMembresia(user.Id, idClaseCrono)
+                )
+            );                                                                          
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {message="No se pudieron cargar las clases"});
+        }
+    } 
+
     public ActionResult<List<int>> getAnotados([FromQuery] int id)
     {
         List<ClaseReal> clases= _claseRepo.getClasesReales(id);

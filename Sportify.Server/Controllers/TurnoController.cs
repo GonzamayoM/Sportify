@@ -119,6 +119,35 @@ public class TurnoController : ControllerBase
             return StatusCode(500, new { message = e.Message });
         }
     }
+    [HttpGet("getPrecioMembresiaRenovada")]
+    public async Task<IActionResult> getPrecioMembresiaRenovada([FromQuery] int[] idClasesReales)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            double precio;
+            // chequeo si el user tiene penalizacion 
+            if (await _acreditadosRepo.HasPenalizacion(user.Id))
+            {
+                // calculo precio para todo el mes
+                precio = await _claseRepo.calcularPrecioMesCompletoRenovacion(idClasesReales);
+            }
+            else
+            {
+                // calculo precio desde la fecha actual 
+                precio = await _claseRepo.calcularPrecioDesdeFechaActualRenovacion(idClasesReales);
+            }
+            return Ok(precio);
+        }catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
 
     [HttpPost("failMembresia")]
     public async Task<IActionResult> OnFailMembresia([FromBody] int[] idClasesReales)
@@ -159,6 +188,9 @@ public class TurnoController : ControllerBase
             _membresiaService.crearMembresia(idClasesReales, fechaClaseInicial, user.Id);
 
             // aca va lo de reservar el siguiente mes
+            if (! await _membresiaService.reservarMesSiguiente(user.Id, idClasesReales[0])){
+                return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+            }
 
             return Ok();
         }catch(Exception e)
@@ -166,6 +198,33 @@ public class TurnoController : ControllerBase
             return StatusCode(500, new { message = e.Message });
         }
     }
+
+    // logica para renovar membresia, tendria que haber hecho un membresiaConttroller lpm
+    [HttpPost("successMembresiaRenovada")]
+    public async Task<IActionResult> OnSuccessMembresiaRenovada([FromBody] int[] idClasesReales)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            _membresiaService.renovarMembresia(idClasesReales, user.Id);
+
+            // aca va lo de reservar el siguiente mes
+            if (! await _membresiaService.reservarMesSiguiente(user.Id, idClasesReales[0])){
+                return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+            }
+
+            return Ok();
+        }catch(Exception e)
+        {
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+    ////
     
     [HttpPost("reservar/{idClaseReal}")]
     public async Task<IActionResult> ReservarCupoDuranteCompra([FromRoute] int idClaseReal)

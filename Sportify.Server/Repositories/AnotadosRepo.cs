@@ -79,7 +79,19 @@ public class AnotadosRepo
         await _context.SaveChangesAsync();
     }
 
-    
+    public async Task renovarMembresia(int userId, int cronoId)
+    {
+        Membresia m = _context.Membresias.FirstOrDefault(m=>m.ClaseCronogramaId == cronoId &&
+                                                            m.UsuarioId == userId);
+        m.Vencimiento = m.Vencimiento.AddMonths(1);
+        _context.SaveChanges();
+    }
+
+    public async Task<DateTime> getVencimientoMembresia(int userId, int cronoId)
+    {
+        return await _context.Membresias.Where(m=>m.ClaseCronogramaId == cronoId && m.UsuarioId == userId)
+                                    .Select(m=>m.Vencimiento).FirstOrDefaultAsync();
+    }
 
     public async Task marcarClasesComoCompletas(int[] idClasesReales, int userId)
     {
