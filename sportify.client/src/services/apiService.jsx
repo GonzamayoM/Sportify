@@ -139,6 +139,11 @@ export const getClasesReales = async (id) => {
     const response = await api.get('/clase/clasesReales', {params: { id }});
     return response.data;
 }
+export const getRealesProfesor = async () => {
+    const response = await api.get('/clase/realesProfesor');
+    return response.data;
+}
+
 
 // Funcionalidades para perfil del profe
 export const getPerfilProfe = () => api.get("/api/user/perfil");

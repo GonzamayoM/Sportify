@@ -7,6 +7,10 @@ using Sportify.Server.Services;
 using System.ComponentModel.DataAnnotations;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks.Dataflow;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
 
 namespace Sportify.Server.Controllers;
 
@@ -20,14 +24,16 @@ public class ClaseController : ControllerBase
     private readonly ClaseRepo _claseRepo;
     private readonly UsuarioRepo _usuariorepo;
     private readonly EmailService _email;
+    private readonly UserManager<Usuario> _userManager;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo)
+    public ClaseController( ClaseRepo claseRepo, UsuarioRepo usuariorepo,EmailService email,AnotadosRepo anotadosRepo,UserManager<Usuario> userManager)
     {
         _claseRepo = claseRepo;
         _usuariorepo= usuariorepo;
         _email= email;
         _anotadosRepo=anotadosRepo;
+        _userManager = userManager;
     }
 
     [Route("cronograma")]
@@ -56,6 +62,11 @@ public class ClaseController : ControllerBase
         if (claseincompatibles != null)
         {
             return BadRequest(new { mensaje = "El profesor ya tiene una clase asignada en ese horario" });
+        }
+        claseincompatibles= clases.FirstOrDefault(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora && c.NombreActividad == claseCronograma.NombreActividad);
+        if (claseincompatibles != null)
+        {
+            return BadRequest(new { mensaje = "Ya existe una clase de esa actividad en ese horario y dia" });
         }
         List<ClaseCronograma> clasescrono = _claseRepo.ClasesCronogramaActivas();
         clasescrono= clasescrono.Where(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora).ToList();
@@ -427,7 +438,25 @@ public class ClaseController : ControllerBase
     {
         try
         {
-            var clases= _claseRepo.ClasesRealesActivas();
+            List<ClaseReal> clases= _claseRepo.ClasesRealesActivas();
+            clases=clases.OrderBy(c => c.Fecha).ToList();
+            return Ok(clases);
+        }
+        catch(Exception e)
+        {
+            return BadRequest(new {message="error al conseguir las clases"});
+        }
+    }
+    [HttpGet("realesProfesor")]
+    public ActionResult<ClaseReal> getReales(int id)
+    {
+        try
+        {
+        var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+         int userId = int.Parse(userIdString);
+            List<ClaseReal> clases= _claseRepo.ClasesRealesActivasProfesor();
+            clases=clases.OrderBy(c => c.Fecha).ToList();
+            clases=clases.Where(c => c.UsuarioId == userId).ToList();
             return Ok(clases);
         }
         catch(Exception e)

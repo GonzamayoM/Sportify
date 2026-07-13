@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { getProfesores, getReales, cancelarClase } from '../services/apiService';
 import '../assets/styles/ListarClasesReales.css';
 import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
-import PopupComponent from "../components/PopUpGenerarQrComponent.jsx";
 
 export default function ListarClases() {
     const [clasesReales, setClasesReales] = useState([]);
@@ -109,14 +108,17 @@ const diasAMostrar = [diaFiltro];
 
                 {clasesReales.length === 0 ? (
                     <div className="mensaje-vacio">
-                        <h1>No hay clases cargadas en este momento </h1>
-                        <p>Vuelva a revisar más tarde.</p>
+                        <h1>No hay clases cargadas en este dia </h1>
                     </div>
                 ) : (
                     diasAMostrar.map((dia) => {
                         const clasesDelDia = clasesAgrupadas[dia];
 
-                        if (!clasesDelDia || clasesDelDia.length === 0) return null;
+                        if (!clasesDelDia || clasesDelDia.length === 0) return(
+                             <div className="mensaje-vacio">
+                        <h1>No hay clases cargadas en este dia </h1>
+                    </div>
+                        );
 
                         return (
                             <div key={dia} className="contenedor-dia">
@@ -137,7 +139,6 @@ const diasAMostrar = [diaFiltro];
                                                 <span className="precio">Precio: {clases.precio}</span>
                                                 <button className='boton-editar' onClick={() => navigate(`/editar-claseReal/${clases.id}`)}>EDITAR</button>
                                                 <button className='boton-eliminar' onClick={() => { setClaseABorrar(clases.id); setMostrarCartel(true); }}>CANCELAR CLASE </button>
-                                                <button className='boton-editar' onClick={() => {setIsOpen(true); setClaseIdSeleccionada(clases.id) }}>GENERAR QR </button>
                                             </div>
                                         </article>
                                     );
@@ -146,13 +147,6 @@ const diasAMostrar = [diaFiltro];
                         );
                     })
                 )}
-                <div>
-                    <PopupComponent 
-                        open={isOpen} 
-                        onClose={()=>setIsOpen(false)} 
-                        claseId={claseIdSeleccionada}>
-                    </PopupComponent>
-                </div>
             </section>
         </div>
     );
