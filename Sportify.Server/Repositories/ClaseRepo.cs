@@ -98,6 +98,11 @@ public class ClaseRepo
         return ! await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha > DateTime.Now);
     }
     
+    public async Task<bool> CanCancel(int idClaseReal)
+    {
+        return await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha <= DateTime.Now.AddHours(167));
+    }
+    
     public async Task<bool> IsClaseWeek(int idClaseReal)
     {
         return ! await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha < DateTime.Now.AddDays(7));
@@ -117,10 +122,24 @@ public class ClaseRepo
     {
         return await _context.ClaseReales.FindAsync(idClaseReal);
     }
+
+    public async Task<int> GetCronogramaId(int idClaseReal)
+    {
+        return await _context.ClaseReales
+            .Where(c => c.Id == idClaseReal)
+            .Select(c => c.ClaseCronogramaId)
+            .FirstOrDefaultAsync();
+    }
     
     public async Task<double> GetPrecio(int idClaseReal)
     {
         return await _context.ClaseReales.Where(c => c.Id == idClaseReal).Select(c => c.Precio).FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> IsWithin48Hours(int idClaseReal)
+    {
+        DateTime fecha = await _context.ClaseReales.Where(c => c.Id == idClaseReal).Select(c => c.Fecha).FirstOrDefaultAsync();
+        return (fecha - DateTime.Now).TotalHours <= 48;
     }
     
     // el hdp de emilio
@@ -215,7 +234,7 @@ public class ClaseRepo
             clase.NombreActividad = claseReal.NombreActividad;
             clase.Descripcion = claseReal.Descripcion;
             clase.Precio = claseReal.Precio;
-            clase.Fecha = claseReal.Fecha;
+            clase.Inscriptos = claseReal.Inscriptos;
             clase.Cupo = claseReal.Cupo;
             _context.SaveChanges();
         }

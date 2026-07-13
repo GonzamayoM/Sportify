@@ -31,50 +31,6 @@ public class TurnoController : ControllerBase
         _pagarSeniaRepo = pagarSeniaRepo;
         _acreditadosRepo = acreditadosRepo;
     }
-
-    // PARA EL PROXIMO SPRINT PQ SI NO ANGEL SE MATA
-    // Angel tiene que modificar su modulo para que pueda recibir dos arreglos o una forma de distingir las id
-    // de las clases que estan en reserva temporal, de las clases que estan en lista de espera
-    // Asi, en su metodo de confirmacion, ademas de poner las clases como señadas, les manda el email a los que esta
-    // en lista de espera. De lo contrario, si se cancela la operacion tiene que sacarlos de la lista de espera
-    
-    /*[HttpPost("reservar-membresia")]
-    public async Task<IActionResult> ReservarMembresia([FromBody] int[] idClasesReales)
-    {
-        foreach (var idClaseReal in idClasesReales)
-        {
-            
-            // Verifico que la id existe
-            if (await _claseRepo.NotExisteClase(idClaseReal))
-                continue;
-            
-            // Verifico que ya no haya ocurrido la clase
-            if (await _claseRepo.VencioClase(idClaseReal))
-                continue;
-            
-            Usuario user = await _userManager.GetUserAsync(User);
-            
-            // Verifico que no haya reservado antes
-            if (await _turnoRepo.IsUsuarioReservado(idClaseReal, user.Id))
-                continue;
-
-            // Verifico que este libre para esa fecha
-            if (await _turnoRepo.IsUsuarioOcupado(idClaseReal, user.Id))
-                continue;
-            
-            // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-            if (!await _turnoRepo.ReservarTurno(idClaseReal, user.Id))
-            {
-                
-                
-                // Mandamos el email
-                _emailService.MandarMensajeEnlistarse(user.Email, user.Nombre, user.Apellido, await _turnoRepo.GetPosicionAbsolutaEspera(idClaseReal, user.Id), await _claseRepo.GetClase(idClaseReal));
-            
-                return Created();
-                
-            }
-        }
-    }*/
     
     [HttpPost("reservar/{idClaseReal}")]
     public async Task<IActionResult> ReservarCupoDuranteCompra([FromRoute] int idClaseReal)
@@ -249,12 +205,6 @@ public class TurnoController : ControllerBase
         }
     }
     
-    // Cancelar turno consideraciones extras:
-    // Verficiar fecha para decidir si consigue benificio/recargo
-    // En una sola transaccion se tiene que: "eliminar" la reserva ya seniada del usuario
-    // y buscar el siguiente usuario en la lista de espera. Si no hay ninguno entonces se baja la cantidad de inscriptos
-    // transformandose en una reserva normal, y no en un enlistar. Si existe un usuario entonces se le pone como confirmado
-    // Y se le manda email. La lista de asistencias de las clases solo tendran aquellos usuarios que estaban confirmados y seniados
     [HttpDelete("cancelar/{idClaseReal}")]
     public async Task<IActionResult> CancelarTurno([FromRoute] int idClaseReal)
     {
@@ -267,6 +217,11 @@ public class TurnoController : ControllerBase
             // Verifico que ya no haya ocurrido la clase
             if (await _claseRepo.VencioClase(idClaseReal))
                 return BadRequest("Clase ya cerrada");
+            
+            // Verifico que este en los proximos 7 dias
+            if (!await _claseRepo.CanCancel(idClaseReal))
+                return BadRequest("Aun no puedes cancelar la clase!");
+            
             Usuario user = await _userManager.GetUserAsync(User);
             
             // Verifico que este anotado en la clase
@@ -292,44 +247,30 @@ public class TurnoController : ControllerBase
         }
     }
     
-    // super al pedo    
-    /*[HttpPut("confirmar/{idClaseReal}")]
-    public async Task<IActionResult> ConfirmarTurno([FromRoute] int idClaseReal)
-    {
-        try
+    [HttpGet("cancelar/{idClaseReal}")]
+    public async Task<IActionResult> GetConsecuencia([FromRoute] int idClaseReal){
+        
+        // Verifico que la id existe
+        if (await _claseRepo.NotExisteClase(idClaseReal))
+            return NotFound("No se encontro la clase");
+            
+        // Verifico que ya no haya ocurrido la clase
+        if (await _claseRepo.VencioClase(idClaseReal))
+            return BadRequest("Clase ya cerrada");
+        
+        Usuario user = await _userManager.GetUserAsync(User);
+            
+        if ( ! await _claseRepo.IsWithin48Hours(idClaseReal))
         {
-            // Verifico que la id existe
-            if (await _claseRepo.NotExisteClase(idClaseReal))
-                return NotFound("No se encontro la clase");
-            
-            // Verifico que ya no haya ocurrido la clase
-            if (await _claseRepo.VencioClase(idClaseReal))
-                return BadRequest("Clase ya cerrada");
-            
-            Usuario user = await _userManager.GetUserAsync(User);
-            
-            // Verifico que este en la lista de espera
-            if (! await _turnoRepo.IsUsuarioEnlistado(idClaseReal, user.Id))
-                return BadRequest("El usuario no se encuentra en la lista de espera");
 
-            // Verifico que sea el siguiente en la lista de espera
-            if (! await _turnoRepo.IsNextUsuario(idClaseReal, user.Id))
-                return BadRequest("No es el turno del usuario en la lista de espera");
-            
-            // Si hay cupo confirmo el turno. Si no hay cupo retorno error
-            if (! await  _turnoRepo.ConfirmarUsuario(idClaseReal, user.Id))
-                return BadRequest("No hay cupo suficiente en la clase") ;
-
-            _avanzarListaService.Cancel(idClaseReal, user.Id);
-            
-            return Ok();
-
+            if (await _acreditadosRepo.HaveMembresiaVigente(user.Id, await _claseRepo.GetCronogramaId(idClaseReal)))
+                return Ok("¡Recibiras un cupón!");
         }
-        catch (Exception e)
-        {
-            return StatusCode(500, e.Message);
-        }
-    }*/
+        else
+            return Ok("¡Recibiras una penalización!");
+
+        return Ok("");
+    }
     
     [HttpGet("proximos")]
     public async Task<IActionResult> GetProximos()

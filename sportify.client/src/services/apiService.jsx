@@ -51,7 +51,8 @@ export const cancelarTurno = (idClaseReal) => api.delete(`/turno/cancelar/${idCl
 // Confirmr turno
 export const confirmarTurno = (idClaseReal) => api.put(`/turno/confirmar/${idClaseReal}`);
 
-
+// Obtener consecuencia de cancelar turno
+export const getConsecuencia = (idClaseReal) => api.get(`/turno/cancelar/${idClaseReal}`)
 
 
 
@@ -178,6 +179,9 @@ export const putEditarPlanilla = (planilla) => {
         }
     });
 };
+
+// Obtener el nombre y apellido para la nav bar
+export const getNombre = () => api.get("/api/user/nombre");
 
 
 /* PAGOS */

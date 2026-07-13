@@ -1,13 +1,15 @@
-﻿import {useState, useEffect, useRef} from 'react';
+﻿import {useState, useRef} from 'react';
 import {toast, Zoom} from 'react-toastify';
 import "../assets/styles/ProximasClasesComponent.css"
 import "../assets/styles/CronogramaPage.css"
-import {cancelarTurno, salirLista, tieneCupon} from "../services/apiService.jsx";
+import {cancelarTurno, salirLista, tieneCupon, getConsecuencia} from "../services/apiService.jsx";
 import cancelar from "../assets/img/cancelar.svg";
 import confirmar from "../assets/img/confirmar-asistencia.svg";
 import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
+import {BsWallet2} from "react-icons/bs";
+import { useNavigate } from "react-router-dom";
 
 export default function ProximasClasesComponent({proximas, setProximas, anotados, setAnotados}) {
 
@@ -16,7 +18,7 @@ export default function ProximasClasesComponent({proximas, setProximas, anotados
     const [isOpen, setIsOpen] = useState(false);
     const claseId = useRef(-1);
     const precio = useRef(1000000);
-
+    const navigation = useNavigate();
     
     async function salirEsperar(idClaseReal){
         try{
@@ -41,8 +43,34 @@ export default function ProximasClasesComponent({proximas, setProximas, anotados
             }
         }
     }
+
+    async function handleCancelar(idClaseReal){
+        try {
+            let adv = await getConsecuencia(idClaseReal);
+            setEstasSeguro({
+                advertencia:"¿Estás seguro de que deseas cancelar el turno?\n"+adv.data,
+                confirmar:"Sí, cancelar",
+                onConfirmar: (() => handleConfirmarCancelar(idClaseReal))
+            })
+        }
+        catch(error){
+            if (!error.isCancel) {
+                toast.error(error.response.data, {
+                    position: "top-center",
+                    autoClose: 5000,
+                    hideProgressBar: false,
+                    closeOnClick: true,
+                    pauseOnHover: true,
+                    draggable: true,
+                    progress: undefined,
+                    theme: "colored",
+                    transition: Zoom,
+                });
+            }
+        }
+    }
     
-    async function handleCancelarBoton(idClaseReal){
+    async function handleConfirmarCancelar(idClaseReal){
         try {
             setEstasSeguro(false);
             await cancelarTurno(idClaseReal);
@@ -154,14 +182,14 @@ export default function ProximasClasesComponent({proximas, setProximas, anotados
                     <ol className={"proximas-lista"}>
                         {proximas.map((clase) => (
                             <li key={"proximas"+clase.idAnotado} className={"proximas-item"}>
-                                <div className={(!clase.seniado && "proximas-item-color-lista") + " proximas-item-color"}></div>
+                                <div className={((clase.seniado || clase.posicion != null) && "proximas-item-color-lista") + " proximas-item-color"}></div>
                                 <div className={"proximas-item-content"}>
                                     <div className={"proximas-item-info"}>
                                         <h3 className={"cronograma-actividad"}>{clase.nombreActividad}</h3>
                                         <span className={"cronograma-fecha"}>{clase.dia} | {clase.hora}hs</span>
                                     </div>
                                     {
-                                        !clase.seniado ? (
+                                        clase.posicion != null ? (
                                             <>
                                                 <div className={"proximas-enlistado-container"}>
                                                     <h3 className={"proximas-enlistado-titulo"}>EN LISTA</h3>
@@ -187,17 +215,28 @@ export default function ProximasClasesComponent({proximas, setProximas, anotados
                                                     </button>
                                                 </div>
                                             </>
-                                        ): (
-                                            <div className={"proximas-item-boton-container"}>
-                                               <button className={"proximas-boton"} onClick={() =>
-                                                    setEstasSeguro({
-                                                        advertencia:"¿Estás seguro de que deseas cancelar el turno?",
-                                                        confirmar:"Sí, cancelar",
-                                                        onConfirmar: (() => handleCancelarBoton(clase.idClaseReal))
-                                                    })}>
-                                                    <img className={"proximas-boton-img"} src={cancelar} alt="Boton para cancelar turno"/>
-                                                </button>
-                                            </div>
+                                        ) : (
+                                            clase.seniado ?
+                                                (<>
+                                                    <div className={"proximas-enlistado-container"}>
+                                                        <h3 className={"proximas-enlistado-titulo"}>SEÑADO</h3>
+                                                    </div>
+
+                                                    <div className={"proximas-item-boton-container"}>
+                                                            <button className={"proximas-boton"}
+                                                                    onClick={() => navigation("../PagarResto")}>
+                                                                    <BsWallet2 color={"#31b068"}/>
+                                                            </button>
+                                                            <button disabled={clase.offCancelar} className={"proximas-boton"} onClick={() => handleCancelar(clase.idClaseReal)}>
+                                                                <img className={"proximas-boton-img"} src={cancelar} alt="Boton para cancelar turno"/>
+                                                            </button>
+                                                    </div>
+                                                </>) :
+                                                <div className={"proximas-item-boton-container"}>
+                                                        <button disabled={clase.offCancelar} className={"proximas-boton"} onClick={() => handleCancelar(clase.idClaseReal)}>
+                                                        <img className={"proximas-boton-img"} src={cancelar} alt="Boton para cancelar turno"/>
+                                                    </button>
+                                                </div>
                                         )
                                     }
                                 </div>
