@@ -14,19 +14,18 @@ export default function ClasesProfesor() {
     const [claseABorrar, setClaseABorrar] = useState(null);
     const [isOpen, setIsOpen] = useState(false);
     const [claseIdSeleccionada, setClaseIdSeleccionada] = useState(0);
-  
     const [diaFiltro, setDiaFiltro] = useState('Lunes'); 
 
     const [horaActual, setHoraActual] = useState(new Date()); 
 
-    useEffect(() => {
+   /* useEffect(() => {
         const intervalo = setInterval(() => {
             setHoraActual(new Date());
         }, 60000); 
         return () => clearInterval(intervalo);
-    }, []);
+    }, []);*/
 
-    const debeMostrarGenerarQR = (fechaClaseString) => {
+   /* const MostrarGenerarQR = (fechaClaseString) => {
         const fechaClase = new Date(fechaClaseString);
         
         const tiempoClaseMs = fechaClase.getTime();
@@ -35,7 +34,7 @@ export default function ClasesProfesor() {
         const inicioVentana = tiempoClaseMs - unaHoraMs;
         const finVentana = tiempoClaseMs + unaHoraMs;
         return tiempoActualMs >= inicioVentana && tiempoActualMs <= finVentana;
-    };
+    };*/
 
 
     const CargarClases = async () => {
@@ -137,12 +136,12 @@ const diasAMostrar = [diaFiltro];
                                              <span className="fecha">Fecha: {fechaLimpia}</span>
                                               <span className="cupo">Cupos: {clases.cupo}</span>
                                              <span className="precio">Precio: {clases.precio}</span>
-                                            {debeMostrarGenerarQR(clases.fecha) && (
+                                            {/*MostrarGenerarQR(clases.fecha) && (*/
                                                  <button 
                                                   className='boton-editar' 
                                                  onClick={() => {setIsOpen(true); setClaseIdSeleccionada(clases.id) }}>
                                                  GENERAR QR 
-                                             </button>)}
+                                             </button>/*)*/}
                                             </div>
                                         </article>
                                     );

@@ -70,7 +70,7 @@ public class ClaseController : ControllerBase
         }
         List<ClaseCronograma> clasescrono = _claseRepo.ClasesCronogramaActivas();
         clasescrono= clasescrono.Where(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora).ToList();
-        if (clasescrono.Count() > 0)
+        if (clasescrono.Count() >= 0)
             {
                 int cupos=0;
                 clasescrono.ForEach(c => cupos+=c.Cupo );
@@ -426,8 +426,9 @@ public class ClaseController : ControllerBase
     public ActionResult<ClaseCronograma> GetClasesCronograma()
     {
         try{
-           var clases =_claseRepo.ClasesCronogramaActivas();
-        return Ok(clases);}
+           List<ClaseCronograma> clases = _claseRepo.ClasesCronogramaActivas();
+       var clasesOrdenadas = clases.OrderBy(c => c.Dia).ThenBy(c => c.Hora).ToList();
+        return Ok(clasesOrdenadas);}
         catch(Exception ex)
         {
             return BadRequest(new {message="error al conseguir las clases"});
@@ -469,7 +470,8 @@ public class ClaseController : ControllerBase
     {
         try{
            var clases =_claseRepo.ClasesCronogramaEliminadas();
-        return Ok(clases);}
+           var clasesOrdenadas = clases.OrderBy(c => c.Dia).ThenBy(c => c.Hora).ToList();
+        return Ok(clasesOrdenadas);}
         catch(Exception ex)
         {
             return BadRequest(new {message="error al conseguir las clases"});
