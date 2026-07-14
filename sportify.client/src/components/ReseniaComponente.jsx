@@ -12,7 +12,7 @@ export default function CajaResenia() {
     const [enviando, setEnviando] = useState(false);
 
     const { claseId } = useParams();
-    const idClaseCronograma = claseId;
+    const idClaseCronograma = Number(claseId);
 
     const navigate = useNavigate();
 
