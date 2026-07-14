@@ -99,6 +99,7 @@ builder.Services.AddScoped<PagarConTarjetaRepo>();
 builder.Services.AddScoped<PagarRestoPaymentService>();
 builder.Services.AddScoped<AvanzarListaService>();
 builder.Services.AddScoped<AcreditadosRepo>();
+builder.Services.AddScoped<UsuariosXClaseRepo>();
 
 // Comienza a construir CORTE minecraft
 var app = builder.Build();

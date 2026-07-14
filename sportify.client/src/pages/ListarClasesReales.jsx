@@ -139,6 +139,7 @@ const diasAMostrar = [diaFiltro];
                                                 <span className="precio">Precio: {clases.precio}</span>
                                                 <button className='boton-editar' onClick={() => navigate(`/editar-claseReal/${clases.id}`)}>EDITAR</button>
                                                 <button className='boton-eliminar' onClick={() => { setClaseABorrar(clases.id); setMostrarCartel(true); }}>CANCELAR CLASE </button>
+                                                <button className= 'boton-listar-usuarios' onClick={() => navigate(`/listar-datos-usuarios-x-clase/${clases.id}`)}>ANOTADOS</button>
                                             </div>
                                         </article>
                                     );

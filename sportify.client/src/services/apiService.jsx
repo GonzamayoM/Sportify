@@ -249,3 +249,9 @@ export const getQrImage = (url) => api.get("/Qr/generar", {
 
 // Controller: Resenia
 export const crearResenia = (reseniaData) => api.post("/Resenia/resenia", reseniaData);
+
+// Controller: ClaseController
+export const getUsuariosXClase = async (idClase) => {
+    const response = await api.get('/Clase/usuariosXClase', { params: { idClase } });
+    return response.data;
+}
