@@ -288,7 +288,8 @@ public class ClaseRepo
     {
         return _context.ClaseCronogramas.Where(c => c.Eliminado).ToList();
     }
-    
-    
-
+    public List<ClaseReal> ClasesRealesEliminadas()
+    {
+        return _context.ClaseReales.Where(c => c.Cancelado).ToList();
+    }
 }

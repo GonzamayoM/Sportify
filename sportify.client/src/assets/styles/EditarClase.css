@@ -27,6 +27,13 @@
   color: #336518 !important; /* Azul oscuro */
   text-align: center;
 }
+.mensaje-editar.error {
+  color: #ff4d4d !important; 
+}
+
+.mensaje-editar.exito {
+  color: #5BB031 !important; 
+}
 
 /* Oculta el contenedor del mensaje si está vacío */
 .mensaje-editar:empty {

@@ -20,6 +20,7 @@ import PasarAsistencia from "@/pages/PasarAsistencia.jsx";
 import FormularioCrearProfesor from "../pages/FormularioCrearProfesor.jsx";
 import ClasesProfesor from "../pages/ClasesProfesor.jsx";
 import ReseniaComponente from "@/components/ReseniaComponente.jsx";
+import ListarClasesRealesEliminadas from "../pages/ListarClasesRealesEliminadas.jsx";
 
 
 const AppRoutes = () => {
@@ -46,7 +47,8 @@ const AppRoutes = () => {
           <Route path="/registro-profe" element={<FormularioCrearProfesor/>}/>
           <Route path="/clases-profesor" element={<ClasesProfesor/>}/>
           <Route path="/resenias/nueva/:claseId" element={<ReseniaComponente />} />  
-       </Routes>
+          <Route path="/listar-clasesRealesEliminadas" element={<ListarClasesRealesEliminadas />} />
+      </Routes>
     );
   }; 
   

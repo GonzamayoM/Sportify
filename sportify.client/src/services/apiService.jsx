@@ -112,6 +112,10 @@ export const getClaseEliminadas = async () => {
     const response =await api.get('/clase/clasesEliminadas');
     return response.data;
 }
+export const getClaseRealesEliminadas = async () => {
+    const response =await api.get('/clase/clasesrealesEliminadas');
+    return response.data;
+}
 export const eliminarClase = async (id) => {
     const response = await api.put('/clase/eliminar',id);
     return response.data;

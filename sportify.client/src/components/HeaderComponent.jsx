@@ -76,7 +76,12 @@ function Header(){
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
 							to={"listar-eliminadas"}>
-							Clases Eliminadas
+							Clases Cronogramas Eliminadas
+						</NavLink>
+						<NavLink
+							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
+							to={"listar-clasesRealesEliminadas"}>
+							Clases Individuales Eliminadas
 						</NavLink>
 					</div>
 				</div>
@@ -91,30 +96,16 @@ function Header(){
 			</>)
 		else if (rol === "profe")
 			return(<>
-				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/cronograma"}>
-					Clases
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/clases-profesor"}>
+					Clases asignadas
 				</NavLink>
-				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/perfil"}>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/perfil-profe"}>
 					{nombre.nombre + " " + nombre.apellido}
 				</NavLink>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
 					Cerrar Sesion
 				</NavLink>
 			</>)
-
-		else if (rol === "profe") {
-			return (<>
-				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/listar-clasesReales"}>
-					Ver lista clases reales
-				</NavLink>
-				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
-					Cerrar Sesion
-				</NavLink>
-				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/perfil-profe"}>
-					Perfil
-				</NavLink>
-			</>)
-		}
 		
 		return(<>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/registro"}>
