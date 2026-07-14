@@ -54,14 +54,14 @@ public class ReseniaController : ControllerBase
         }
 
         var userId2 = _usuarioRepo.GetCurrentUserId(HttpContext.User);
-        Console.WriteLine($"DEBUG userId: {userId2}, dto.IdClaseCronograma: {dto.IdClaseCronograma}");
-
+    
+        List<int> idsClases = this.ObtenerClasesReales(dto.IdClaseCronograma);
         // Chequear que haya asistido a la clase.
+
         var asistio = await _context.ClaseHistorial
             .AnyAsync(ch => ch.UsuarioId == userId 
-                  && ch.Clase.ClaseCronogramaId == dto.IdClaseCronograma 
-                  && ch.Asistio);
-            
+                  && idsClases.Contains(ch.ClaseRealId) 
+                  && ch.Asistio);  
 
         if (!asistio)
         {
@@ -91,7 +91,16 @@ public class ReseniaController : ControllerBase
         return Ok();
     }
 
-
+    public List<int> ObtenerClasesReales(int idcrono)
+    {  
+        List<ClaseReal> clases= _context.ClaseReales.Where( c => c.ClaseCronogramaId == idcrono && c.Cancelado == false).ToList();
+        List<int> ids =new List<int>();
+        foreach( ClaseReal clase in clases)
+        {
+            ids.Add(clase.Id);
+        }
+        return ids;
+    }
     // Para listar las reseñas ya existentes de esa clase
     [HttpGet("clase-cronograma/{idClaseCronograma}")]
     public async Task<IActionResult> ListarPorClase(int idClaseCronograma)

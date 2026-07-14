@@ -45,7 +45,7 @@ public class QrController : ControllerBase
             // profesor es el asignado a la clase
             if (! await _claseRepo.isProfesorAsignado(user.Id, idClase))
             {
-                return Unauthorized(new { message = "El profesor no esta asignado a esta clase" });
+                return Unauthorized(new { message = "El profesor no esta asignado ha esta clase" });
             }
             Console.WriteLine("Valide el profesor asignado");
             // clase en curso
