@@ -477,6 +477,21 @@ public class ClaseController : ControllerBase
             return BadRequest(new {message="error al conseguir las clases"});
         }
     }
+
+     [HttpGet("clasesrealesEliminadas")]
+    public ActionResult<ClaseReal> GetClasesRealesEliminadas()
+    {
+        try{
+           var clases =_claseRepo.ClasesRealesEliminadas();
+           var clasesOrdenadas = clases.OrderBy(c => c.Fecha).ToList();
+           Console.WriteLine("aca estot");
+        return Ok(clasesOrdenadas);}
+        catch(Exception ex)
+        {
+            return BadRequest(new {message="error al conseguir las clases"});
+        }
+    }
+
     [HttpGet("clasesReales")]
     public ActionResult<List<ClaseReal>> getClasesReales([FromQuery] int id)
     {
