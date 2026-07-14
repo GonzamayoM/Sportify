@@ -132,7 +132,7 @@ export const agregarEspera = async (id) =>{
     return response.data; 
 }
 export const iniciarReservaMembresia = async (id) =>{
-    const response = await api.post(`/turno/iniciarReservaMembresia/${idClasesReales, fechaClaseInicial}`);
+    const response = await api.post(`/turno/iniciarReservaMembresia/${idClasesReales}`);
     return response.data;
 }
 export const onFailMembresia = async (id) =>{
@@ -140,7 +140,11 @@ export const onFailMembresia = async (id) =>{
     return response.data;
 }
 export const onSuccessMembresia = async (id) =>{
-    const response = await api.post(`/turno/successMembresia/${idClasesReales, fechaClaseInicial}`);
+    const response = await api.post(`/turno/successMembresia/${dto}`);
+    return response.data;
+}
+export const onSuccessMembresiaRenovada = async (id) =>{
+    const response = await api.post(`/turno/successMembresiaRenovada/${idClasesReales}`);
     return response.data;
 }
 export const getClasesReales = async (id) => {
@@ -148,9 +152,12 @@ export const getClasesReales = async (id) => {
     return response.data;
 }
 
+export const getMembresias = (params) => api.get("/Turno/getMembresias", {params});
 export const hasCuposMembresia = (params) => api.get("/Turno/hasCuposMembresia", {params});
 export const getPrecioMembresia = (params) => api.get("/Turno/getPrecioMembresia", {params});
+export const getPrecioMembresiaRenovada = (params) => api.get("/Turno/getPrecioMembresiaRenovada", {params});
 
+export const getClasesRealesRenovar = (params) => api.get("/Clase/clasesRealesRenovar", {params});
 export const getClasesRealesMesAct = (params) => api.get("/Clase/clasesRealesMesAct", {params});
 // Funcionalidades para perfil del profe
 export const getPerfilProfe = () => api.get("/api/user/perfil");

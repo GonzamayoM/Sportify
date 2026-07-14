@@ -55,11 +55,11 @@ public class MembresiaService
         }
 
         // le paso la fecha de vencimiento porque la membresia vence el primer dia del siguiente mes al mes en que compramos la membresia
-        List<ClaseReal> clasesReales = _claseRepo.getClasesRealesMesActual(cronoId, vencimiento);
+        List<int> clasesReales = _claseRepo.getClasesRealesMesActual(cronoId, vencimiento);
 
-        foreach (ClaseReal cr in clasesReales)
+        foreach (int id in clasesReales)
         {
-            _turnoRepo.reservarClasesMembresia(userId, cr.Id);
+            _turnoRepo.reservarClasesMembresia(userId, id);
         }
         return true;
     }

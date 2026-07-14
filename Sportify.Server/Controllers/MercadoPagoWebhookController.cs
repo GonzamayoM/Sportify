@@ -238,6 +238,15 @@ public class MercadoPagoWebhookController : ControllerBase
                     return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
                 }
             }
+            else if (operation == 6)
+            {
+                await _membresiaService.renovarMembresia(clasesRealIds.ToArray(), user.Id);
+
+                // aca va lo de reservar el siguiente mes
+                if (! await _membresiaService.reservarMesSiguiente(user.Id, clasesRealIds.First())){
+                    return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+                }
+            }
 
             return Ok();
         }

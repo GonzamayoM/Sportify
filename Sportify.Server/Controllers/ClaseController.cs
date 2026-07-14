@@ -465,7 +465,7 @@ public class ClaseController : ControllerBase
         }
     } 
     [HttpGet("clasesRealesMesAct")]
-    public async Task<ActionResult<List<ClaseReal>>> getClasesRealesMesAct([FromQuery] int idClaseCrono, [FromQuery] DateTime fechaClaseInicial)
+    public async Task<ActionResult<List<int>>> getClasesRealesMesAct([FromQuery] int idClaseCrono, [FromQuery] DateTime fechaClaseInicial)
     {
         try {
             var user = await _userManager.GetUserAsync(User);        
@@ -482,7 +482,8 @@ public class ClaseController : ControllerBase
     } 
 
     // logica para renovar membresia, tendria que haber hecho un membresiaConttroller lpm
-    public async Task<ActionResult<List<ClaseReal>>> getClasesRealesRenovar([FromQuery] int idClaseCrono)
+    [HttpGet("clasesRealesRenovar")]
+    public async Task<ActionResult<List<int>>> getClasesRealesRenovar([FromQuery] int idClaseCrono)
     {
         try {
             var user = await _userManager.GetUserAsync(User);        
@@ -491,17 +492,21 @@ public class ClaseController : ControllerBase
                 return Unauthorized();
             }
 
-            return Ok(
-                _claseRepo.GetClasesRealesReservadas(
+            List<int> cr = _claseRepo.GetClasesRealesReservadas(
                     idClaseCrono, 
                     user.Id, 
                     await _anotadosRepo.getVencimientoMembresia(user.Id, idClaseCrono)
-                )
-            );                                                                          
+            );
+            if (cr.Count <= 0)
+            {
+                return BadRequest(new {message="No hay clases para renovar, debes esperar al siguiente mes"});
+            }
+
+            return Ok(cr);                                                                          
         }
         catch (Exception ex)
         {
-            return BadRequest(new {message="No se pudieron cargar las clases"});
+            return StatusCode(500, new { message = ex.Message });
         }
     } 
 

@@ -267,20 +267,20 @@ public class ClaseRepo
                                            
     }
     
-    public List<ClaseReal> getClasesRealesMesActual(int cronoId, DateTime fechaClaseInicial)
+    public List<int> getClasesRealesMesActual(int cronoId, DateTime fechaClaseInicial)
     {
         return _context.ClaseReales.Where( c => c.ClaseCronogramaId == cronoId && 
                                            !c.Cancelado && 
-                                           c.Fecha.Month == fechaClaseInicial.Month).ToList(); 
+                                           c.Fecha.Month == fechaClaseInicial.Month).Select(c=>c.Id).ToList(); 
                                            
     }
 
-    public List<ClaseReal> GetClasesRealesReservadas(int cronoId, int userId, DateTime vencimiento)
+    public List<int> GetClasesRealesReservadas(int cronoId, int userId, DateTime vencimiento)
     {
         return _context.Anotados.Where(a=>a.Clase.ClaseCronogramaId == cronoId &&
                                     a.UsuarioId == userId && 
                                     a.EstadoInscripcion == Enums.EstadoInscripcion.reservado &&
-                                    a.Clase.Fecha.Month == vencimiento.Month).Select(a=>a.Clase).ToList();
+                                    a.Clase.Fecha.Month == vencimiento.Month).Select(a=>a.ClaseRealId).ToList();
     }
 
     public async Task<bool> isSemanaActualOcupada(int[] idsClaseReal, DateTime fechaClaseInicial)

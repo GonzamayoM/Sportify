@@ -20,6 +20,13 @@ public class TurnoRepo
         _acreditadosRepo = acreditadosRepo;
     }
 
+    public async Task<List<Membresia>> getMembresias(int userId)
+    {
+        return await _context.Membresias.Where(m=>m.UsuarioId == userId &&
+                                        (m.Vencimiento > DateTime.Today || m.Vencimiento.Month == DateTime.Today.Month))
+                                    .ToListAsync();
+    }
+
     // metodo que para nada fue descaradamente copiado del metodo ReservarCupoDuranteCompra
     public async Task reservarClasesMembresia(int userId, int idClaseReal)
     {

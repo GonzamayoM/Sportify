@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Models;
 using Sportify.Server.Repositories;
 using Sportify.Server.Services;
+using Sportify.Server.Dtos;
 
 namespace Sportify.Server.Controllers;
 
@@ -35,9 +36,9 @@ public class TurnoController : ControllerBase
         _anotadosRepo = anotadosRepo;
         _membresiaService = membresiaService;
     }
-
+    // logica de membresia
     [HttpPost("iniciarReservaMembresia")]
-    public async Task<IActionResult> iniciarReservaMembresia([FromBody] int[] idClasesReales, [FromBody] DateTime fechaClaseInicial)
+    public async Task<IActionResult> iniciarReservaMembresia([FromBody] int[] idClasesReales)
     {
         try{
             var user = await _userManager.GetUserAsync(User);        
@@ -175,7 +176,7 @@ public class TurnoController : ControllerBase
     }
 
     [HttpPost("successMembresia")]
-    public async Task<IActionResult> OnSuccessMembresia([FromBody] int[] idClasesReales, [FromBody] DateTime fechaClaseInicial)
+    public async Task<IActionResult> OnSuccessMembresia([FromBody] MembresiaDto dto)
     {
         try{
             var user = await _userManager.GetUserAsync(User);
@@ -185,16 +186,34 @@ public class TurnoController : ControllerBase
                 return Unauthorized();
             }
 
-            _membresiaService.crearMembresia(idClasesReales, fechaClaseInicial, user.Id);
+            _membresiaService.crearMembresia(dto.idClasesReales, dto.fechaClaseInicial, user.Id);
 
             // aca va lo de reservar el siguiente mes
-            if (! await _membresiaService.reservarMesSiguiente(user.Id, idClasesReales[0])){
+            if (! await _membresiaService.reservarMesSiguiente(user.Id, dto.idClasesReales[0])){
                 return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
             }
 
             return Ok();
         }catch(Exception e)
         {
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpGet("getMembresias")]
+    public async Task<IActionResult> getMembresia()
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            return Ok(await _turnoRepo.getMembresias(user.Id));
+        }catch (Exception e)
+        {
+            Console.WriteLine(e);
             return StatusCode(500, new { message = e.Message });
         }
     }
@@ -211,7 +230,7 @@ public class TurnoController : ControllerBase
                 return Unauthorized();
             }
 
-            _membresiaService.renovarMembresia(idClasesReales, user.Id);
+            await _membresiaService.renovarMembresia(idClasesReales, user.Id);
 
             // aca va lo de reservar el siguiente mes
             if (! await _membresiaService.reservarMesSiguiente(user.Id, idClasesReales[0])){

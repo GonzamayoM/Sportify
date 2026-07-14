@@ -10,6 +10,7 @@ import {
 } from "../services/apiService";
 import { getPrecioAPagarResto, getPrecioAPagarSenia, getHasCupon } from "../services/apiService";
 import { getRestoPaymentStatus } from "../services/apiService";
+import { onFailMembresia, getPrecioMembresia, getPrecioMembresiaRenovada } from "../services/apiService";
 import '../assets/styles/PagarRestoPage.css'
 
 initMercadoPago("APP_USR-f22fb670-31af-4b9e-b7ca-55ffe138ac69");
@@ -97,15 +98,35 @@ export default function PagoConMpPage (){
                     case 1:{
                         const response = await getPrecioAPagarResto(url);
                         return response.data;
+                        break;
                     }
                     case 2:{
                         const response = await getPrecioAPagarSenia(url);
                         return response.data;
+                        break;
                     }
                     case 3 :
                     case 4 :{
                         let response = await getPrecioAPagarCompleto(data.selectedIds[0]);
                         return response.data;
+                        break;
+                    }
+                    case 5 : {
+                        const params = new URLSearchParams();
+                        data.selectedIds.forEach(id => params.append("idClasesReales", id));
+                        params.append("fechaClaseInicial", data.fechaInicio);
+                        const response = await getPrecioMembresia(params);
+                    
+                        return response.data;
+                        break;
+                    }
+                    case 6: {
+                        const params = new URLSearchParams();
+                        data.selectedIds.forEach(id => params.append("idClasesReales", id));
+                                            
+                        const response = await getPrecioMembresiaRenovada(url);
+                        return response.data;
+                        break;
                     }
                 }
                 
@@ -124,9 +145,9 @@ export default function PagoConMpPage (){
                     amount: montoCalculado,
                     claseRealIds: data.selectedIds ?? [],
                     operation: data.operacion,
-                    fechaClaseInicial: data.fechaInicio,
-                    title: data.operacion === 1 ? "Pago de resto" : "Pago de senia",
-                    description: data.operacion === 1 ? "Pago del resto de clases pendientes" : "Pago de senia de clase reservada",
+                    fechaClaseInicial: data.operacion === 5 ? data.fechaInicio : null,
+                    title: data.operacion >= 5 ? "Pago de membresia" : (data.operacion === 1 ? "Pago de resto" : "Pago de senia"),
+                    description: data.operacion >= 5 ? "Pago total de membresia reservada" : (data.operacion === 1 ? "Pago del resto de clases pendientes" : "Pago de senia de clase reservada"),
                     currencyId: "ARS",
                 });
 
@@ -220,7 +241,11 @@ export default function PagoConMpPage (){
                 }
                 case 3:{
                     await onFailCompleto(data.selectedIds[0]);
-                    break
+                    break;
+                }
+                case 5:{
+                    await onFailMembresia(data.selectedIds);
+                    break;
                 }
             }
             returnToOriginPage();

@@ -1,6 +1,6 @@
 ﻿import React, { useRef, useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
-import { tieneCupon, getClaseReal, getClaseRealMesAct, getProfesores, agregarEspera, reservarTurno, getClasesReales, reservarTurnoCupon } from "@/services/apiService.jsx";
+import { tieneCupon, getClaseReal, getProfesores, agregarEspera, reservarTurno, getClasesReales, reservarTurnoCupon } from "@/services/apiService.jsx";
 import { hasCuposMembresia, getPrecioMembresia, iniciarReservaMembresia} from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
@@ -22,7 +22,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [precioMembresia, setPrecioMembresia] = useState(0);
     const [semanaInicio, setSemanaInicio] = useState(0);
 
-    // lo podria haacer mejor, pero... -gonza
+    // lo podria haacer mejor, pero... -gonza ??? -angel
     const operacion = useRef(-1);
     
     const navigate=useNavigate();
@@ -122,8 +122,9 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     } 
 
     const handleMembresia = async () => {
-        cargarClasesMesAct();
         try{
+            cargarClasesMesAct();
+
             const params = new URLSearchParams();
             clasesrealesMesAct.forEach(id => params.append("idClasesReales", id));
             params.append("fechaClaseInicial", clase.fecha);
@@ -131,6 +132,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             setSemanaInicio(responseWeek.data);
 
             const responsePrice = await getPrecioMembresia(params);
+            console.log(responsePrice.data);
             setPrecioMembresia(responsePrice.data);
 
             operacion.current = 5; // 5 = pago de membresia
@@ -253,6 +255,8 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                     operacion={operacion.current}
                     selectedIds={operacion.current === 5 ? clasesrealesMesAct : (clasesreales.length > 0 ? clasesreales : [clase.id])}
                     pagoTodo={1}
+                    semanaInicio={operacion.current === 5 ? semanaInicio : 0}
+                    fechaInicio={operacion.current === 5 ? clase.fecha : 0}
                 />
             )}
             {
