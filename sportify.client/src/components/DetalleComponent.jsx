@@ -1,6 +1,6 @@
 ﻿import React, { useRef, useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
-import {tieneCupon, getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales, reservarTurnoCupon} from "@/services/apiService.jsx";
+import {tieneCupon, hasMembresiaVigente, getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales, reservarTurnoCupon} from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
@@ -15,6 +15,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [isOpen, setIsOpen] = useState(false);
     const [clasesreales,setClasesReales]=useState([]);
     const [hasCupon, setHasCupon] = useState(false);
+    const [hasMembresia, setHasMembresia] = useState(false);
     const [estasSeguro, setEstasSeguro] = useState(false);
 
     // lo podria haacer mejor, pero... -gonza
@@ -36,6 +37,8 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                 const data = await getClaseReal(claseId);
                 setClase(data);
                 
+                let mem = await hasMembresiaVigente(data.claseCronogramaId);
+                setHasMembresia(mem.data);
                 
             } catch (error) {
                 console.error("Error al cargar los detalles del cartel");
@@ -171,11 +174,6 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                 <span>profesor : {profe ? profe.nombre + " " + profe.apellido : "No asignado"}</span>
                 <span>cupo maximo : {clase.cupo} </span>
                 <span>cupos libres: {clase.cupo - clase.inscriptos}</span>
-                <div className="cartel-atras">
-                    <button className="atras" onClick={onClose}>
-                        ATRAS
-                    </button>
-                </div>
                 {   !isAnotado &&
                      (clase.cupo === clase.inscriptos? (
                                 <button className='boton-espera' onClick={() => 
@@ -203,7 +201,8 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                             </>)
                     )
                 }
-                <button className='boton-reservar-membresia' onClick={() => handleMembresia()}>Comprar Membresia</button>
+                {!hasMembresia && <button className='boton-reservar-membresia' onClick={() => handleMembresia()}>Comprar Membresia</button>}
+
                 
             </div>
             {isOpen && hasCupon ? (

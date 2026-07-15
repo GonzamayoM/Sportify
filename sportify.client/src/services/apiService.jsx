@@ -42,6 +42,9 @@ export const salirLista = (idClaseReal) => api.delete(`/turno/lista-espera/${idC
 // Verificar si tiene cupon
 export const tieneCupon = () => api.get('/PagarSeniaHelper/cupon')
 
+// Verificar si tiene membresia vigente
+export const hasMembresiaVigente = (idClaseCronograma) => api.get(`/PagarSeniaHelper/haveMembresia/${idClaseCronograma}`)
+
 // Reservar turno con cupon
 export const reservarTurnoCupon = (idClaseReal) => api.post(`/turno/reservar-cupon/${idClaseReal}`);
 
