@@ -301,12 +301,16 @@ public class ClaseRepo
     
     public async Task<double> calcularPrecioMesCompleto(int[] idsClaseReal, DateTime fechaInicial)
     {
+        Console.Write(idsClaseReal.Count());
+        Console.Write(fechaInicial);
         return _context.ClaseReales.Where(cr=>idsClaseReal.Contains(cr.Id) && cr.Fecha.Month == fechaInicial.Month && !cr.Cancelado)
                                     .Select(cr=>cr.Precio)
                                     .Sum();
     } 
     public async Task<double> calcularPrecioDesdeFechaInicial(int[] idsClaseReal, DateTime fechaInicial)
     {
+        Console.Write(idsClaseReal.Count());
+        Console.Write(fechaInicial);
         return _context.ClaseReales.Where(cr=>idsClaseReal.Contains(cr.Id) &&
                                           cr.Fecha.Month == fechaInicial.Month && cr.Fecha >= fechaInicial &&
                                           !cr.Cancelado)

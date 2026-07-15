@@ -44,7 +44,9 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
 
     async function irAPagoConTarjeta() {
         try{
+            console.log("llegue al el onPay");
             await onPay();
+            console.log("pase el onPay");
             sessionStorage.setItem("paymentFrom", location.pathname);
             sessionStorage.setItem("paymentOp", operacion);
             navigate("/PagoConTarjeta", {
@@ -59,7 +61,7 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
             });
         }
         catch(error){
-            toast.error(error.response.data, {
+            toast.error((error.response?.data), {
                 position: "top-center",
                 autoClose: 5000,
                 hideProgressBar: false,

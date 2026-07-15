@@ -59,7 +59,7 @@ public class MembresiaService
 
         foreach (int id in clasesReales)
         {
-            _turnoRepo.reservarClasesMembresia(userId, id);
+            await _turnoRepo.reservarClasesMembresia(userId, id);
         }
         return true;
     }

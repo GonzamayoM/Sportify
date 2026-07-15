@@ -131,20 +131,20 @@ export const agregarEspera = async (id) =>{
     const response = await api.post(`/turno/lista-espera/${id}`);
     return response.data; 
 }
-export const iniciarReservaMembresia = async (id) =>{
-    const response = await api.post(`/turno/iniciarReservaMembresia/${idClasesReales}`);
+export const iniciarReservaMembresia = async (idClasesReales) =>{
+    const response = await api.post(`/turno/iniciarReservaMembresia`,idClasesReales);
     return response.data;
 }
-export const onFailMembresia = async (id) =>{
-    const response = await api.post(`/turno/failMembresia/${idClasesReales}`);
+export const onFailMembresia = async (idClasesReales) =>{
+    const response = await api.post(`/turno/failMembresia`,idClasesReales);
     return response.data;
 }
-export const onSuccessMembresia = async (id) =>{
-    const response = await api.post(`/turno/successMembresia/${dto}`);
+export const onSuccessMembresia = async (dto) =>{
+    const response = await api.post(`/turno/successMembresia`,dto);
     return response.data;
 }
-export const onSuccessMembresiaRenovada = async (id) =>{
-    const response = await api.post(`/turno/successMembresiaRenovada/${idClasesReales}`);
+export const onSuccessMembresiaRenovada = async (idClasesReales) =>{
+    const response = await api.post(`/turno/successMembresiaRenovada`,idClasesReales);
     return response.data;
 }
 export const getClasesReales = async (id) => {

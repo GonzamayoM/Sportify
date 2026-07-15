@@ -41,6 +41,7 @@ public class TurnoController : ControllerBase
     public async Task<IActionResult> iniciarReservaMembresia([FromBody] int[] idClasesReales)
     {
         try{
+            Console.Write("trolaso2");
             var user = await _userManager.GetUserAsync(User);        
             if (user == null)
             {
@@ -49,7 +50,7 @@ public class TurnoController : ControllerBase
             // llamo a ReservarTurno en TurnoRepo para todas las clases desde la semana a la que asistira hasta el fin de mes
             foreach (var idClaseReal in idClasesReales)
             {
-                _turnoRepo.ReservarCupoDuranteCompra(idClaseReal, user.Id);
+                await _turnoRepo.ReservarCupoDuranteCompra(idClaseReal, user.Id);
             }
             return Ok();
         }
@@ -186,7 +187,7 @@ public class TurnoController : ControllerBase
                 return Unauthorized();
             }
 
-            _membresiaService.crearMembresia(dto.idClasesReales, dto.fechaClaseInicial, user.Id);
+            await _membresiaService.crearMembresia(dto.idClasesReales, dto.fechaClaseInicial, user.Id);
 
             // aca va lo de reservar el siguiente mes
             if (! await _membresiaService.reservarMesSiguiente(user.Id, dto.idClasesReales[0])){
