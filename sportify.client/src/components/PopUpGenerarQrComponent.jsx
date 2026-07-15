@@ -15,7 +15,7 @@ export default function PopUpGenerarQrComponent({open, onClose, claseId}) {
             try{
                 const params = new URLSearchParams();
                 params.append("idClase", claseId);
-                //await validateQrGeneration(params);
+                await validateQrGeneration(params);
                 
                 const qrUrl = `https://handcart-mushroom-drainer.ngrok-free.dev/pasarAsistencia?idClase=${encodeURIComponent(claseId)}`;
                 const response = await getQrImage(qrUrl);
@@ -23,7 +23,7 @@ export default function PopUpGenerarQrComponent({open, onClose, claseId}) {
                 setQrSrc(imageUrl);
             }catch(error){
                 console.error("Error al validar qr:", error);
-                setError("Error al validar el qr");
+                setError(error.response?.data?.message || "Error al generar el QR");
                 return;
             }
         };

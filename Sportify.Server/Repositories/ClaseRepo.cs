@@ -235,6 +235,7 @@ public class ClaseRepo
             clase.Descripcion = claseReal.Descripcion;
             clase.Precio = claseReal.Precio;
             clase.Inscriptos = claseReal.Inscriptos;
+            clase.Fecha = claseReal.Fecha;
             clase.Cupo = claseReal.Cupo;
             _context.SaveChanges();
         }
@@ -248,6 +249,21 @@ public class ClaseRepo
         var clases = _context.ClaseReales.Where(c => !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0).ToList();
             return clases;
         
+       
+    }
+
+    public List<ClaseReal> ClasesRealesActivasProfesor()
+    {
+        
+       DateTime ahora = DateTime.Now;
+    DateTime limiteInferior = ahora.AddHours(-1); 
+    DateTime limiteSuperior = ahora.AddHours(1);  
+
+    var clases = _context.ClaseReales
+        .Where(c => !c.Cancelado && c.Fecha >= limiteInferior )
+        .ToList();
+        
+    return clases;
        
     }
     
@@ -265,14 +281,19 @@ public class ClaseRepo
     
     public List<ClaseReal> getClasesOrdenadas(int id)
     {
-        return _context.ClaseReales.Where(c => c.ClaseCronogramaId == id && c.Fecha.CompareTo(DateTime.Now) >= 0).OrderBy(c => c.Fecha).ToList();
+        return _context.ClaseReales.Where(c => c.ClaseCronogramaId == id && c.Fecha.CompareTo(DateTime.Now) >= 0 && c.Cancelado==false).OrderBy(c => c.Fecha).ToList();
     }
     
     public List<ClaseCronograma> ClasesCronogramaEliminadas()
     {
         return _context.ClaseCronogramas.Where(c => c.Eliminado).ToList();
     }
-    
-    
-
+    public List<ClaseReal> ClasesRealesEliminadas()
+    {
+        return _context.ClaseReales.Where(c => c.Cancelado).ToList();
+    }
+    public List<ClaseReal> ClasesPasadas()
+    {
+         return _context.ClaseReales.Where(c => c.Fecha.CompareTo(DateTime.Now) < 0 && c.Cancelado==false).ToList();
+    }      
 }

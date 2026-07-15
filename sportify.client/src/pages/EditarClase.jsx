@@ -11,7 +11,7 @@ export default function EditarClase() {
     const [Clase, setClase] = useState(null); // Iniciamos en null
     const [anotados, setAnotados] = useState([]);
     const [cargando, setCargando] = useState(true); 
-    
+    const [esError, setEsError] = useState(false);
     const navigate = useNavigate(); 
     const { id } = useParams();
     const horasDisponibles = [
@@ -42,6 +42,7 @@ export default function EditarClase() {
                 setClase(datosclase);
 
             } catch (error) {
+                setEsError(true);
                 console.error("Error al cargar la API:", error);
                 setMensaje('Error al cargar la información.');
             } finally {
@@ -59,6 +60,7 @@ export default function EditarClase() {
             return datosAnotados;
         }
         catch(error){
+            setEsError(true);
             setMensaje('Error en cargar anotados');
             return;
         }
@@ -79,18 +81,22 @@ export default function EditarClase() {
         const inscriptosActuales = await cargarAnotados();
     
         if (!Clase.nombreActividad || !Clase.descripcion || !Clase.dia || !Clase.hora || !Clase.usuarioId) {
+            setEsError(true);
             setMensaje('Por favor, complete todos los campos.');
             return;
         }
         if (Clase.precio <= 0 ) {
+            setEsError(true);
             setMensaje('El precio no puede ser negativo o 0.');
             return;
         }
         if (Clase.cupo <= 0 ) {
+            setEsError(true);
             setMensaje('El cupo no puede ser negativo ni cero.');
             return;
         }
         if (Clase.cupo < + inscriptosActuales.length ){
+            setEsError(true);
             setMensaje('El cupo no puede ser menor a los anotados : ' + + inscriptosActuales.length);
             return;
         }
@@ -109,6 +115,7 @@ export default function EditarClase() {
             };
 
             const respuesta = await editarClase(claseParaEnviar); 
+            setEsError(false);
             setMensaje(respuesta.mensaje || "Clase editada con éxito");
             
             setTimeout(() => {
@@ -116,6 +123,7 @@ export default function EditarClase() {
             }, 1500);
 
         } catch (error) {
+            setEsError(true);
             setMensaje(error.response?.data?.mensaje || "Error al editar la clase");
         }
     }
@@ -133,7 +141,7 @@ export default function EditarClase() {
             <h1 className='sportify'> Sportify </h1>
             
             {mensaje && (
-                <div className="mensaje-editar" style={{color: 'red', marginBottom: '10px'}}>
+                <div className={`mensaje ${esError ? 'error' : 'exito'}`}>
                     <strong>{mensaje}</strong>
                 </div>
             )}

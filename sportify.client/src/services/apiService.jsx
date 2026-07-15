@@ -115,6 +115,10 @@ export const getClaseEliminadas = async () => {
     const response =await api.get('/clase/clasesEliminadas');
     return response.data;
 }
+export const getClaseRealesEliminadas = async () => {
+    const response =await api.get('/clase/clasesrealesEliminadas');
+    return response.data;
+}
 export const eliminarClase = async (id) => {
     const response = await api.put('/clase/eliminar',id);
     return response.data;
@@ -143,6 +147,19 @@ export const getClasesReales = async (id) => {
     const response = await api.get('/clase/clasesReales', {params: { id }});
     return response.data;
 }
+export const getRealesProfesor = async () => {
+    const response = await api.get('/clase/realesProfesor');
+    return response.data;
+}
+export const getClasesPasadas = async () => {
+    const response = await api.get('/clase/getclasespasadas');
+    return response.data;
+}
+export const getClasesPasadasprof = async () => {
+    const response = await api.get('/clase/getclasespasadasprof');
+    return response.data;
+}
+
 
 // Funcionalidades para perfil del profe
 export const getPerfilProfe = () => api.get("/api/user/perfil");
@@ -239,3 +256,13 @@ export const getQrImage = (url) => api.get("/Qr/generar", {
     params: { url },
     responseType: "blob",
 });
+
+
+// Controller: Resenia
+export const crearResenia = (reseniaData) => api.post("/Resenia/resenia", reseniaData);
+
+// Controller: ClaseController
+export const getUsuariosXClase = async (idClase) => {
+    const response = await api.get('/Clase/usuariosXClase', { params: { idClase } });
+    return response.data;
+}

@@ -26,6 +26,8 @@ const FormularioRegistroUsuario = () => {
         aceptaTerminos: false
     });
 
+    const [archivoInvalido, setArchivoInvalido] = useState(false);
+
     const [mostrarTerminos, setMostrarTerminos] = useState(false);
 
     const [mostrarContraseña, setMostrarContraseña] = useState({
@@ -67,15 +69,22 @@ const FormularioRegistroUsuario = () => {
         const fileExtension = selectedFile.name.substring(selectedFile.name.lastIndexOf('.')).toLowerCase();
         if (!allowedExtensions.includes(fileExtension)) {
             setMensaje('Archivo no permitido. Solo se permiten PDF, PNG y JPG.');
+            setArchivoInvalido(true);
             return;
         }
 
         //Si el archivo es válido, lo guardamos en el estado.
+        setArchivoInvalido(false);
         setFormData({...formData, planilla: selectedFile});
     };
 
     const validate = () => {
         let newErrors = {};
+
+        if (archivoInvalido) {
+            setMensaje('Archivo no permitido. Solo se permiten PDF, PNG y JPG.');
+            return false;
+        }
 
         if(!formData.nombre || !formData.apellido || !formData.correo || !formData.contraseña || !formData.confirmarContraseña || !formData.planilla || !formData.genero || !formData.fechaNacimiento) {
             setMensaje('Todos los campos son obligatorios');
@@ -113,12 +122,13 @@ const FormularioRegistroUsuario = () => {
         }
 
         if (formData.fechaNacimiento) {
-            const fechaNacimiento = new Date(formData.fechaNacimiento);
+            // Forzamos parseo en hora local (igual que en el DatePicker) para evitar desfasajes de UTC
+            const fechaNacimiento = new Date(formData.fechaNacimiento + 'T00:00:00');
             const hoy = new Date();
-            
+        
             // Calculamos la fecha límite exacta de hace 12 años
             const fechaLimite = new Date(hoy.getFullYear() - 12, hoy.getMonth(), hoy.getDate());
-
+        
             // Si la fecha de nacimiento es posterior (mayor) a la fecha límite, es menor de 12
             if (fechaNacimiento > fechaLimite) {
                 setMensaje('Debes tener al menos 12 años para registrarte.');

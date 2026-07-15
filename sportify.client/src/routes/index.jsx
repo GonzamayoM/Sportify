@@ -18,6 +18,10 @@ import UsuariosPage from "@/pages/UsuariosPage.jsx";
 import EditarClaseReal from "@/pages/EditarClaseReal.jsx";
 import PasarAsistencia from "@/pages/PasarAsistencia.jsx";
 import FormularioCrearProfesor from "../pages/FormularioCrearProfesor.jsx";
+import ClasesProfesor from "../pages/ClasesProfesor.jsx";
+import ReseniaComponente from "@/components/ReseniaComponente.jsx";
+import ListarClasesRealesEliminadas from "../pages/ListarClasesRealesEliminadas.jsx";
+import UsuariosXClase from "@/components/UsuariosXClaseComponent.jsx";
 
 
 const AppRoutes = () => {
@@ -42,6 +46,10 @@ const AppRoutes = () => {
           <Route path="/editar-claseReal/:id" element={<EditarClaseReal />} />
           <Route path="/pasarAsistencia" element={<PasarAsistencia/>}></Route>
           <Route path="/registro-profe" element={<FormularioCrearProfesor/>}/>
+          <Route path="/clases-profesor" element={<ClasesProfesor/>}/>
+          <Route path="/resenias/nueva/:claseId" element={<ReseniaComponente />} />  
+          <Route path="/listar-clasesRealesEliminadas" element={<ListarClasesRealesEliminadas />} />
+          <Route path="/listar-datos-usuarios-x-clase/:idClase" element={<UsuariosXClase />} />
       </Routes>
     );
   }; 

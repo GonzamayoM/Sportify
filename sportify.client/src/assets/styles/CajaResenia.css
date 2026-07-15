@@ -1,0 +1,167 @@
+/* =========================================
+   CAJA DE RESEÑAS (POP-OUT) - SPORTIFY
+========================================= */
+
+.caja-resenia {
+    font-family: 'Rubik', sans-serif;
+    background-color: #1F1F1F; /* Fondo Negro Sportify */
+    padding: 1.875rem;         /* 30px */
+    border-radius: 0.75rem;    /* 12px */
+    max-width: 25rem;          /* 400px */
+    margin: 2rem auto;
+    color: #FFFFFF;
+    
+    /* El truco del "Pop-out": Sombra dura y profunda + borde sutil */
+    box-shadow: 0 0.625rem 2.5rem rgba(0, 0, 0, 0.8); 
+    border: 0.0625rem solid #333333; /* 1px */
+    
+    /* Animación de entrada con efecto rebote elástico */
+    animation: popOutIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes popOutIn {
+    from { 
+        opacity: 0; 
+        transform: scale(0.8) translateY(1.25rem); 
+    }
+    to { 
+        opacity: 1; 
+        transform: scale(1) translateY(0); 
+    }
+}
+
+/* Título */
+.caja-resenia h3 {
+    text-align: center;
+    color: #5BB031;            /* Verde Sportify */
+    font-size: 1.5rem;         /* 24px */
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 1.25rem;    /* 20px */
+    letter-spacing: 0.0313rem; /* 0.5px */
+}
+
+.botones {
+    display: flex;
+    flex-direction: column;
+    gap: 12px; /* ajustá el valor a tu gusto */
+}
+
+/* Textarea alineado con los inputs del registro */
+.caja-resenia textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: 'Rubik', sans-serif;
+    background-color: #0c0c0c; /* Negro Sportify Secundario */
+    border: 0.0625rem solid #333333;
+    color: #FFFFFF;
+    padding: 0.875rem;         /* 14px */
+    border-radius: 0.375rem;   /* 6px */
+    font-size: 0.9375rem;      /* 15px */
+    min-height: 6.25rem;       /* 100px */
+    resize: vertical;          /* Solo permite agrandar hacia abajo */
+    outline: none;
+    transition: all 0.3s ease;
+    margin-bottom: 1rem;
+}
+
+/* Efecto Focus del Textarea */
+.caja-resenia textarea:focus {
+    border-color: #5BB031;
+    box-shadow: 0 0 0.5rem rgba(91, 176, 49, 0.3);
+}
+
+/* Contenedor de las estrellas */
+.caja-resenia .puntaje {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;               /* Espacio entre estrellas */
+    margin-bottom: 1.25rem;    /* 20px */
+}
+
+/* Cada estrella individual */
+.caja-resenia .star {
+    font-size: 2.5rem;         /* 40px - Bien grandes y cliqueables */
+    color: #333333;            /* Color apagado por defecto */
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+/* Interacción de tamaño al pasar el mouse por la estrella */
+.caja-resenia .star:hover {
+    transform: scale(1.15);
+}
+
+/* Estrella pintada (Hover o Seleccionada) */
+.caja-resenia .star.filled {
+    color: #5BB031;            /* Usamos tu verde neón para las estrellas */
+    text-shadow: 0 0 0.625rem rgba(91, 176, 49, 0.5); /* Brillito verde de fondo */
+}
+
+/* Mensaje de error */
+.caja-resenia .error {
+    color: #ff4a4a;            /* Rojo alerta */
+    font-size: 0.875rem;       /* 14px */
+    text-align: center;
+    margin-top: -0.5rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    background-color: rgba(255, 74, 74, 0.1);
+    padding: 0.5rem;
+    border-radius: 0.25rem;    /* 4px */
+}
+
+/* Botón de Enviar (Idéntico al del registro para mantener coherencia) */
+.caja-resenia button {
+    width: 100%;
+    padding: 0.875rem;         /* 14px */
+    font-size: 1rem;           /* 16px */
+    font-family: 'Rubik', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #0c0c0c;
+    background-color: #5BB031;
+    border: none;
+    border-radius: 0.375rem;   /* 6px */
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.caja-resenia button:hover {
+    background-color: #336518; /* Verde oscuro */
+    color: #FFFFFF;
+    box-shadow: 0 0.25rem 0.9375rem rgba(51, 101, 24, 0.4);
+    transform: translateY(-1px);
+}
+
+.caja-resenia button:active {
+    transform: translateY(1px);
+}
+
+.caja-resenia {
+    position: relative; /* si no lo tenés ya */
+}
+
+.caja-resenia button.cerrar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    background: transparent !important;
+    color: #fff;
+    border: none;
+    border-radius: 0;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.caja-resenia button.cerrar:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+}
