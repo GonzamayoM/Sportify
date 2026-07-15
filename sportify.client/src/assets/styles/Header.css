@@ -107,6 +107,7 @@ header div{
     background: linear-gradient(180deg, var(--sportify-verde), var(--sportify-verde-secundario));
     font-weight: bold;
     box-shadow: 0 2px 5px black inset;
+    font-size: 0.7rem;
 }
 
 .header-sportify-button-active:last-child:not(.header-sportify-clases-container .header-sportify-button:last-child ){

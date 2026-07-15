@@ -17,19 +17,22 @@ public class MercadoPagoWebhookController : ControllerBase
     private readonly MembresiaService _membresiaService;
     
     private readonly UserManager<Usuario> _userManager;
+    private readonly PagarCompletoService _pagarCompletoService;
 
     public MercadoPagoWebhookController(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         PagarRestoPaymentService pagarRestoPaymentService,
         UserManager<Usuario> userManager,
-        MembresiaService membresiaService)
+        MembresiaService membresiaService,
+        PagarCompletoService pagarCompletoService)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _pagarRestoPaymentService = pagarRestoPaymentService;
         _userManager = userManager;
         _membresiaService = membresiaService;
+        _pagarCompletoService = pagarCompletoService;
     }
 
     [HttpPost]
@@ -221,30 +224,38 @@ public class MercadoPagoWebhookController : ControllerBase
             }
 
             // Si la operación es "pagar resto" (1) ejecuta la lógica de marcar clases pagadas.
-            if (operation == 1)
+            switch (operation)
             {
-                await _pagarRestoPaymentService.OnSuccessAsync(clasesRealIds, user.Id);
-            }
-            else if (operation == 2)
-            {
-                Console.WriteLine("Entro a op 2");
-                await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds, user);
-                Console.WriteLine("paso payment de op 2");
-            }
-            else if (operation == 5){
-                await _membresiaService.crearMembresia(clasesRealIds.ToArray(), fechaClaseInicial, user.Id);
-                // aca va lo de reservar mes siguiente
-                if (! await _membresiaService.reservarMesSiguiente(user.Id, clasesRealIds.First())){
-                    return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+                case 1: {
+                    await _pagarRestoPaymentService.OnSuccessAsync(clasesRealIds, user.Id);
+                    break;
                 }
-            }
-            else if (operation == 6)
-            {
-                await _membresiaService.renovarMembresia(clasesRealIds.ToArray(), user.Id);
-
-                // aca va lo de reservar el siguiente mes
-                if (! await _membresiaService.reservarMesSiguiente(user.Id, clasesRealIds.First())){
-                    return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+                case 2: {
+                    Console.WriteLine("Entro a op 2");
+                    await _pagarRestoPaymentService.OnSuccessSeniaAsync(clasesRealIds, user);
+                    Console.WriteLine("paso payment de op 2");
+                    break;
+                }
+                case 3:
+                case 4: {
+                    _pagarCompletoService.OnSucces(clasesRealIds[0], user);
+                    break;
+                }
+                case 5: {
+                    await _membresiaService.crearMembresia(clasesRealIds.ToArray(), fechaClaseInicial, user.Id);
+                    // aca va lo de reservar mes siguiente
+                    if (! await _membresiaService.reservarMesSiguiente(user.Id, clasesRealIds.First())){
+                        return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+                    }
+                    break;
+                }
+                case 6:{
+                    await _membresiaService.renovarMembresia(clasesRealIds.ToArray(), user.Id);
+                    // aca va lo de reservar el siguiente mes
+                    if (! await _membresiaService.reservarMesSiguiente(user.Id, clasesRealIds.First())){
+                        return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+                    }
+                    break;
                 }
             }
 
@@ -265,7 +276,7 @@ public class MercadoPagoWebhookController : ControllerBase
             {
                 await _pagarRestoPaymentService.OnFailAsync();
             }
-            else if (operation == 2 && clasesRealIds.Count > 0)
+            else if ((operation == 2 || operation == 3) && clasesRealIds.Count > 0)
             {
                 await _pagarRestoPaymentService.OnFailSeniaAsync(clasesRealIds, user.Id);
             }

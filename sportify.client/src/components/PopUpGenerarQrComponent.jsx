@@ -24,7 +24,7 @@ export default function PopUpGenerarQrComponent({open, onClose, claseId}) {
                 setQrSrc(imageUrl);
             }catch(error){
                 console.error("Error al validar qr:", error.response.data.message);
-                setError(error.response.data.message);
+                setError(error.response?.data?.message || "Error al generar el QR");
                 return;
             }
         };

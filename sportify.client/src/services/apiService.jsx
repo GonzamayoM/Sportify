@@ -51,7 +51,8 @@ export const cancelarTurno = (idClaseReal) => api.delete(`/turno/cancelar/${idCl
 // Confirmr turno
 export const confirmarTurno = (idClaseReal) => api.put(`/turno/confirmar/${idClaseReal}`);
 
-
+// Obtener consecuencia de cancelar turno
+export const getConsecuencia = (idClaseReal) => api.get(`/turno/cancelar/${idClaseReal}`)
 
 
 
@@ -111,6 +112,10 @@ export const getClaseEliminadas = async () => {
     const response =await api.get('/clase/clasesEliminadas');
     return response.data;
 }
+export const getClaseRealesEliminadas = async () => {
+    const response =await api.get('/clase/clasesrealesEliminadas');
+    return response.data;
+}
 export const eliminarClase = async (id) => {
     const response = await api.put('/clase/eliminar',id);
     return response.data;
@@ -151,6 +156,11 @@ export const getClasesReales = async (id) => {
     const response = await api.get('/clase/clasesReales', {params: { id }});
     return response.data;
 }
+export const getRealesProfesor = async () => {
+    const response = await api.get('/clase/realesProfesor');
+    return response.data;
+}
+
 
 export const getMembresias = (params) => api.get("/Turno/getMembresias", {params});
 export const hasCuposMembresia = (params) => api.get("/Turno/hasCuposMembresia", {params});
@@ -192,6 +202,9 @@ export const putEditarPlanilla = (planilla) => {
         }
     });
 };
+
+// Obtener el nombre y apellido para la nav bar
+export const getNombre = () => api.get("/api/user/nombre");
 
 
 /* PAGOS */
@@ -257,3 +270,12 @@ export const validateAnotado = (params) => api.get("/Asistencia/validateAnotado"
 export const validateAbonado = (params) => api.get("/Asistencia/validateAbonado", {params});
 export const validateExtra = (params) => api.get("/Asistencia/validateExtra", {params});
 export const setAsistencia = (idClaseReal) => api.put(`/Asistencia/setAsistencia/${idClaseReal}`);
+
+// Controller: Resenia
+export const crearResenia = (reseniaData) => api.post("/Resenia/resenia", reseniaData);
+
+// Controller: ClaseController
+export const getUsuariosXClase = async (idClase) => {
+    const response = await api.get('/Clase/usuariosXClase', { params: { idClase } });
+    return response.data;
+}

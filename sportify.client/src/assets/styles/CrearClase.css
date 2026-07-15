@@ -23,8 +23,15 @@
   margin-bottom: 1.25rem; /* 20px */
   padding: 0.9375rem; /* 15px */
   background-color: #1F1F1F !important;
-  color: #5BB031 !important;
+  color: #336518 !important;
   text-align: center;
+}
+.mensaje.error {
+  color: #ff4d4d !important; 
+}
+
+.mensaje.exito {
+  color: #5BB031 !important; 
 }
 
 /* Oculta el contenedor del mensaje si está vacío */

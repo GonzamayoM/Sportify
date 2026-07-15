@@ -117,6 +117,11 @@ public class ClaseRepo
         return ! await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha > DateTime.Now);
     }
     
+    public async Task<bool> CanCancel(int idClaseReal)
+    {
+        return await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha <= DateTime.Now.AddHours(167));
+    }
+    
     public async Task<bool> IsClaseWeek(int idClaseReal)
     {
         return ! await _context.ClaseReales.AnyAsync(c => c.Id == idClaseReal && c.Fecha < DateTime.Now.AddDays(7));
@@ -136,10 +141,24 @@ public class ClaseRepo
     {
         return await _context.ClaseReales.FindAsync(idClaseReal);
     }
+
+    public async Task<int> GetCronogramaId(int idClaseReal)
+    {
+        return await _context.ClaseReales
+            .Where(c => c.Id == idClaseReal)
+            .Select(c => c.ClaseCronogramaId)
+            .FirstOrDefaultAsync();
+    }
     
     public async Task<double> GetPrecio(int idClaseReal)
     {
         return await _context.ClaseReales.Where(c => c.Id == idClaseReal).Select(c => c.Precio).FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> IsWithin48Hours(int idClaseReal)
+    {
+        DateTime fecha = await _context.ClaseReales.Where(c => c.Id == idClaseReal).Select(c => c.Fecha).FirstOrDefaultAsync();
+        return (fecha - DateTime.Now).TotalHours <= 48;
     }
     
     // el hdp de emilio
@@ -251,6 +270,21 @@ public class ClaseRepo
         
        
     }
+
+    public List<ClaseReal> ClasesRealesActivasProfesor()
+    {
+        
+       DateTime ahora = DateTime.Now;
+    DateTime limiteInferior = ahora.AddHours(-1); 
+    DateTime limiteSuperior = ahora.AddHours(1);  
+
+    var clases = _context.ClaseReales
+        .Where(c => !c.Cancelado && c.Fecha >= limiteInferior )
+        .ToList();
+        
+    return clases;
+       
+    }
     
     public void AgregarClaseReal(ClaseReal claseReal)
     {
@@ -343,14 +377,15 @@ public class ClaseRepo
 
     public List<ClaseReal> getClasesOrdenadas(int id)
     {
-        return _context.ClaseReales.Where(c => c.ClaseCronogramaId == id && c.Fecha.CompareTo(DateTime.Now) >= 0).OrderBy(c => c.Fecha).ToList();
+        return _context.ClaseReales.Where(c => c.ClaseCronogramaId == id && c.Fecha.CompareTo(DateTime.Now) >= 0 && c.Cancelado==false).OrderBy(c => c.Fecha).ToList();
     }
     
     public List<ClaseCronograma> ClasesCronogramaEliminadas()
     {
         return _context.ClaseCronogramas.Where(c => c.Eliminado).ToList();
     }
-    
-    
-
+    public List<ClaseReal> ClasesRealesEliminadas()
+    {
+        return _context.ClaseReales.Where(c => c.Cancelado).ToList();
+    }
 }

@@ -23,6 +23,7 @@ export default function CrearClase() {
     const [Dias, setDias] = useState([]);
     const [Actividad, setActividad] = useState([]);
     const Navigate = useNavigate();
+    const [esError, setEsError] = useState(false);
 const horasDisponibles = [
     "08:00", "09:00", "10:00", "11:00", "12:00", 
     "13:00", "14:00", "15:00", "16:00", "17:00", 
@@ -79,19 +80,20 @@ const horasDisponibles = [
         e.preventDefault();
     
         if (!Clase.nombreActividad || !Clase.descripcion || !Clase.dia || !Clase.hora || !Clase.usuarioId) {
+             setEsError(true);
             setMensaje('Por favor, complete todos los campos.');
             return;
         }
         if (Clase.precio <= 0 ) {
+             setEsError(true);
             setMensaje('El precio no puede ser negativo o 0.');
             return;
         }
         if (Clase.cupo <= 0 ) {
+             setEsError(true);
             setMensaje('El cupo no puede ser negativo.');
             return;
         }
-        // validacion de la hora (Para TimeOnly en C#)
-    // Este Regex verifica el formato HH:mm en 24 horas (ej. "09:30" o "14:45")
     const regexHora = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
      
     if (!regexHora.test(Clase.hora)) {
@@ -100,13 +102,15 @@ const horasDisponibles = [
     }
     const CargarClase = async () => {
         try {
-             await crearClase(Clase); // Llama a la función para crear la clase en el backen
+             await crearClase(Clase);
+             setEsError(false);
              setMensaje('clase creada exitosamente');
              setTimeout(() => {
                 Navigate("/"); 
             }, 2000);
             }
             catch (error) {
+                setEsError(true);
                 setMensaje(error.response?.data?.mensaje || 'Error al crear la clase.'); // Muestra el mensaje de error del backend si existe
             }} 
             CargarClase();  
@@ -115,7 +119,7 @@ const horasDisponibles = [
    return (
         <div className = "creat-clase-page">
             <article className='sportify'> Sportify </article>
-                <div className='mensaje'>
+                <div className={`mensaje ${esError ? 'error' : 'exito'}`}>
                     <strong>{mensaje}</strong>
                 </div>
             <form onSubmit={handleCrearclase} className ="creat-clase">

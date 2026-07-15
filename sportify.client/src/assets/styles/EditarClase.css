@@ -24,8 +24,15 @@
   margin-bottom: 1.25rem; /* 20px */
   padding: 0.9375rem; /* 15px */
   background-color: #1F1F1F; /* Azul clarito */
-  color: #5BB031 !important; /* Azul oscuro */
+  color: #336518 !important; /* Azul oscuro */
   text-align: center;
+}
+.mensaje-editar.error {
+  color: #ff4d4d !important; 
+}
+
+.mensaje-editar.exito {
+  color: #5BB031 !important; 
 }
 
 /* Oculta el contenedor del mensaje si está vacío */
