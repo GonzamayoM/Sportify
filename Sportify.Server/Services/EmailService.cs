@@ -190,7 +190,6 @@ public class EmailService
     
     
     
-    
     public async Task MandarMensajeTurnoConfirmadoConCupon(string toEmail, string nombre, string apellido, ClaseReal clase)
     {
         var email = new MimeMessage();
@@ -308,7 +307,7 @@ public class EmailService
         
         bodyBuilder.HtmlBody = $@"
             <h1>Hola {nombre} {apellido}!</h1>
-            <p>Cancelas tu turno a la clase de {clase.NombreActividad} del dia {clase.Fecha}.</p>
+            <p>Cancelaste tu turno a la clase de {clase.NombreActividad} del dia {clase.Fecha}.</p>
             <p>Este mensaje es automatico. Por favor no responder.</p>
             <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
         ";
