@@ -16,6 +16,9 @@ public class TareaMensualJob : IJob
     {
      try{   
         _servicio.RestaurarClases();
+
+        _servicio.ReservarClasesMembresia();
+
         return Task.CompletedTask;
      }
      catch(Exception ex)

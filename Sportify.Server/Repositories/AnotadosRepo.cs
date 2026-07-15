@@ -73,11 +73,19 @@ public class AnotadosRepo
         {
             UsuarioId = userId,
             ClaseCronogramaId = idCrono,
-            Vencimiento = finDeMes.AddDays(1)
+            Vencimiento = finDeMes.AddDays(1),
+            FechaInicio = DateTime.Today 
         });
 
         await _context.SaveChangesAsync();
     }
+
+    public List<int> getClasesRealesSinReservar(List<int> clasesReales)
+{
+    return clasesReales
+        .Where(id => !_context.Anotados.Any(a => a.ClaseRealId == id))
+        .ToList();
+}
 
     public async Task renovarMembresia(int userId, int cronoId)
     {

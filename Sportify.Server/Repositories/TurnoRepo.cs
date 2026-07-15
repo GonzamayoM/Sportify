@@ -27,25 +27,31 @@ public class TurnoRepo
                                     .Include(m=>m.ClaseCronograma)
                                     .ToListAsync();
     }
+    public List<Membresia> getMembresias()
+    {
+        return  _context.Membresias.Where(m=>m.Vencimiento > DateTime.Today)
+                                    .Include(m=>m.ClaseCronograma)
+                                    .ToList();
+    }
 
     // metodo que para nada fue descaradamente copiado del metodo ReservarCupoDuranteCompra
-    public async Task reservarClasesMembresia(int userId, int idClaseReal)
+    public void reservarClasesMembresia(int userId, int idClaseReal)
     {
-        using var transaction = await _context.Database.BeginTransactionAsync();
+        using var transaction = _context.Database.BeginTransaction();
 
         try
         {
-            await _context.Database.ExecuteSqlRawAsync(
+            _context.Database.ExecuteSqlRaw(
                 "SELECT 1 FROM ClaseReales WHERE Id = {0} FOR UPDATE",
                 idClaseReal);
             // mantengo el chequeo de cupos pero igual DEBERIA ser IMPOSIBLE que no haya cupos al momento de reservar
-            int exito = await _context.ClaseReales
+            int exito = _context.ClaseReales
                 .Where(c => c.Id == idClaseReal && c.Inscriptos < c.Cupo)
-                .ExecuteUpdateAsync(s => s.SetProperty(c => c.Inscriptos, c => c.Inscriptos + 1));
+                .ExecuteUpdate(s => s.SetProperty(c => c.Inscriptos, c => c.Inscriptos + 1));
 
             if (exito == 0)
             {
-                await transaction.CommitAsync();
+                transaction.Commit();
                 return;
             }
 
@@ -56,13 +62,13 @@ public class TurnoRepo
                 ClaseRealId = idClaseReal
             });
 
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
+            _context.SaveChanges();
+            transaction.Commit();
             return;
         }
         catch (Exception e)
         {
-            await transaction.RollbackAsync();
+            transaction.Rollback();
             throw;
         }
     }

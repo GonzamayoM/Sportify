@@ -17,5 +17,6 @@ public class Membresia{
     public ClaseCronograma? ClaseCronograma { get; set; }
     
     public DateTime Vencimiento { get; set; }
+    public DateTime FechaInicio { get; set; }
 
 }
