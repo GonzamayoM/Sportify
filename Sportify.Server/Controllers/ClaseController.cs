@@ -532,7 +532,7 @@ public class ClaseController : ControllerBase
                 return Unauthorized();
             }
 
-            List<int> cr = _claseRepo.GetClasesRealesReservadas(
+            List<int> cr = await _claseRepo.GetClasesRealesReservadas(
                     idClaseCrono, 
                     user.Id, 
                     await _anotadosRepo.getVencimientoMembresia(user.Id, idClaseCrono)

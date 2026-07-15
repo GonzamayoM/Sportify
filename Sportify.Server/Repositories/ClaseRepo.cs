@@ -309,12 +309,12 @@ public class ClaseRepo
                                            
     }
 
-    public List<int> GetClasesRealesReservadas(int cronoId, int userId, DateTime vencimiento)
+    public async Task<List<int>> GetClasesRealesReservadas(int cronoId, int userId, DateTime vencimiento)
     {
-        return _context.Anotados.Where(a=>a.Clase.ClaseCronogramaId == cronoId &&
+        return await _context.Anotados.Where(a=>a.Clase.ClaseCronogramaId == cronoId &&
                                     a.UsuarioId == userId && 
                                     a.EstadoInscripcion == Enums.EstadoInscripcion.reservado &&
-                                    a.Clase.Fecha.Month == vencimiento.Month).Select(a=>a.ClaseRealId).ToList();
+                                    a.Clase.Fecha.Month == vencimiento.Month).Select(a=>a.ClaseRealId).ToListAsync();
     }
 
     public async Task<bool> isSemanaActualOcupada(int[] idsClaseReal, DateTime fechaClaseInicial)

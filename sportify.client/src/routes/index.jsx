@@ -50,7 +50,7 @@ const AppRoutes = () => {
           <Route path="/resenias/nueva/:claseId" element={<ReseniaComponente />} />  
           <Route path="/listar-clasesRealesEliminadas" element={<ListarClasesRealesEliminadas />} />
           <Route path="/listar-datos-usuarios-x-clase/:idClase" element={<UsuariosXClase />} />
-          <Route path="/listar-membresias" element={<ListarMembresiass />} />
+          <Route path="/membresias" element={<ListarMembresias />} />
       </Routes>
     );
   }; 

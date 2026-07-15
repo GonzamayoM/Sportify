@@ -97,7 +97,7 @@ public class AnotadosRepo
     {
         var clases = await _context.Anotados
             .Where(a => idClasesReales.Contains(a.ClaseRealId) && 
-                                               a.EstadoInscripcion == EstadoInscripcion.comprando  && 
+                                               (a.EstadoInscripcion == EstadoInscripcion.comprando || a.EstadoInscripcion == EstadoInscripcion.reservado)  && 
                                                a.UsuarioId == userId && 
                                                a.Cancelado == false)
             .ToListAsync();

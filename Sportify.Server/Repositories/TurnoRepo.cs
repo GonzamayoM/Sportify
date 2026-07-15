@@ -24,6 +24,7 @@ public class TurnoRepo
     {
         return await _context.Membresias.Where(m=>m.UsuarioId == userId &&
                                         (m.Vencimiento > DateTime.Today || m.Vencimiento.Month == DateTime.Today.Month))
+                                    .Include(m=>m.ClaseCronograma)
                                     .ToListAsync();
     }
 
