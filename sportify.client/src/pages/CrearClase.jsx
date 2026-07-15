@@ -91,7 +91,7 @@ const horasDisponibles = [
         }
         if (Clase.cupo <= 0 ) {
              setEsError(true);
-            setMensaje('El cupo no puede ser negativo.');
+            setMensaje('El cupo no puede ser 0 o negativo.');
             return;
         }
     const regexHora = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
