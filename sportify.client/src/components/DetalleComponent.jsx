@@ -185,7 +185,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                                             setEstasSeguro(false);
                                         })
                                     })
-                                }>Entrar Lista De Espera</button>
+                                }>Ingresar a la Lista de Espera</button>
                             )
                             :
                             (hasCupon ?
@@ -193,11 +193,11 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                                     advertencia: "¿Estas seguro de utilizar el cupon?",
                                     confirmar: "Si, utilizar",
                                     onConfirmar: (() => pagarCupon())
-                                })}>Reservar Turno Con Cupon</button>
+                                })}>Reservar Turno Completo con Cupon</button>
                                 :
                             <>
                                 <button className='boton-reservar' onClick={() => handleBotonReservar(2)}>Señar Turno</button>
-                                <button className='boton-reservar' onClick={() => handleBotonReservar(3)}>Reservar Turno</button>
+                                <button className='boton-reservar' onClick={() => handleBotonReservar(3)}>Reservar Turno Completo</button>
                             </>)
                     )
                 }
