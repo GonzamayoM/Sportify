@@ -267,6 +267,7 @@ export const getQrImage = (url) => api.get("/Qr/generar", {
 
 // Controller: AsistenciaController
 export const validateCompleto = (params) => api.get("/Asistencia/validateCompleto", {params});
+export const getClaseCronogramaId = (params) => api.get("/Asistencia/getClaseCronogramaId", {params});
 export const validateSeniado = (params) => api.get("/Asistencia/validateSeniado", {params});
 export const validateReservado = (params) => api.get("/Asistencia/validateReservado", {params});
 export const validateYaAsistio = (params) => api.get("/Asistencia/validateYaAsistio", {params});

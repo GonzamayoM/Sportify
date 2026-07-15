@@ -130,6 +130,27 @@ public class ClaseController : ControllerBase
         }
     }
 
+    [HttpGet("getClaseCronogramaId")]
+    public async Task<IActionResult> getClaseCronogramaId([FromQuery] int idClaseReal)
+    {
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+                
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            return Ok(await _claseRepo.getIdClaseCronograma(idClaseReal));
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
     [HttpGet("{id}")]
     public ActionResult<ClaseReal> ObtenerClaseCronograma(int id)
     {

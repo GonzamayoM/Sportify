@@ -186,7 +186,9 @@ export default function PagarRestoPage() {
             monto={monto}
             operacion={1}
             selectedIds={selectedIds}
-            pagoTodo={getIfPagoTodo()}>
+            pagoTodo={getIfPagoTodo()}
+            semanaInicio={0}
+            fechaInicio={null}>
           </PopupComponent>
         </div>
       </section>

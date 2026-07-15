@@ -2,8 +2,13 @@ import {useState, useEffect} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getProfesores, getMembresias, getClasesRealesRenovar, getPrecioMembresiaRenovada } from '../services/apiService';
 import '../assets/styles/ListarClases.css';
+import '../assets/styles/PagarConTarjetaPage.css'
+import '../assets/styles/PagarRestoPage.css'
 import PopupComponent from "../components/PopupComponent";
 import {toast, Zoom} from 'react-toastify';
+
+
+
 export default function ListarClases() {
     const [membresias, setMembresias] = useState([]);
     const [Profesores, setProfesores] = useState([]);
@@ -80,6 +85,10 @@ export default function ListarClases() {
         }
     };
 
+    const onClickVolver = async () => {
+        navigate("../", {replace: true});
+    };
+
     return (
         <div className='main2'>
             <section className='contenedor'>
@@ -103,6 +112,7 @@ export default function ListarClases() {
                     )
                 }))}
             </section>
+            <button className='boton-secundario' onClick={onClickVolver}>Volver</button>
             <PopupComponent
                 open={isOpen}
                 onClose={() => setIsOpen(false)}
@@ -110,7 +120,7 @@ export default function ListarClases() {
                 monto={costoRenovar}
                 operacion={6}
                 selectedIds={idClasesRenovar}
-                pagoTodo={1}
+                pagoTodo={0}
                 semanaInicio={0}
                 fechaInicio={null}
             />

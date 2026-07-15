@@ -276,11 +276,12 @@ export default function PagoConTarjetaPage() {
             // si se pago todo, volves al inicio
             setTimeout(() => {
                     if(data.pagoTodo === 1) {
-                        if (data.operacion == 1) {
-                            navigate("../perfil", { replace: true });
+                        if (data.operacion == 1 || data.operacion == 6) {
+                            navigate("../", { replace: true });
                         }
-                        else
+                        else{
                             navigate("../cronograma", {replace: true});
+                        }
                     }
                     else
                         // vuelvo a la pagina origen 

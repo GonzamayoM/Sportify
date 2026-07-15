@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { validateCompleto, validateReservado, validateSeniado, validateYaAsistio, setAsistencia, getPrecioAPagarResto } from '../services/apiService';
+import { getClaseCronogramaId, validateCompleto, validateReservado, validateSeniado, validateYaAsistio, setAsistencia, getPrecioAPagarResto, getClasesRealesRenovar, getPrecioMembresiaRenovada } from '../services/apiService';
 import PopupComponent from "../components/PopupComponent";
+import '../assets/styles/PagarConTarjetaPage.css'
+import '../assets/styles/PagarRestoPage.css'
 
 export default function PasarAsistencia(){
     const [searchParams] = useSearchParams();
@@ -9,6 +11,7 @@ export default function PasarAsistencia(){
     const [error, setError] = useState("");
     const [isOpen, setIsOpen] = useState(false);
     const [monto, setMonto] = useState(0);
+    const [selectedIds, setSelectedIds] = useState([]);
     const [casoRechazo, setCasoRechazo] = useState(0);
 
     useEffect = (()=>{
@@ -66,7 +69,7 @@ export default function PasarAsistencia(){
         }
     },[])
 
-    const getMontoAPagar = async () => {
+    const getMontoResto = async () => {
         try {
           const url = new URLSearchParams();
           url.append("claseRealIds", claseId);
@@ -78,16 +81,48 @@ export default function PasarAsistencia(){
           return 0;
         }
       };
-    const onClickPagar = async () => {
+    const onClickResto = async () => {
+        try{
+            const montoCalculado = await getMontoResto();
+            if (montoCalculado <= 0) {
+                return;
+            }
+            setMonto(montoCalculado);
 
-        const montoCalculado = await getMontoAPagar();
+            setSelectedIds(claseId);
 
-        if (montoCalculado <= 0) {
-            return;
+            setIsOpen(true);
+        }catch (error){
+            setError(error.response?.data?.message);
         }
+    };
+    const onClickRenovar = async () => {
+        try{
+            // obtengo la idCronograma en base a la claseId
+            const params = new URLSearchParams();
+            params.append('idClaseReal',claseCronogramaId);
+            const responseCrono = await getClasesRealesRenovar(params);
 
-        setMonto(montoCalculado);
-        setIsOpen(true);
+            // obtengo las clases a renovar pertenecientes a la id cronograma pasada
+            const params2 = new URLSearchParams();
+            params.append('idClaseCrono',responseCrono.data);
+            const responseClases = await getClasesRealesRenovar(params2);
+            setSelectedIds(responseClases.data);
+
+            // obtengo el precio
+            const params3 = new URLSearchParams()   
+            responseClases.data.forEach(id => params3.append("idClasesReales", id));
+            const responsePrecio = await getPrecioMembresiaRenovada(params3);            
+            setMonto(responsePrecio.data);
+            
+            setIsOpen(true);
+        }catch (error){
+            setError(error.response?.data?.message);
+        }
+    };
+
+    const onClickVolver = async () => {
+        navigate("../", {replace: true});
     };
 
     if (error) {
@@ -98,7 +133,8 @@ export default function PasarAsistencia(){
         return (
             <>
                 <h1>Debes terminar de pagar la clase antes de asistir</h1>
-                <button onClick={onClickPagar}>Pagar resto</button>
+                <button onClick={onClickResto}>Pagar resto</button>
+                <button className='boton-secundario' onClick={onClickVolver}>Volver</button>
                 <div>
                     <PopupComponent 
                         open={isOpen} 
@@ -107,7 +143,9 @@ export default function PasarAsistencia(){
                         monto={monto}
                         operacion={1}
                         selectedIds={selectedIds}
-                        pagoTodo={getIfPagoTodo()}>
+                        pagoTodo={1}
+                        semanaInicio={0}
+                        fechaInicio={null}>
                     </PopupComponent>
                 </div>
             </>
@@ -115,12 +153,32 @@ export default function PasarAsistencia(){
     }
 
     if (casoRechazo == 2){
-
+        return (
+            <>
+                <h1>Debes renovar la membresia correspondiente a esta clase antes de asistir</h1>
+                <button onClick={onClickRenovar}>Renovar membresia</button>
+                <button className='boton-secundario' onClick={onClickVolver}>Volver</button>
+                <div>
+                    <PopupComponent 
+                        open={isOpen}
+                        onClose={() => setIsOpen(false)}
+                        onPay={()=>{}}
+                        monto={monto}
+                        operacion={6}
+                        selectedIds={selectedIds}
+                        pagoTodo={1}
+                        semanaInicio={0}
+                        fechaInicio={null}>
+                    </PopupComponent>
+                </div>
+            </>
+        )
     }
 
     return (
         <>
             <h1>Has marcado asistencia correctamente</h1> 
+            <button className='boton-secundario' onClick={onClickVolver}>Volver</button>
         </>
     )
 };
