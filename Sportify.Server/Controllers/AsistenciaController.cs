@@ -22,8 +22,8 @@ public class AsistenciaController : ControllerBase
         _claseRepo = claseRepo;
     }
 
-    [HttpGet("validateAnotado")]
-    public async Task<IActionResult> validateAsistencia([FromQuery] int idClase)
+    [HttpGet("validateCompleto")]
+    public async Task<IActionResult> validateCompleto([FromQuery] int idClase)
     {
         try
         {
@@ -34,13 +34,7 @@ public class AsistenciaController : ControllerBase
                 return Unauthorized();
             }
 
-            // usuario esta en la clase
-            if (! await _anotadoRepo.isClienteAnotado(user.Id, idClase))
-            {
-                return Unauthorized(new { message = "usuario no inscripto a la clase" });
-            }
-
-            return Ok();
+            return Ok(await _anotadoRepo.isClientePagadoCompleto(user.Id, idClase));
         }
         catch (Exception e)
         {
@@ -48,8 +42,8 @@ public class AsistenciaController : ControllerBase
             return StatusCode(500, new { message = e.Message });
         }
     }
-    [HttpGet("validateAbonado")]
-    public async Task<IActionResult> validateAbonado([FromQuery] int idClase)
+    [HttpGet("validateSeniado")]
+    public async Task<IActionResult> validateSeniado([FromQuery] int idClase)
     {
         try
         {
@@ -60,12 +54,27 @@ public class AsistenciaController : ControllerBase
                 return Unauthorized();
             }
 
-            // usuario esta totalmente abonado 
-            if (! await _claseRepo.isUsuarioAbonado(user.Id, idClase))
+            return Ok(await _anotadoRepo.isClienteAnotadoIndividual(user.Id, idClase));
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+    [HttpGet("validateReservado")]
+    public async Task<IActionResult> validateReservado([FromQuery] int idClase)
+    {
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+                
+            if (user == null)
             {
-                return Unauthorized(new { message = "la clase no fue abonada completamente" });
+                return Unauthorized();
             }
-            return Ok();
+
+            return Ok(await _anotadoRepo.isClienteAnotadoMembresia(user.Id, idClase));
         }
         catch (Exception e)
         {
@@ -74,14 +83,34 @@ public class AsistenciaController : ControllerBase
         }
     }
     // usuario ya asistio 
-    /*[HttpGet("validateExtra")]
-    public async Task<IActionResult> validateExtra([FromQuery] int idClase)
+    [HttpGet("validateYaAsistio")]
+    public async Task<IActionResult> validateYaAsistio([FromQuery] int idClase)
     {
-        
-    }*/
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+                
+            if (user == null)
+            {
+                return Unauthorized();
+            }
 
-    [HttpPut("setAsistencia/{idClaseReal}")]
-    public async Task<IActionResult> setAsistencia([FromRoute] int idClaseReal)
+            if (await _claseRepo.hasUsuarioAsistido(user.Id, idClase))
+            {
+                return Unauthorized(new { message = "el usuario ya asistio a esta clase" });
+            }
+
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpPut("setAsistencia/{idClase}")]
+    public async Task<IActionResult> setAsistencia([FromRoute] int idClase)
     {
         try{
             var user = await _userManager.GetUserAsync(User);
@@ -92,7 +121,7 @@ public class AsistenciaController : ControllerBase
             }
 
             // marcar asistencia 
-            await _claseRepo.setearAsistencia(user.Id, idClaseReal);
+            await _claseRepo.setearAsistencia(user.Id, idClase);
             return Ok();
         }
         catch (Exception e)

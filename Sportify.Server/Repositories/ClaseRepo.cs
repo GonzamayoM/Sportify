@@ -24,12 +24,13 @@ public class ClaseRepo
 
     }
     
-    public async Task<bool> isUsuarioAbonado(int userId, int claseId)
+    
+    public async Task<bool> hasUsuarioAsistido(int userId, int claseId)
     {
-        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == claseId && a.UsuarioId == userId && a.EstadoInscripcion == Enums.EstadoInscripcion.completo);
-
+        return await _context.ClaseHistorial.AnyAsync(ch=>ch.ClaseRealId == claseId && 
+                                                            ch.UsuarioId == userId &&
+                                                            ch.Asistio);
     }
-
     public async Task setearAsistencia(int userId, int claseId)
     {
         var ch = await _context.ClaseHistorial

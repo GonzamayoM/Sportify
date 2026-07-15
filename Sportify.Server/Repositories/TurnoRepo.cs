@@ -20,6 +20,7 @@ public class TurnoRepo
         _acreditadosRepo = acreditadosRepo;
     }
 
+    // getMembresias para cuando hay que renovar
     public async Task<List<Membresia>> getMembresias(int userId)
     {
         return await _context.Membresias.Where(m=>m.UsuarioId == userId &&
@@ -27,6 +28,7 @@ public class TurnoRepo
                                     .Include(m=>m.ClaseCronograma)
                                     .ToListAsync();
     }
+    // getMembresias para cuando hay que reservar clasesReales al inicio del mes
     public List<Membresia> getMembresias()
     {
         return  _context.Membresias.Where(m=>m.Vencimiento > DateTime.Today)

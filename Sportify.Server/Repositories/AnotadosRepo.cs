@@ -12,12 +12,24 @@ public class AnotadosRepo
     {
         this._context = context;
     }
-    public async Task<bool> isClienteAnotado(int userId, int claseId)
+
+    public async Task<bool> isClientePagadoCompleto(int userId, int claseId)
     {
-        Usuario u = await _context.Anotados.Where(a => a.ClaseRealId == claseId && a.UsuarioId == userId && a.EstadoInscripcion == EstadoInscripcion.seniado && a.EstadoInscripcion >= EstadoInscripcion.seniado)
-                                            .Select(a => a.Usuario)
-                                            .FirstOrDefaultAsync();
-        return u != null;
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == claseId && a.UsuarioId == userId && a.EstadoInscripcion >= Enums.EstadoInscripcion.completo);
+
+    }
+
+    public async Task<bool> isClienteAnotadoIndividual(int userId, int claseId)
+    {
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == claseId && 
+                                                    a.UsuarioId == userId && 
+                                                    a.EstadoInscripcion == EstadoInscripcion.seniado);
+    }
+    public async Task<bool> isClienteAnotadoMembresia(int userId, int claseId)
+    {
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == claseId && 
+                                                    a.UsuarioId == userId && 
+                                                    a.EstadoInscripcion == EstadoInscripcion.reservado);
     }
     public List<int> getInscriptos(int idclase)
     {

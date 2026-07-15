@@ -266,10 +266,11 @@ export const getQrImage = (url) => api.get("/Qr/generar", {
 });
 
 // Controller: AsistenciaController
-export const validateAnotado = (params) => api.get("/Asistencia/validateAnotado", {params});
-export const validateAbonado = (params) => api.get("/Asistencia/validateAbonado", {params});
-export const validateExtra = (params) => api.get("/Asistencia/validateExtra", {params});
-export const setAsistencia = (idClaseReal) => api.put(`/Asistencia/setAsistencia/${idClaseReal}`);
+export const validateCompleto = (params) => api.get("/Asistencia/validateCompleto", {params});
+export const validateSeniado = (params) => api.get("/Asistencia/validateSeniado", {params});
+export const validateReservado = (params) => api.get("/Asistencia/validateReservado", {params});
+export const validateYaAsistio = (params) => api.get("/Asistencia/validateYaAsistio", {params});
+export const setAsistencia = (idClase) => api.put(`/Asistencia/setAsistencia/${idClase}`);
 
 // Controller: Resenia
 export const crearResenia = (reseniaData) => api.post("/Resenia/resenia", reseniaData);
