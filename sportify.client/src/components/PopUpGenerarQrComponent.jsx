@@ -13,6 +13,7 @@ export default function PopUpGenerarQrComponent({open, onClose, claseId}) {
             if (!open) return;
 
             try{
+                
                 const params = new URLSearchParams();
                 params.append("idClase", claseId);
                 await validateQrGeneration(params);
@@ -22,7 +23,7 @@ export default function PopUpGenerarQrComponent({open, onClose, claseId}) {
                 const imageUrl = URL.createObjectURL(response.data);
                 setQrSrc(imageUrl);
             }catch(error){
-                console.error("Error al validar qr:", error);
+                console.error("Error al validar qr:", error.response.data.message);
                 setError(error.response?.data?.message || "Error al generar el QR");
                 return;
             }

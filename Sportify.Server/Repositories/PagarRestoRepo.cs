@@ -51,7 +51,7 @@ public class PagarRestoRepo
             return 0;
     }
     // al pagarse el resto de una o varias clases, se deben marcar todas como pagadas en historialClase
-    public async Task<int> SetClasesPagadas(List<int> clasesRealIds)
+    public async Task<int> SetClasesPagadas(List<int> clasesRealIds, int userId)
     {
         if (clasesRealIds.Count == 0)
         {

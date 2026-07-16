@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Models;
 using Sportify.Server.Repositories;
 using Sportify.Server.Services;
+using Sportify.Server.Dtos;
 
 namespace Sportify.Server.Controllers;
 
@@ -20,8 +21,10 @@ public class TurnoController : ControllerBase
     private readonly AvanzarListaService _avanzarListaService;
     private readonly PagarSeniaRepo _pagarSeniaRepo;
     private readonly AcreditadosRepo _acreditadosRepo;
+    private readonly AnotadosRepo _anotadosRepo;
+    private readonly MembresiaService _membresiaService;
     
-    public TurnoController(ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService, UserManager<Usuario> userManager, AvanzarListaService avanzarListaService, PagarSeniaRepo pagarSeniaRepo, AcreditadosRepo acreditadosRepo)
+    public TurnoController(MembresiaService membresiaService ,AnotadosRepo anotadosRepo, ClaseRepo claseRepo, TurnoRepo turnoRepo, EmailService emailService, UserManager<Usuario> userManager, AvanzarListaService avanzarListaService, PagarSeniaRepo pagarSeniaRepo, AcreditadosRepo acreditadosRepo)
     {
         _claseRepo = claseRepo;
         _turnoRepo = turnoRepo;
@@ -30,7 +33,218 @@ public class TurnoController : ControllerBase
         _avanzarListaService = avanzarListaService;
         _pagarSeniaRepo = pagarSeniaRepo;
         _acreditadosRepo = acreditadosRepo;
+        _anotadosRepo = anotadosRepo;
+        _membresiaService = membresiaService;
     }
+    // logica de membresia
+    [HttpPost("iniciarReservaMembresia")]
+    public async Task<IActionResult> iniciarReservaMembresia([FromBody] int[] idClasesReales)
+    {
+        try{
+            Console.Write("trolaso2");
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+            // llamo a ReservarTurno en TurnoRepo para todas las clases desde la semana a la que asistira hasta el fin de mes
+            foreach (var idClaseReal in idClasesReales)
+            {
+                await _turnoRepo.ReservarCupoDuranteCompra(idClaseReal, user.Id);
+            }
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+    
+    [HttpGet("hasCuposMembresia")]
+    public async Task<IActionResult> hasCuposMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            int semana = 1; // 1 = semana de la clase ; 2 = semana siguiente pues la primera esta ocupada
+            // chequeo que todas las clases de la semana actual tengan cupo 
+            if (await _claseRepo.isSemanaActualOcupada(idClasesReales, fechaClaseInicial))
+            {
+                // si no, cheque que la semana siguiente hay cupo
+                if (await _claseRepo.isSemanaSiguienteOcupada(idClasesReales, fechaClaseInicial))
+                {
+                    // si no, no se puede reservar la membresia
+                    return BadRequest(new { message = "No es posible reservar la membresia debido a la falta de cupos" });   
+                }    
+                semana = 2;
+            }
+            return Ok(semana);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpGet("getPrecioMembresia")]
+    public async Task<IActionResult> getPrecioMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            double precio;
+            // chequeo si el user tiene penalizacion 
+            if (await _acreditadosRepo.HasPenalizacion(user.Id))
+            {
+                // calculo precio para todo el mes
+                precio = await _claseRepo.calcularPrecioMesCompleto(idClasesReales, fechaClaseInicial);
+            }
+            else
+            {
+                // calculo precio desde la fecha de la clase inicial 
+                precio = await _claseRepo.calcularPrecioDesdeFechaInicial(idClasesReales, fechaClaseInicial);
+            }
+            return Ok(precio);
+        }catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+    [HttpGet("getPrecioMembresiaRenovada")]
+    public async Task<IActionResult> getPrecioMembresiaRenovada([FromQuery] int[] idClasesReales)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            double precio;
+            // chequeo si el user tiene penalizacion 
+            if (await _acreditadosRepo.HasPenalizacion(user.Id))
+            {
+                // calculo precio para todo el mes
+                precio = await _claseRepo.calcularPrecioMesCompletoRenovacion(idClasesReales);
+            }
+            else
+            {
+                // calculo precio desde la fecha actual 
+                precio = await _claseRepo.calcularPrecioDesdeFechaActualRenovacion(idClasesReales);
+            }
+            return Ok(precio);
+        }catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpPost("failMembresia")]
+    public async Task<IActionResult> OnFailMembresia([FromBody] int[] idClasesReales)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            // obtengo el cronogramaId de la primer id de idClasesReales
+            if(await _membresiaService.verificarMembresia(idClasesReales, user.Id))
+            {
+                return Unauthorized(new {message = "El usuario ya tiene la membresia"});
+            }
+            
+            await _pagarSeniaRepo.onPagoSeniaFail(idClasesReales.ToList(), user.Id);
+            return Ok();
+        }catch(Exception e)
+        {
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpPost("successMembresia")]
+    public async Task<IActionResult> OnSuccessMembresia([FromBody] MembresiaDto dto)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            await _membresiaService.crearMembresia(dto.idClasesReales, dto.fechaClaseInicial, user.Id);
+
+            // aca va lo de reservar el siguiente mes
+            if (! await _membresiaService.reservarMesSiguiente(user.Id, dto.idClasesReales[0])){
+                return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+            }
+
+            return Ok();
+        }catch(Exception e)
+        {
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    [HttpGet("getMembresias")]
+    public async Task<IActionResult> getMembresia()
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            return Ok(await _turnoRepo.getMembresias(user.Id));
+        }catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
+    // logica para renovar membresia, tendria que haber hecho un membresiaConttroller lpm
+    [HttpPost("successMembresiaRenovada")]
+    public async Task<IActionResult> OnSuccessMembresiaRenovada([FromBody] int[] idClasesReales)
+    {
+        try{
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            await _membresiaService.renovarMembresia(idClasesReales, user.Id);
+
+            // aca va lo de reservar el siguiente mes
+            if (! await _membresiaService.reservarMesSiguiente(user.Id, idClasesReales[0])){
+                return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+            }
+
+            return Ok();
+        }catch(Exception e)
+        {
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+    ////
     
     [HttpPost("reservar/{idClaseReal}")]
     public async Task<IActionResult> ReservarCupoDuranteCompra([FromRoute] int idClaseReal)

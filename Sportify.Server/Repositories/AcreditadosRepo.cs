@@ -47,4 +47,9 @@ public class AcreditadosRepo
     {
         return await _context.Membresias.AnyAsync(m=> m.UsuarioId == idUsuario && m.ClaseCronogramaId == idClaseCronograma && m.Vencimiento.Month >= DateTime.Now.Month);
     }
+
+    public async Task<bool> HasPenalizacion(int userId)
+    {
+        return await _context.Acreditaciones.AnyAsync(a=>a.UsuarioId == userId && a.Penalizaciones >= 3);
+    }
 }

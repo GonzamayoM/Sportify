@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { getPrecioAPagarResto, getPrecioAPagarSenia, onFailSeniaNormal, getPrecioAPagarCompleto } from "../services/apiService";
 import { onFailRestoNormal, onFailResto } from "../services/apiService";
 import { onSuccessResto, onSuccessSenia, getHasCupon, onSuccessCompleto, onSuccessLista, onFailCompleto } from "../services/apiService";
+import { onFailMembresia, onSuccessMembresia, getPrecioMembresia, getPrecioMembresiaRenovada, onSuccessMembresiaRenovada } from "../services/apiService";
 import { realizarPago } from "../services/apiService";
 import { descontarMonto } from "../services/apiService";
 import '../assets/styles/PagarConTarjetaPage.css'
@@ -120,7 +121,24 @@ export default function PagoConTarjetaPage() {
                         console.log(data.selectedIds[0])
                         let response = await getPrecioAPagarCompleto(data.selectedIds[0]);
                         setPrecioPagar(response.data);
-                        break
+                        break;
+                    }
+                    case 5 : {
+                        const params = new URLSearchParams();
+                        data.selectedIds.forEach(id => params.append("idClasesReales", id));
+                        params.append("fechaClaseInicial", data.fechaInicio);
+                        
+                        const response = await getPrecioMembresia(params);
+                        setPrecioPagar(response.data);
+                        break;
+                    }
+                    case 6: {
+                        const params = new URLSearchParams();
+                        data.selectedIds.forEach(id => params.append("idClasesReales", id));
+                        
+                        const response = await getPrecioMembresiaRenovada(url);
+                        setPrecioPagar(response.data);
+                        break;
                     }
                 }
                 
@@ -179,7 +197,11 @@ export default function PagoConTarjetaPage() {
                 case 3:{
                     console.log(data.selectedIds[0])
                     await onFailCompleto(data.selectedIds[0]);
-                    break
+                    break;
+                }
+                case 5:{
+                    await onFailMembresia(data.selectedIds);
+                    break;
                 }
             }
 
@@ -218,10 +240,21 @@ export default function PagoConTarjetaPage() {
                 }
                 case 3:{
                     await onSuccessCompleto(data.selectedIds[0]);
-                    break
+                    break;
                 }
                 case 4:{
                     await onSuccessLista(data.selectedIds[0]);
+                    break;
+                }
+                case 5:{
+
+                    await onSuccessMembresia({idClasesReales: data.selectedIds, 
+                                              fechaClaseInicial: data.fechaInicio});
+                    break;
+                }
+                case 6:{
+                    await onSuccessMembresiaRenovada(data.selectedIds);
+                    break;
                 }
             }
 
@@ -243,11 +276,12 @@ export default function PagoConTarjetaPage() {
             // si se pago todo, volves al inicio
             setTimeout(() => {
                     if(data.pagoTodo === 1) {
-                        if (data.operacion == 1) {
-                            navigate("../perfil", { replace: true });
+                        if (data.operacion == 1 || data.operacion == 6) {
+                            navigate("../", { replace: true });
                         }
-                        else
+                        else{
                             navigate("../cronograma", {replace: true});
+                        }
                     }
                     else
                         // vuelvo a la pagina origen 

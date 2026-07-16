@@ -1,9 +1,11 @@
 ﻿import React, { useRef, useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
 import {tieneCupon, hasMembresiaVigente, getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales, reservarTurnoCupon} from "@/services/apiService.jsx";
+import { hasCuposMembresia, getPrecioMembresia, iniciarReservaMembresia, getHasRecargo } from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
+import { getClasesRealesMesAct } from '../services/apiService.jsx';
 import EstasSeguroComponent from "../components/EstasSeguroComponent.jsx";
 import {toast, Zoom} from 'react-toastify';
 
@@ -18,8 +20,12 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [hasMembresia, setHasMembresia] = useState(false);
     const [estasSeguro, setEstasSeguro] = useState(false);
     const [showRes, setShowRes] = useState(false);
+    const [recargo, setRecargo] = useState(false);
+    const [semanaInicio, setSemanaInicio] = useState(0);
 
-    // lo podria haacer mejor, pero... -gonza
+    const precioMembresia = useRef(0);
+    const clasesrealesMesAct=useRef([]);
+    // lo podria haacer mejor, pero... -gonza ??? -angel
     const operacion = useRef(-1);
     
     const navigate=useNavigate();
@@ -102,15 +108,48 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             return;
         }
     }
-    
+    const cargarClasesMesAct= async () => {
+        try{
+            const params = new URLSearchParams();
+            params.append("idClaseCrono", clase.claseCronogramaId);
+            params.append("fechaClaseInicial", clase.fecha);
+            const response = await getClasesRealesMesAct(params);
+
+            return response.data;
+        }
+        catch(error){
+            setMensaje("Error al cargar las clases");
+            setMostrarmen(true);
+            return;
+        }
+    }
+    const handleReservaMembresia = async () => {
+        console.log("trolaso");
+        await iniciarReservaMembresia(clasesrealesMesAct.current);
+    } 
+
     const handleMembresia = async () => {
         try{
-            await cargarClases();
-            await reservarMembresia();
+            clasesrealesMesAct.current = await cargarClasesMesAct();
+
+            const params = new URLSearchParams();
+            clasesrealesMesAct.current.forEach(id => params.append("idClasesReales", id));
+            params.append("fechaClaseInicial", clase.fecha);
+
+            const responseWeek = await hasCuposMembresia(params);
+            console.log(responseWeek.data);
+            setSemanaInicio(responseWeek.data);
+
+            const responsePrice = await getPrecioMembresia(params);
+            console.log(responsePrice.data);
+            precioMembresia.current = responsePrice.data;
+
+            operacion.current = 5; // 5 = pago de membresia
+
             setIsOpen(true);
         }
         catch(error){
-            setMensaje("Error al cargar la membresia");
+            setMensaje(error.response.data.message);
             setMostrarmen(true);
         }
     }
@@ -143,6 +182,16 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             });
         }
     }
+
+    const getRecargo = async () => {
+            try {
+                const response = await getHasRecargo();
+                return response.data;
+            }catch (error){
+                console.error("Error al obtener el recargo:", error);
+                return 0;
+            }
+    };
     
     // Funcion que presionamos el boton de reservar
     async function handleBotonReservar(op){
@@ -151,6 +200,8 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             // Esto se deja como respaldo de que obtenga un cupon cuando ya abrio el menu de detalle 
             let cupon = await tieneCupon();
             setHasCupon(cupon.data);
+
+            setRecargo(await getRecargo());
             
             operacion.current = op;
             setIsOpen(true);
@@ -242,11 +293,14 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                 <PopupComponent
                     open={isOpen}
                     onClose={() => setIsOpen(false)}
-                    onPay={() => handleReservar()}
-                    monto={operacion.current === 2 ? clase.precio/2 : clase.precio}
+                    onPay={operacion.current === 5 ? ()=>handleReservaMembresia() : () => handleReservar()}
+                    monto={operacion.current === 5 ? precioMembresia.current : (operacion.current === 2 ? clase.precio/2 : clase.precio)}
                     operacion={operacion.current}
-                    selectedIds={clasesreales.length > 0 ? clasesreales : [clase.id]}
+                    selectedIds={operacion.current === 5 ? clasesrealesMesAct.current : (clasesreales.length > 0 ? clasesreales : [clase.id])}
                     pagoTodo={1}
+                    semanaInicio={operacion.current === 5 ? semanaInicio : 0}
+                    fechaInicio={operacion.current === 5 ? clase.fecha : 0}
+                    tieneRecargo={recargo}
                 />
             )}
             {

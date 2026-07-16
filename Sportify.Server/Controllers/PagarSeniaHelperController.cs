@@ -115,6 +115,24 @@ public class PagarSeniaHelperController : ControllerBase
         }
     }
 
+
+    [HttpGet("recargo")]
+    public async Task<IActionResult> hasRecargo()
+    {
+        try {
+            var user = await _userManager.GetUserAsync(User);
+            
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+            return Ok(await _pagarSeniaRepo.GetRecargo(user.Id));
+        } catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
     [HttpGet("precio")]
     public async Task<IActionResult> getPrecioAPagar([FromQuery] int[] claseRealIds)
     {

@@ -37,6 +37,7 @@ public class QrController : ControllerBase
 
             // user es un profesor
             Usuario u = _usuarioRepo.getUsuario(user.Id);
+            Console.WriteLine($"User de rol: {user.Id}");
             if (u.Rol != Rol.profe)
             {
                 return Unauthorized(new { message = "El usuario no es un profesor" });
@@ -54,7 +55,7 @@ public class QrController : ControllerBase
             DateTime max = cr.Fecha.AddMinutes(30); 
             if (!(DateTime.Now >= min && DateTime.Now <= max))
             {
-                return Unauthorized(new { message = "La clase aun no a empezado" });
+                return Unauthorized(new { message = "solo se puede generar QR en el transcurso de la clase" });
             }
             Console.WriteLine("Valide la fecha");
 

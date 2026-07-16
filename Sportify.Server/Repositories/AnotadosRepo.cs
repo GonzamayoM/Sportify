@@ -1,5 +1,6 @@
 using Sportify.Server.Context;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
 namespace Sportify.Server.Repositories;
@@ -10,6 +11,25 @@ public class AnotadosRepo
     public AnotadosRepo(SportifyDB context)
     {
         this._context = context;
+    }
+
+    public async Task<bool> isClientePagadoCompleto(int userId, int claseId)
+    {
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == claseId && a.UsuarioId == userId && a.EstadoInscripcion >= Enums.EstadoInscripcion.completo);
+
+    }
+
+    public async Task<bool> isClienteAnotadoIndividual(int userId, int claseId)
+    {
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == claseId && 
+                                                    a.UsuarioId == userId && 
+                                                    a.EstadoInscripcion == EstadoInscripcion.seniado);
+    }
+    public async Task<bool> isClienteAnotadoMembresia(int userId, int claseId)
+    {
+        return await _context.Anotados.AnyAsync(a => a.ClaseRealId == claseId && 
+                                                    a.UsuarioId == userId && 
+                                                    a.EstadoInscripcion == EstadoInscripcion.reservado);
     }
     public List<int> getInscriptos(int idclase)
     {
@@ -53,6 +73,59 @@ public class AnotadosRepo
         {
             return false;
         }
+    }
+
+    public async Task crearMembresia(int userId, int idCrono, DateTime fechaClaseInicial)
+    {
+        DateTime finDeMes = new DateTime(fechaClaseInicial.Year, 
+                                         fechaClaseInicial.Month, 
+                                         DateTime.DaysInMonth(fechaClaseInicial.Year, fechaClaseInicial.Month));
+
+        _context.Membresias.Add(new Membresia
+        {
+            UsuarioId = userId,
+            ClaseCronogramaId = idCrono,
+            Vencimiento = finDeMes.AddDays(1),
+            FechaInicio = DateTime.Today 
+        });
+
+        await _context.SaveChangesAsync();
+    }
+
+    public List<int> getClasesRealesSinReservar(List<int> clasesReales)
+{
+    return clasesReales
+        .Where(id => !_context.Anotados.Any(a => a.ClaseRealId == id))
+        .ToList();
+}
+
+    public async Task renovarMembresia(int userId, int cronoId)
+    {
+        Membresia m = _context.Membresias.FirstOrDefault(m=>m.ClaseCronogramaId == cronoId &&
+                                                            m.UsuarioId == userId);
+        m.Vencimiento = m.Vencimiento.AddMonths(1);
+        _context.SaveChanges();
+    }
+
+    public async Task<DateTime> getVencimientoMembresia(int userId, int cronoId)
+    {
+        return await _context.Membresias.Where(m=>m.ClaseCronogramaId == cronoId && m.UsuarioId == userId)
+                                    .Select(m=>m.Vencimiento).FirstOrDefaultAsync();
+    }
+
+    public async Task marcarClasesComoCompletas(int[] idClasesReales, int userId)
+    {
+        var clases = await _context.Anotados
+            .Where(a => idClasesReales.Contains(a.ClaseRealId) && 
+                                               (a.EstadoInscripcion == EstadoInscripcion.comprando || a.EstadoInscripcion == EstadoInscripcion.reservado)  && 
+                                               a.UsuarioId == userId && 
+                                               a.Cancelado == false)
+            .ToListAsync();
+
+        foreach(var c in clases)
+            c.EstadoInscripcion = EstadoInscripcion.completo;
+
+        await _context.SaveChangesAsync();
     }
     
 }

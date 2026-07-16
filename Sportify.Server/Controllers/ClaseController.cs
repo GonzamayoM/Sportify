@@ -130,6 +130,27 @@ public class ClaseController : ControllerBase
         }
     }
 
+    [HttpGet("getClaseCronogramaId")]
+    public async Task<IActionResult> getClaseCronogramaId([FromQuery] int idClaseReal)
+    {
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+                
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            return Ok(await _claseRepo.getIdClaseCronograma(idClaseReal));
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, new { message = e.Message });
+        }
+    }
+
     [HttpGet("{id}")]
     public ActionResult<ClaseReal> ObtenerClaseCronograma(int id)
     {
@@ -503,7 +524,52 @@ public class ClaseController : ControllerBase
         {
             return BadRequest(new { message = "error al conseguir las clases" });
         }
-    }
+    } 
+    [HttpGet("clasesRealesMesAct")]
+    public async Task<ActionResult<List<int>>> getClasesRealesMesAct([FromQuery] int idClaseCrono, [FromQuery] DateTime fechaClaseInicial)
+    {
+        try {
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+            return Ok(_claseRepo.getClasesRealesMesActual(idClaseCrono, fechaClaseInicial));
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new {message="No se pudieron cargar las clases"});
+        }
+    } 
+
+    // logica para renovar membresia, tendria que haber hecho un membresiaConttroller lpm
+    [HttpGet("clasesRealesRenovar")]
+    public async Task<ActionResult<List<int>>> getClasesRealesRenovar([FromQuery] int idClaseCrono)
+    {
+        try {
+            var user = await _userManager.GetUserAsync(User);        
+            if (user == null)
+            {
+                return Unauthorized();
+            }
+
+            List<int> cr = await _claseRepo.GetClasesRealesReservadas(
+                    idClaseCrono, 
+                    user.Id, 
+                    await _anotadosRepo.getVencimientoMembresia(user.Id, idClaseCrono)
+            );
+            if (cr.Count <= 0)
+            {
+                return BadRequest(new {message="No hay clases para renovar, debes esperar al siguiente mes"});
+            }
+
+            return Ok(cr);                                                                          
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
+    } 
 
     [HttpGet("clasesrealesEliminadas")]
     public ActionResult<ClaseReal> GetClasesRealesEliminadas()

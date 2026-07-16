@@ -1,13 +1,20 @@
 using Sportify.Server.Context;
 using Sportify.Server.Models;
 using Sportify.Server.Enums;
+using Sportify.Server.Repositories;
 namespace Sportify.Server.Services;
 public class ServicioMensual
 {
     private SportifyDB _context;
-    public ServicioMensual(SportifyDB context)
+    private readonly TurnoRepo _turnoRepo;
+    private readonly AnotadosRepo _anotadosRepo;
+    private readonly ClaseRepo _claseRepo;
+    public ServicioMensual(ClaseRepo claseRepo, TurnoRepo turnoRepo, AnotadosRepo anotadosRepo, SportifyDB context)
     {
         this._context=context;
+        _claseRepo = claseRepo;
+        _turnoRepo = turnoRepo;
+        _anotadosRepo = anotadosRepo;
     }
     
     public void RestaurarClases()
@@ -22,6 +29,26 @@ public class ServicioMensual
             acre.Penalizaciones=0;
         }
          _context.SaveChanges();
+    }
+
+    public void ReservarClasesMembresia()
+    {
+        // reviso todas las membresias del usuario y marco como reservadas todas las clasesReales que
+        // esten en el mes del vencimiento de la membresia y que no esten reservadas ya
+
+        // obtengo todas las membresias 
+        List<Membresia> membresias = _turnoRepo.getMembresias();
+
+        foreach(Membresia membresia in membresias){
+
+            List<int> clasesReales = _claseRepo.getClasesRealesMesActual(membresia.ClaseCronogramaId, membresia.Vencimiento);
+            List<int> clasesRealesSinReserva = _anotadosRepo.getClasesRealesSinReservar(clasesReales);
+
+            foreach (int id in clasesRealesSinReserva)
+            {
+                _turnoRepo.reservarClasesMembresia(membresia.UsuarioId, id);
+            }
+        }
     }
     
     private void CrearClasesReales(ClaseCronograma claseCronograma)

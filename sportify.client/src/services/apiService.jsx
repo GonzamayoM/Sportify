@@ -139,8 +139,20 @@ export const agregarEspera = async (id) =>{
     const response = await api.post(`/turno/lista-espera/${id}`);
     return response.data; 
 }
-export const reservarMembresia = async (id) =>{
-    const response = await api.post(`/turno/reservar/${id}`);
+export const iniciarReservaMembresia = async (idClasesReales) =>{
+    const response = await api.post(`/turno/iniciarReservaMembresia`,idClasesReales);
+    return response.data;
+}
+export const onFailMembresia = async (idClasesReales) =>{
+    const response = await api.post(`/turno/failMembresia`,idClasesReales);
+    return response.data;
+}
+export const onSuccessMembresia = async (dto) =>{
+    const response = await api.post(`/turno/successMembresia`,dto);
+    return response.data;
+}
+export const onSuccessMembresiaRenovada = async (idClasesReales) =>{
+    const response = await api.post(`/turno/successMembresiaRenovada`,idClasesReales);
     return response.data;
 }
 export const getClasesReales = async (id) => {
@@ -161,6 +173,13 @@ export const getClasesPasadasprof = async () => {
 }
 
 
+export const getMembresias = (params) => api.get("/Turno/getMembresias", {params});
+export const hasCuposMembresia = (params) => api.get("/Turno/hasCuposMembresia", {params});
+export const getPrecioMembresia = (params) => api.get("/Turno/getPrecioMembresia", {params});
+export const getPrecioMembresiaRenovada = (params) => api.get("/Turno/getPrecioMembresiaRenovada", {params});
+
+export const getClasesRealesRenovar = (params) => api.get("/Clase/clasesRealesRenovar", {params});
+export const getClasesRealesMesAct = (params) => api.get("/Clase/clasesRealesMesAct", {params});
 // Funcionalidades para perfil del profe
 export const getPerfilProfe = () => api.get("/api/user/perfil");
 
@@ -229,6 +248,7 @@ export const onFailSeniaNormal = (claseRealIds) => api.post("/PagarSeniaHelper/f
 export const getPrecioAPagarSenia = (params) => api.get("/PagarSeniaHelper/precio", {params});
 
 export const getHasCupon = () => api.get("/PagarSeniaHelper/tieneCupon");
+export const getHasRecargo = () => api.get("/PagarSeniaHelper/recargo");
 
 export const onSuccessCompleto = (idClaseReal) => api.post("/PagarCompleto/PagarCompletoExito", idClaseReal);
 
@@ -257,6 +277,13 @@ export const getQrImage = (url) => api.get("/Qr/generar", {
     responseType: "blob",
 });
 
+// Controller: AsistenciaController
+export const validateCompleto = (params) => api.get("/Asistencia/validateCompleto", {params});
+export const getClaseCronogramaId = (params) => api.get("/Asistencia/getClaseCronogramaId", {params});
+export const validateSeniado = (params) => api.get("/Asistencia/validateSeniado", {params});
+export const validateReservado = (params) => api.get("/Asistencia/validateReservado", {params});
+export const validateYaAsistio = (params) => api.get("/Asistencia/validateYaAsistio", {params});
+export const setAsistencia = (idClase) => api.put(`/Asistencia/setAsistencia/${idClase}`);
 
 // Controller: Resenia
 export const crearResenia = (reseniaData) => api.post("/Resenia/resenia", reseniaData);
