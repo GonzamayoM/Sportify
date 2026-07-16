@@ -3,6 +3,7 @@ using MimeKit;
 using MimeKit.Utils;
 using Sportify.Server.Enums;
 using Sportify.Server.Models;
+using System.Globalization;
 
 namespace Sportify.Server.Services;
 
@@ -736,5 +737,116 @@ public class EmailService
         await smtp.DisconnectAsync(true); // Cierra la conexión.
     }
 
+    public async Task MandarMensajeMembresiaComprada(string toEmail, string nombre, string apellido, List<ClaseReal> clases, Membresia membresia)
+    {
+        var diaEnEspañol = clases.First().Fecha.ToString("dddd", new CultureInfo("es-ES"));
+        var mesEnEspañol = clases.First().Fecha.ToString("MMMM", new CultureInfo("es-ES"));
 
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
+        email.To.Add(MailboxAddress.Parse(toEmail)); 
+        email.Subject = "Has comprado correctamente la membresia para los dias: " + diaEnEspañol + " en el horario: " + clases.First().Fecha.Hour + "!";
+
+        var bodyBuilder = new BodyBuilder();
+        var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+        var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+        image.ContentId = MimeUtils.GenerateMessageId();
+
+        
+        bodyBuilder.HtmlBody = $@"
+            <h1>Hola {nombre} {apellido}!</h1>
+            <p>Has comprado la membresia de la actividad: {membresia.ClaseCronograma.NombreActividad}.</p>
+            <p>Tu membresia sera vigente durante el mes: {mesEnEspañol} en los dias: {diaEnEspañol} y para el horario: {clases.First().Fecha.Hour} </p>
+            <p>Tu membresia vencera en la siguiente fecha: {membresia.Vencimiento}</p>
+            <p>Este mensaje es automatico. Por favor no responder.</p>
+            <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
+        ";
+
+        email.Body = bodyBuilder.ToMessageBody();
+
+        using var smtp = new SmtpClient();
+        
+        await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, MailKit.Security.SecureSocketOptions.StartTls); 
+        
+        await smtp.AuthenticateAsync(_configuration["EmailSettings:SenderEmail"], _configuration["EmailSettings:SenderPassword"]);
+        
+        await smtp.SendAsync(email);
+        
+        await smtp.DisconnectAsync(true);
+    }
+    public async Task MandarMensajeMembresiaRenovada(string toEmail, string nombre, string apellido, List<ClaseReal> clases, Membresia membresia, bool reservoSigMes)
+    {
+        var diaEnEspañol = clases.First().Fecha.ToString("dddd", new CultureInfo("es-ES"));
+        var mesEnEspañol = clases.First().Fecha.ToString("MMMM", new CultureInfo("es-ES"));
+
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
+        email.To.Add(MailboxAddress.Parse(toEmail)); 
+        email.Subject = "Has renovado correctamente tu membresia para los dias: " + diaEnEspañol + " en el horario: " + clases.First().Fecha.Hour + "!";
+
+        var bodyBuilder = new BodyBuilder();
+        var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+        var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+        image.ContentId = MimeUtils.GenerateMessageId();
+
+        var mesEnEspañolVenci = membresia.Vencimiento.ToString("MMMM", new CultureInfo("es-ES"));
+        string mensaje = "No se han reservado las clases del siguiente mes pues Solo se puede reservar 1 mes por delante del mes actual";
+        if (reservoSigMes)
+        {
+            mensaje = "Se han reservado las clases del mes: " + mesEnEspañolVenci;
+        }
+        bodyBuilder.HtmlBody = $@"
+            <h1>Hola {nombre} {apellido}!</h1>
+            <p>Has renovado la membresia de la actividad: {membresia.ClaseCronograma.NombreActividad}.</p>
+            <p>Tu membresia ahora sera vigente en el mes actual y durante el mes: {mesEnEspañol} en los dias: {diaEnEspañol} y para el horario: {clases.First().Fecha.Hour} </p>
+            <p>Tu membresia ahora vencera en la siguiente fecha: {membresia.Vencimiento}</p>
+            <p>{mensaje}</p>
+            <p>Este mensaje es automatico. Por favor no responder.</p>
+            <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
+        ";
+
+        email.Body = bodyBuilder.ToMessageBody();
+
+        using var smtp = new SmtpClient();
+        
+        await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, MailKit.Security.SecureSocketOptions.StartTls); 
+        
+        await smtp.AuthenticateAsync(_configuration["EmailSettings:SenderEmail"], _configuration["EmailSettings:SenderPassword"]);
+        
+        await smtp.SendAsync(email);
+        
+        await smtp.DisconnectAsync(true);
+    }
+    public async Task MandarMensajeAsistenciaMarcada(string toEmail, string nombre, string apellido, ClaseReal claseReal)
+    {
+        var email = new MimeMessage();
+        email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
+        email.To.Add(MailboxAddress.Parse(toEmail)); 
+        email.Subject = "Has pasado asistencia correctamente para la clase de la fecha: " + claseReal.Fecha + "!";
+
+        var bodyBuilder = new BodyBuilder();
+        var rutaLogo = Path.Combine(Directory.GetCurrentDirectory(), "Imagenes", "logoSportify.png");
+        var image = bodyBuilder.LinkedResources.Add(rutaLogo);
+        image.ContentId = MimeUtils.GenerateMessageId();
+
+        
+        bodyBuilder.HtmlBody = $@"
+            <h1>Hola {nombre} {apellido}!</h1>
+            <p>Has pasado asistencia para la clase de la fecha: {claseReal.Fecha}.</p>
+            <p>Este mensaje es automatico. Por favor no responder.</p>
+            <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
+        ";
+
+        email.Body = bodyBuilder.ToMessageBody();
+
+        using var smtp = new SmtpClient();
+        
+        await smtp.ConnectAsync(_configuration["EmailSettings:SmtpHost"], 587, MailKit.Security.SecureSocketOptions.StartTls); 
+        
+        await smtp.AuthenticateAsync(_configuration["EmailSettings:SenderEmail"], _configuration["EmailSettings:SenderPassword"]);
+        
+        await smtp.SendAsync(email);
+        
+        await smtp.DisconnectAsync(true);
+    }
 }

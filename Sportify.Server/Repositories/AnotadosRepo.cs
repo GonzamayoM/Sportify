@@ -75,21 +75,23 @@ public class AnotadosRepo
         }
     }
 
-    public async Task crearMembresia(int userId, int idCrono, DateTime fechaClaseInicial)
+    public async Task<Membresia> crearMembresia(int userId, int idCrono, DateTime fechaClaseInicial)
     {
         DateTime finDeMes = new DateTime(fechaClaseInicial.Year, 
                                          fechaClaseInicial.Month, 
                                          DateTime.DaysInMonth(fechaClaseInicial.Year, fechaClaseInicial.Month));
 
-        _context.Membresias.Add(new Membresia
+        Membresia mem = _context.Membresias.Add(new Membresia
         {
             UsuarioId = userId,
             ClaseCronogramaId = idCrono,
             Vencimiento = finDeMes.AddDays(1),
             FechaInicio = DateTime.Today 
-        });
+        }).Entity;
 
         await _context.SaveChangesAsync();
+
+        return mem;
     }
 
     public List<int> getClasesRealesSinReservar(List<int> clasesReales)
@@ -99,12 +101,13 @@ public class AnotadosRepo
         .ToList();
 }
 
-    public async Task renovarMembresia(int userId, int cronoId)
+    public async Task<Membresia> renovarMembresia(int userId, int cronoId)
     {
         Membresia m = _context.Membresias.FirstOrDefault(m=>m.ClaseCronogramaId == cronoId &&
                                                             m.UsuarioId == userId);
         m.Vencimiento = m.Vencimiento.AddMonths(1);
         _context.SaveChanges();
+        return m;
     }
 
     public async Task<DateTime> getVencimientoMembresia(int userId, int cronoId)

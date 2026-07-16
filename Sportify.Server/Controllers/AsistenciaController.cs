@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Sportify.Server.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Sportify.Server.Enums;
-
+using Sportify.Server.Services;
 
 namespace Sportify.Server.Controllers;
 
@@ -15,10 +15,12 @@ public class AsistenciaController : ControllerBase
     private readonly UserManager<Usuario> _userManager;
     private readonly AnotadosRepo _anotadoRepo;
     private readonly ClaseRepo _claseRepo;
-    public AsistenciaController(UserManager<Usuario> userManager, AnotadosRepo anotadoRepo, ClaseRepo claseRepo)
+    private readonly EmailService _emailService;
+    public AsistenciaController(UserManager<Usuario> userManager, EmailService emailService, AnotadosRepo anotadoRepo, ClaseRepo claseRepo)
     {
         _userManager = userManager;
         _anotadoRepo = anotadoRepo;
+        _emailService = emailService;
         _claseRepo = claseRepo;
     }
 
@@ -122,6 +124,10 @@ public class AsistenciaController : ControllerBase
 
             // marcar asistencia 
             await _claseRepo.setearAsistencia(user.Id, idClase);
+
+            // obtengo la claseReal
+            ClaseReal clasesReal = await _claseRepo.GetClase(idClase);
+            await _emailService.MandarMensajeAsistenciaMarcada(user.Email, user.Nombre, user.Apellido, clasesReal);
             return Ok();
         }
         catch (Exception e)

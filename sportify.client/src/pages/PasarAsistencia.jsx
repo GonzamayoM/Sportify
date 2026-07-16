@@ -38,8 +38,7 @@ export default function PasarAsistencia(){
                 return;
             }
         }
-        
-        const noSeQueEsEsto = async () => {
+        const ejecutar = async () => {
             try{
                 await chequeoYaAsistio();
 
@@ -61,7 +60,7 @@ export default function PasarAsistencia(){
                         setCasoRechazo(2);
                         return;
                     }else{
-                        setError("El usuario no esta inscriptio a la clase");
+                        setError("El usuario no esta inscripto a la clase");
                         return;
                     }
                 }
@@ -70,6 +69,7 @@ export default function PasarAsistencia(){
                 setError(error.response.data.message);
                 return;
             }
+            ejecutar();
         }
         
         noSeQueEsEsto();
@@ -197,7 +197,7 @@ export default function PasarAsistencia(){
 
     return (
         <>
-            <h1>Has marcado asistencia correctamente</h1> 
+            <h1>Has marcado tu asistencia correctamente</h1> 
             <button className='boton-secundario' onClick={onClickVolver}>Volver</button>
         </>
     )
