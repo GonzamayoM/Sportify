@@ -238,7 +238,7 @@ public class MercadoPagoWebhookController : ControllerBase
                 }
                 case 3:
                 case 4: {
-                    _pagarCompletoService.OnSucces(clasesRealIds[0], user);
+                    await _pagarCompletoService.OnSucces(clasesRealIds[0], user);
                     break;
                 }
                 case 5: {

@@ -48,7 +48,7 @@ public class PagarCompletoController : ControllerBase
             if (await _acreditadosRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("Tienes un cupon para utilizar!");
 
-            _pagarCompletoService.OnSucces(idClaseReal, user);
+            await _pagarCompletoService.OnSucces(idClaseReal, user);
             
             return Ok();
         }
@@ -95,7 +95,7 @@ public class PagarCompletoController : ControllerBase
             if (await _acreditadosRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("Tienes un cupon para utilizar!");
             
-            _pagarCompletoService.OnSucces(idClaseReal, user);
+            await _pagarCompletoService.OnSucces(idClaseReal, user);
             
             return Ok();
         }
