@@ -187,12 +187,21 @@ public class TurnoController : ControllerBase
                 return Unauthorized();
             }
 
-            await _membresiaService.crearMembresia(dto.idClasesReales, dto.fechaClaseInicial, user.Id);
+            Membresia mem = await _membresiaService.crearMembresia(dto.idClasesReales, dto.fechaClaseInicial, user.Id);
+
+            // obtengo las clases reales
+            List<ClaseReal> clasesReales = new List<ClaseReal>();
+            foreach (int id in dto.idClasesReales){
+                clasesReales.Add(await _claseRepo.GetClase(id));
+            }
 
             // aca va lo de reservar el siguiente mes
             if (! await _membresiaService.reservarMesSiguiente(user.Id, dto.idClasesReales[0])){
-                return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+                _emailService.MandarMensajeMembresiaComprada(user.Email, user.Nombre, user.Apellido, clasesReales, mem);
+                return Ok(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
             }
+
+            _emailService.MandarMensajeMembresiaComprada(user.Email, user.Nombre, user.Apellido, clasesReales, mem);
 
             return Ok();
         }catch(Exception e)
@@ -230,14 +239,21 @@ public class TurnoController : ControllerBase
             {
                 return Unauthorized();
             }
+            // obtengo la membresia
+            Membresia mem = await _membresiaService.renovarMembresia(idClasesReales, user.Id);
 
-            await _membresiaService.renovarMembresia(idClasesReales, user.Id);
+            // obtengo las clases reales
+            List<ClaseReal> clasesReales = new List<ClaseReal>();
+            foreach (int id in idClasesReales){
+                clasesReales.Add(await _claseRepo.GetClase(id));
+            }
 
             // aca va lo de reservar el siguiente mes
             if (! await _membresiaService.reservarMesSiguiente(user.Id, idClasesReales[0])){
-                return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+                _emailService.MandarMensajeMembresiaRenovada(user.Email, user.Nombre, user.Apellido, clasesReales,mem,false);
+                return Ok(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
             }
-
+            _emailService.MandarMensajeMembresiaRenovada(user.Email, user.Nombre, user.Apellido, clasesReales,mem,true);
             return Ok();
         }catch(Exception e)
         {

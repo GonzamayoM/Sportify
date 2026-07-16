@@ -33,15 +33,14 @@ public class ClaseRepo
     }
     public async Task setearAsistencia(int userId, int claseId)
     {
-        var ch = await _context.ClaseHistorial
-            .FirstOrDefaultAsync(ch => ch.ClaseRealId == claseId && ch.UsuarioId == userId);
-
-        if (ch != null)
+        _context.ClaseHistorial.Add(new ClaseHistorial
         {
-            ch.Asistio = true;
-        }
+            UsuarioId = userId,
+            ClaseRealId = claseId,
+            Asistio = true 
+        });
 
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
     // gonza
