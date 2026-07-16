@@ -1,7 +1,7 @@
 ﻿import React, { useRef, useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
 import { tieneCupon, getClaseReal, getProfesores, agregarEspera, reservarTurno, getClasesReales, reservarTurnoCupon } from "@/services/apiService.jsx";
-import { hasCuposMembresia, getPrecioMembresia, iniciarReservaMembresia} from "@/services/apiService.jsx";
+import { hasCuposMembresia, getPrecioMembresia, iniciarReservaMembresia, getHasRecargo } from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
@@ -18,6 +18,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [clasesreales,setClasesReales]=useState([]);
     const [hasCupon, setHasCupon] = useState(false);
     const [estasSeguro, setEstasSeguro] = useState(false);
+    const [recargo, setRecargo] = useState(false);
     const [semanaInicio, setSemanaInicio] = useState(0);
 
     const precioMembresia = useRef(0);
@@ -177,6 +178,16 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             });
         }
     }
+
+    const getRecargo = async () => {
+            try {
+                const response = await getHasRecargo();
+                return response.data;
+            }catch (error){
+                console.error("Error al obtener el recargo:", error);
+                return 0;
+            }
+    };
     
     // Funcion que presionamos el boton de reservar
     async function handleBotonReservar(op){
@@ -185,6 +196,8 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             // Esto se deja como respaldo de que obtenga un cupon cuando ya abrio el menu de detalle 
             let cupon = await tieneCupon();
             setHasCupon(cupon.data);
+
+            setRecargo(await getRecargo());
             
             operacion.current = op;
             setIsOpen(true);
@@ -261,6 +274,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                     pagoTodo={1}
                     semanaInicio={operacion.current === 5 ? semanaInicio : 0}
                     fechaInicio={operacion.current === 5 ? clase.fecha : 0}
+                    tieneRecargo={recargo}
                 />
             )}
             {

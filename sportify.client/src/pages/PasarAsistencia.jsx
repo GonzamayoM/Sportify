@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getClaseCronogramaId, validateCompleto, validateReservado, validateSeniado, validateYaAsistio, setAsistencia, getPrecioAPagarResto, getClasesRealesRenovar, getPrecioMembresiaRenovada } from '../services/apiService';
+import { getHasRecargo, getClaseCronogramaId, validateCompleto, validateReservado, validateSeniado, validateYaAsistio, setAsistencia, getPrecioAPagarResto, getClasesRealesRenovar, getPrecioMembresiaRenovada } from '../services/apiService';
 import PopupComponent from "../components/PopupComponent";
 import '../assets/styles/PagarConTarjetaPage.css'
 import '../assets/styles/PagarRestoPage.css'
@@ -13,6 +13,7 @@ export default function PasarAsistencia(){
     const [monto, setMonto] = useState(0);
     const [selectedIds, setSelectedIds] = useState([]);
     const [casoRechazo, setCasoRechazo] = useState(0);
+    const [recargo, setRecargo] = useState(false);
 
     useEffect = (()=>{
         // para ver si el user ya esta marcado como asistido
@@ -78,18 +79,30 @@ export default function PasarAsistencia(){
           return response.data;
         }catch (error){
           console.error("Error al obtener el precio a pagar:", error);
+          setError(error.response?.data?.message);
           return 0;
         }
       };
+    const getRecargo = async () => {
+        try {
+            const response = await getHasRecargo();
+            return response.data;
+        }catch (error){
+            console.error("Error al obtener el recargo:", error);
+            setError(error.response?.data?.message);
+            return 0;
+        }
+    };
     const onClickResto = async () => {
         try{
             const montoCalculado = await getMontoResto();
             if (montoCalculado <= 0) {
                 return;
             }
-            setMonto(montoCalculado);
 
+            setMonto(montoCalculado);
             setSelectedIds(claseId);
+            setRecargo(await getRecargo());
 
             setIsOpen(true);
         }catch (error){
@@ -145,7 +158,8 @@ export default function PasarAsistencia(){
                         selectedIds={selectedIds}
                         pagoTodo={1}
                         semanaInicio={0}
-                        fechaInicio={null}>
+                        fechaInicio={null}
+                        tieneRecargo={recargo}>
                     </PopupComponent>
                 </div>
             </>
@@ -168,7 +182,8 @@ export default function PasarAsistencia(){
                         selectedIds={selectedIds}
                         pagoTodo={1}
                         semanaInicio={0}
-                        fechaInicio={null}>
+                        fechaInicio={null}
+                        tieneRecargo={false}>
                     </PopupComponent>
                 </div>
             </>

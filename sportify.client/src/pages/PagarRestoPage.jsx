@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getCantClasesAPagar } from "../services/apiService";
 import { getClasesAPagar } from "../services/apiService";
-import { getPrecioAPagarResto } from "../services/apiService";
+import { getPrecioAPagarResto, getHasRecargo } from "../services/apiService";
 import { useNavigate } from "react-router-dom";
 import PopupComponent from "../components/PopupComponent";
 import '../assets/styles/PagarRestoPage.css'
@@ -12,6 +12,7 @@ export default function PagarRestoPage() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [monto, setMonto] = useState(0);
+  const [recargo, setRecargo] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -88,6 +89,15 @@ export default function PagarRestoPage() {
       return 0;
     }
   };
+  const getRecargo = async () => {
+    try {
+      const response = await getHasRecargo();
+      return response.data;
+    }catch (error){
+      console.error("Error al obtener el recargo:", error);
+      return 0;
+    }
+  };
 
   const onClickPagar = async () => {
         console.log(selectedIds);
@@ -99,6 +109,9 @@ export default function PagarRestoPage() {
     }
 
     setMonto(montoCalculado);
+
+    setRecargo(await getRecargo());
+
     setIsOpen(true);
   };
 
@@ -188,7 +201,8 @@ export default function PagarRestoPage() {
             selectedIds={selectedIds}
             pagoTodo={getIfPagoTodo()}
             semanaInicio={0}
-            fechaInicio={null}>
+            fechaInicio={null}
+            tieneRecargo={recargo}>
           </PopupComponent>
         </div>
       </section>

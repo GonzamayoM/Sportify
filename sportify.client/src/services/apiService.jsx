@@ -237,6 +237,7 @@ export const onFailSeniaNormal = (claseRealIds) => api.post("/PagarSeniaHelper/f
 export const getPrecioAPagarSenia = (params) => api.get("/PagarSeniaHelper/precio", {params});
 
 export const getHasCupon = () => api.get("/PagarSeniaHelper/tieneCupon");
+export const getHasRecargo = () => api.get("/PagarSeniaHelper/recargo");
 
 export const onSuccessCompleto = (idClaseReal) => api.post("/PagarCompleto/PagarCompletoExito", idClaseReal);
 

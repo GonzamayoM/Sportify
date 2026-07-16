@@ -123,6 +123,7 @@ export default function ListarClases() {
                 pagoTodo={0}
                 semanaInicio={0}
                 fechaInicio={null}
+                tieneRecargo={false}
             />
         </div>
     );
