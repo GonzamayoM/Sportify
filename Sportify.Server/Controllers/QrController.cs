@@ -51,6 +51,7 @@ public class QrController : ControllerBase
             Console.WriteLine("Valide el profesor asignado");
             // clase en curso
             ClaseReal cr = _claseRepo.ObtenerClaseRealPorId(idClase);
+            Console.WriteLine(cr.Id);
             DateTime min = cr.Fecha.AddMinutes(-30);
             DateTime max = cr.Fecha.AddMinutes(30); 
             if (!(DateTime.Now >= min && DateTime.Now <= max))
@@ -62,7 +63,7 @@ public class QrController : ControllerBase
             return Ok();
         } catch (Exception e)
         {
-            Console.WriteLine(e);
+            Console.WriteLine(e.Message);
             return StatusCode(500, new { message = e.Message });
         }
     }

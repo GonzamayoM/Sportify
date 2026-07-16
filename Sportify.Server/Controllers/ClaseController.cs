@@ -708,7 +708,7 @@ public class ClaseController : ControllerBase
      [HttpGet("getclasespasadasprof")]
     public List<ClaseReal> clasesPasadasprof()
     {
-       List<ClaseReal> clases=  _claseRepo.ClasesPasadas();
+       List<ClaseReal> clases=  _claseRepo.ClasesPasadasprof();
        var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
         int userId = int.Parse(userIdString);
        clases=clases.Where(c => c.UsuarioId == userId).ToList();

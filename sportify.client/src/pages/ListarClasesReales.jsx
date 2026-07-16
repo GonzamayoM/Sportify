@@ -159,7 +159,7 @@ const diasAMostrar = [diaFiltro];
                                                     </>
                                                 )}
                                                 {pasadasFiltro && (
-                                                    <button className= 'boton-listar-usuarios' onClick={() => navigate(`/listar-datos-usuarios-x-clase/${clases.id}`)}>ANOTADOS</button>
+                                                    <button className= 'boton-listar-usuarios' onClick={() => navigate(`/listar-datos-usuarios-x-clase/${clases.id}`)}>ASISTENCIAS</button>
                                                 )}
                                             </div>
                                         </article>

@@ -46,7 +46,6 @@ export default function UsuariosPage() {
             }
             notify();
             console.log(error);
-            setError(true);
         }
     }
 
@@ -119,6 +118,7 @@ export default function UsuariosPage() {
                                     <th>Nombre</th>
                                     <th>Apellido</th>
                                     <th>Email</th>
+                                    <th>Rol</th>
                                 </tr>
                             </thead>
 
@@ -132,6 +132,8 @@ export default function UsuariosPage() {
                                         <td>{usuario.apellido}</td>
 
                                         <td>{usuario.email}</td>
+                                        
+                                        <td>{usuario.rol}</td>
 
                                         { filtroUser === "activo" && (
                                             <td>

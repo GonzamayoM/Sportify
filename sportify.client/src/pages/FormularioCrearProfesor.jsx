@@ -94,7 +94,8 @@ const FormularioCrearProfesor = () => {
             try {
                 const response = await CrearProfesor(dataToSend);
                 setMensaje('Profesor creado con éxito!');
-                navigate('/'); // Redirijo al home después de un registro de profe exitoso 
+                setTimeout(() => {
+                navigate("/");  }, 2000); // Redirijo al home después de un registro de profe exitoso 
             }
             catch (error) {
                 console.error('Error en el registro del profesor:', error);
