@@ -163,7 +163,6 @@ public class PagarSeniaHelperController : ControllerBase
             return StatusCode(500, new { message = e.Message });
         }
     }
-
     
     // Si ponemos authorize sacmos el error de notfound
     [HttpGet("cupon")]
@@ -177,7 +176,24 @@ public class PagarSeniaHelperController : ControllerBase
         }
         catch (Exception e)
         {
-            Console.WriteLine(e);
+            Console.WriteLine("Error de Get Cupon: " + e.Message);
+            return StatusCode(500, e.Message);
+        }
+    }
+      
+    // Si ponemos authorize sacmos el error de notfound
+    [HttpGet("haveMembresia/{idClaseCronograma}")]
+    public async Task<IActionResult> HaveMembresiaVigente([FromRoute] int idClaseCronograma)
+    {
+        try
+        {
+            var user = await _userManager.GetUserAsync(User);
+        
+            return user == null ? NotFound("El usuario no existe en el sistema") : Ok(await _acreditadosRepo.HaveMembresiaVigente(user.Id, idClaseCronograma));
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine("Error de Have Membresia Vigente: " + e.Message);
             return StatusCode(500, e.Message);
         }
     }

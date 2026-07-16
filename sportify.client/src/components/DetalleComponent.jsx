@@ -1,10 +1,11 @@
 ﻿import React, { useRef, useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
-import { tieneCupon, getClaseReal, getProfesores, agregarEspera, reservarTurno, getClasesReales, reservarTurnoCupon } from "@/services/apiService.jsx";
-import { hasCuposMembresia, getPrecioMembresia, iniciarReservaMembresia, getHasRecargo } from "@/services/apiService.jsx";
+import {getResenias, tieneCupon, hasMembresiaVigente, getClaseReal, getProfesores, agregarEspera, reservarTurno, getClasesReales, reservarTurnoCupon} from "@/services/apiService.jsx";
+import {hasCuposMembresia, getPrecioMembresia, iniciarReservaMembresia, getHasRecargo } from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
+import CajaReseniaComponente from "@/components/CajaReseniaComponente.jsx";
 import { getClasesRealesMesAct } from '../services/apiService.jsx';
 import EstasSeguroComponent from "../components/EstasSeguroComponent.jsx";
 import {toast, Zoom} from 'react-toastify';
@@ -17,8 +18,11 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [isOpen, setIsOpen] = useState(false);
     const [clasesreales,setClasesReales]=useState([]);
     const [hasCupon, setHasCupon] = useState(false);
+    const [hasMembresia, setHasMembresia] = useState(false);
     const [estasSeguro, setEstasSeguro] = useState(false);
+    const [showRes, setShowRes] = useState(false);
     const [recargo, setRecargo] = useState(false);
+    const [resenias, setResenias] = useState([]);
     const [semanaInicio, setSemanaInicio] = useState(0);
 
     const precioMembresia = useRef(0);
@@ -42,6 +46,8 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                 const data = await getClaseReal(claseId);
                 setClase(data);
                 
+                let mem = await hasMembresiaVigente(data.claseCronogramaId);
+                setHasMembresia(mem.data);
                 
             } catch (error) {
                 console.error("Error al cargar los detalles del cartel");
@@ -209,6 +215,20 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
         }
     }
     
+    // Funcion llamada para cargar las reseñas de la calse
+    async function handleResenias(){
+        try {
+            let res = await getResenias(clase.claseCronogramaId);
+            setResenias(res.data);
+            setShowRes(true);
+        }
+        catch (error) {
+            console.log(error.response.data);
+            setMensaje("Hubo un problema al cargar las reseñas: " + error.response.data);
+            setMostrarmen(true);
+        }
+    }
+    
     if (!clase) return null;
 
     return (
@@ -222,11 +242,6 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                 <span>profesor : {profe ? profe.nombre + " " + profe.apellido : "No asignado"}</span>
                 <span>cupo maximo : {clase.cupo} </span>
                 <span>cupos libres: {clase.cupo - clase.inscriptos}</span>
-                <div className="cartel-atras">
-                    <button className="atras" onClick={onClose}>
-                        ATRAS
-                    </button>
-                </div>
                 {   !isAnotado &&
                      (clase.cupo === clase.inscriptos? (
                                 <button className='boton-espera' onClick={() => 
@@ -238,7 +253,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                                             setEstasSeguro(false);
                                         })
                                     })
-                                }>Entrar Lista De Espera</button>
+                                }>Ingresar a la Lista de Espera</button>
                             )
                             :
                             (hasCupon ?
@@ -246,17 +261,42 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                                     advertencia: "¿Estas seguro de utilizar el cupon?",
                                     confirmar: "Si, utilizar",
                                     onConfirmar: (() => pagarCupon())
-                                })}>Reservar Turno Con Cupon</button>
+                                })}>Reservar Turno Completo con Cupon</button>
                                 :
                             <>
                                 <button className='boton-reservar' onClick={() => handleBotonReservar(2)}>Señar Turno</button>
-                                <button className='boton-reservar' onClick={() => handleBotonReservar(3)}>Reservar Turno</button>
+                                <button className='boton-reservar' onClick={() => handleBotonReservar(3)}>Reservar Turno Completo</button>
                             </>)
                     )
                 }
-                <button className='boton-reservar-membresia' onClick={() => handleMembresia()}>Comprar Membresia</button>
+                {!hasMembresia && <button className='boton-reservar-membresia' onClick={() => handleMembresia()}>Comprar Membresia</button>}
+
+                <div className="cartel-atras">
+                    <button className="atras" onClick={onClose}>
+                        Atras
+                    </button>
+                    <button className="atras" onClick={showRes ? () => setShowRes(false) : () => handleResenias()}>
+                        {showRes ? "Cerrar Reseñas" : "Ver Reseñas"}
+                    </button>
+                </div>
                 
             </div>
+            {!isOpen && showRes && (
+                <div className={"resenia-container"}>
+                    {resenias.length === 0 ? (<span>¡No hay reseñas para esta clase!</span>) : (
+                        
+                        <ul className={"resenia-lista"}>
+                            {
+                                resenias.map((resenia) => (
+                                    <li className={"resenia-lista-item"}>
+                                        <CajaReseniaComponente key={resenia.id} reseniaCompleta={resenia}/>
+                                    </li>
+                                ))
+                            }
+                        </ul>
+                        )}
+                </div>
+            )}
             {isOpen && hasCupon ? (
                 <PopUpCuponComponent
                     open={isOpen}

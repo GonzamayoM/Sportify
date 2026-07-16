@@ -91,7 +91,7 @@ const horasDisponibles = [
         }
         if (Clase.cupo <= 0 ) {
              setEsError(true);
-            setMensaje('El cupo no puede ser negativo.');
+            setMensaje('El cupo no puede ser 0 o negativo.');
             return;
         }
     const regexHora = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
@@ -123,6 +123,7 @@ const horasDisponibles = [
                     <strong>{mensaje}</strong>
                 </div>
             <form onSubmit={handleCrearclase} className ="creat-clase">
+                <span className="texto">Actividad: </span>
                 <select name="nombreActividad" value={Clase.nombreActividad} onChange={handleinsercion}>
                     <option value="" disabled>Seleccione una actividad...</option>
                     {Actividad?.map(act => (
@@ -131,16 +132,20 @@ const horasDisponibles = [
                         </option>
                     ))}
                 </select>
-                <article className='descripcion'>   
+                <article className='descripcion'>
+                <span className="texto">Descripción: </span>   
                 <input type="text" placeholder="Descripción" value={Clase.descripcion} onChange={handleinsercion} name="descripcion" />
                 </article> 
                  <article className='precio'>
+                <span className="texto">Precio: </span>
                 <input type="number" placeholder="Precio" value={Clase.precio} onChange={handleinsercion} name="precio" />
                 </article>
                     <article className='cupo'>
+                <span className="texto">Cupo: </span>
                 <input type="number" placeholder="Cupo" value={Clase.cupo} onChange={handleinsercion} name="cupo" />
                 </article>
                 {/* opciones de dias */}
+                 <span className="texto">Día: </span>
                 <select name="dia" value={Clase.dia} onChange={handleinsercion} >
                     <option value="" disabled>Seleccione un día...</option>
                     {Dias?.map(dia => (
@@ -151,6 +156,7 @@ const horasDisponibles = [
                 </select>
                 {/* valida el formato de la hora con type="time" para que el usuario solo pueda ingresar horas válidas */}
                <article className='hora'>
+                 <span className="texto">Hora: </span>
               <select name="hora" value={Clase.hora} onChange={handleinsercion}>
                <option value="" disabled>Seleccione un horario...</option>
                 {horasDisponibles.map(hora => (
@@ -159,6 +165,7 @@ const horasDisponibles = [
                  </option>
                    ))}
               </select>
+               <span className="texto">Profesores: </span>
                 </article>
                 {/* seleccionar el profesor actualiza automáticamente Clase.usuarioId */}
                 <select name="usuarioId" value={Clase.usuarioId} onChange={handleinsercion} >

@@ -71,6 +71,8 @@ export default function PasarAsistencia(){
             }
             ejecutar();
         }
+        
+        noSeQueEsEsto();
     },[])
 
     const getMontoResto = async () => {

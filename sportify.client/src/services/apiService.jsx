@@ -42,6 +42,9 @@ export const salirLista = (idClaseReal) => api.delete(`/turno/lista-espera/${idC
 // Verificar si tiene cupon
 export const tieneCupon = () => api.get('/PagarSeniaHelper/cupon')
 
+// Verificar si tiene membresia vigente
+export const hasMembresiaVigente = (idClaseCronograma) => api.get(`/PagarSeniaHelper/haveMembresia/${idClaseCronograma}`)
+
 // Reservar turno con cupon
 export const reservarTurnoCupon = (idClaseReal) => api.post(`/turno/reservar-cupon/${idClaseReal}`);
 
@@ -54,6 +57,8 @@ export const confirmarTurno = (idClaseReal) => api.put(`/turno/confirmar/${idCla
 // Obtener consecuencia de cancelar turno
 export const getConsecuencia = (idClaseReal) => api.get(`/turno/cancelar/${idClaseReal}`)
 
+// Obtener reseñas
+export const getResenias = (idClaseCronograma) => api.get(`/resenia/clase-cronograma/${idClaseCronograma}`)
 
 
 // 1. OBTENER PROFESORES
@@ -158,6 +163,14 @@ export const getClasesReales = async (id) => {
 }
 export const getRealesProfesor = async () => {
     const response = await api.get('/clase/realesProfesor');
+    return response.data;
+}
+export const getClasesPasadas = async () => {
+    const response = await api.get('/clase/getclasespasadas');
+    return response.data;
+}
+export const getClasesPasadasprof = async () => {
+    const response = await api.get('/clase/getclasespasadasprof');
     return response.data;
 }
 
@@ -282,3 +295,32 @@ export const getUsuariosXClase = async (idClase) => {
     const response = await api.get('/Clase/usuariosXClase', { params: { idClase } });
     return response.data;
 }
+// Estadisticas
+export const getStatsGanancias = (fechaDesde, fechaHasta) => api.get("/api/Stats/stats-ganancias", {
+    params: {
+        fechaDesde,
+        fechaHasta
+    }
+});
+
+export const getStatsMembresias = (fechaDesde, fechaHasta) => api.get("/api/Stats/stats-membresias", {
+    params: {
+        fechaDesde,
+        fechaHasta
+    }
+});
+
+export const getStatsAsistencia = (fechaDesde, fechaHasta) => api.get("/api/Stats/stats-asistencia", {
+    params: {
+        fechaDesde,
+        fechaHasta
+    }
+});
+
+export const getStatsActividades = (fechaDesde, fechaHasta, actividad) => api.get("/api/Stats/stats-actividades", {
+    params: {
+        fechaDesde,
+        fechaHasta,
+        actividad
+    }
+});

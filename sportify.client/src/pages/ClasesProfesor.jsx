@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {getRealesProfesor, cancelarClase } from '../services/apiService';
+import {getRealesProfesor, cancelarClase , getClasesPasadasprof} from '../services/apiService';
 import '../assets/styles/ListarClasesReales.css';
 import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
 import PopupComponent from "../components/PopUpGenerarQrComponent.jsx";
@@ -9,13 +9,14 @@ export default function ClasesProfesor() {
     const [clasesReales, setClasesReales] = useState([]);
     const [mensaje, setMensaje] = useState('');
     const navigate = useNavigate();
+    const [clasesRealesPasadas, setClasesRealesPasadas] = useState([]);
     const [Profesores, setProfesores] = useState([]);
     const [mostrarCartel, setMostrarCartel] = useState(false);
     const [claseABorrar, setClaseABorrar] = useState(null);
     const [isOpen, setIsOpen] = useState(false);
     const [claseIdSeleccionada, setClaseIdSeleccionada] = useState(0);
     const [diaFiltro, setDiaFiltro] = useState('Lunes'); 
-
+    const [pasadasFiltro, setPasadasFiltro] = useState(false);
     const [horaActual, setHoraActual] = useState(new Date()); 
 
    /* useEffect(() => {
@@ -41,6 +42,8 @@ export default function ClasesProfesor() {
         try {
             const data = await getRealesProfesor();
             setClasesReales(data);
+            const pasadas = await getClasesPasadasprof();
+            setClasesRealesPasadas(pasadas);
         } catch (error) {
             setMensaje("No se pudieron cargar las clases");
             return;
@@ -54,8 +57,8 @@ export default function ClasesProfesor() {
 
     const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const ordenDias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-
-    const clasesAgrupadas = clasesReales.reduce((acc, clase) => {
+    const listaActiva = pasadasFiltro ? clasesRealesPasadas : clasesReales;
+    const clasesAgrupadas = listaActiva.reduce((acc, clase) => {
         const numeros = clase.fecha.match(/\d+/g); 
         let year, month, day;
         
@@ -81,6 +84,15 @@ const diasAMostrar = [diaFiltro];
         <div className='main2'>
             
             <div className="filtros-container">
+                <label htmlFor="filtro-estado">Mostrar: </label>
+                 <select 
+                    id="filtro-estado" 
+                    value={pasadasFiltro ? "pasadas" : "futuras"} 
+                    onChange={(e) => setPasadasFiltro(e.target.value === "pasadas")}
+                >
+                    <option value="futuras">Clases Próximas</option>
+                    <option value="pasadas">Clases Pasadas</option>
+                </select>
                 <label htmlFor="filtro-dia">Filtrar por día: </label>
                 <select 
                     id="filtro-dia" 
@@ -115,7 +127,7 @@ const diasAMostrar = [diaFiltro];
                         const clasesDelDia = clasesAgrupadas[dia];
 
                         if (!clasesDelDia || clasesDelDia.length === 0) return(
-                             <div className="mensaje-vacio">
+                             <div key={dia} className="mensaje-vacio">
                         <h1>No tienes clases cargadas este dia</h1>
                     </div>
                         );
@@ -136,12 +148,16 @@ const diasAMostrar = [diaFiltro];
                                              <span className="fecha">Fecha: {fechaLimpia}</span>
                                               <span className="cupo">Cupos: {clases.cupo}</span>
                                              <span className="precio">Precio: {clases.precio}</span>
-                                            {/*MostrarGenerarQR(clases.fecha) && (*/
+                                              <span className="inscriptos">Inscriptos: {clases.inscriptos}</span>
+                                            {!pasadasFiltro &&(/*MostrarGenerarQR(clases.fecha) && (*/
                                                  <button 
                                                   className='boton-editar' 
                                                  onClick={() => {setIsOpen(true); setClaseIdSeleccionada(clases.id) }}>
                                                  GENERAR QR 
-                                             </button>/*)*/}
+                                             </button>/*)*/)}
+                                             {pasadasFiltro && (
+                                                    <button className= 'boton-listar-usuarios' onClick={() => navigate(`/listar-datos-usuarios-x-clase/${clases.id}`)}>ASISTENCIAS</button>
+                                                )}
                                             </div>
                                         </article>
                                     );

@@ -10,7 +10,6 @@ using Sportify.Server.Enums;
 
 namespace Sportify.server.controllers
 {
-    [Authorize(Roles = "admin")]
 
     [ApiController]
 
@@ -49,7 +48,8 @@ namespace Sportify.server.controllers
                         Id = u.Id,
                         Nombre = u.Nombre,
                         Apellido = u.Apellido,
-                        Email = u.Email
+                        Email = u.Email,
+                        Rol = (u.Rol == Rol.profe) ? "Profesor" : "Cliente"
                     })
                     .ToList();
 

@@ -1,0 +1,66 @@
+.caja-resenia-display {
+    background-color: #1F1F1F; /* Fondo Negro Sportify */
+    border: 0.0625rem solid #333333; /* Borde sutil gris oscuro */
+    border-radius: 0.75rem;    /* 12px */
+    padding: 1.25rem;          /* 20px */
+    margin: 1rem 0;            /* Espaciado entre reseñas */
+    font-family: 'Rubik', sans-serif;
+    color: #FFFFFF;
+    box-shadow: 0 0.25rem 0.625rem rgba(0, 0, 0, 0.4);
+    max-width: 25rem;          /* 400px - Para que no se estire por toda la pantalla */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Efecto hover suave en la tarjeta entera */
+.caja-resenia-display:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.6);
+}
+
+/* Encabezado: Nombre del usuario */
+.resenia-header {
+    margin-bottom: 0.5rem;     /* 8px */
+}
+
+.resenia-usuario {
+    color: #5BB031;            /* Verde Sportify para destacar quién comenta */
+    font-size: 1.125rem;       /* 18px */
+    font-weight: 700;
+    letter-spacing: 0.0313rem; /* 0.5px */
+    text-transform: capitalize;
+}
+
+/* Contenedor de las estrellas */
+.resenia-puntaje {
+    margin-bottom: 0.875rem;   /* 14px */
+}
+
+/* Estrellas base */
+.estrella {
+    font-size: 1.5rem;         /* 24px */
+    margin-right: 0.125rem;    /* 2px de separación entre estrellas */
+}
+
+/* Las estrellas pintadas (Amarillo clásico pedido) */
+.estrella.llena {
+    color: #FFD700;            /* Dorado/Amarillo */
+    text-shadow: 0 0 0.3125rem rgba(255, 215, 0, 0.4); /* Leve brillito amarillo */
+}
+
+/* Las estrellas que faltan para llegar a 5 */
+.estrella.vacia {
+    color: #333333;            /* Gris re oscuro para que se note que están apagadas */
+}
+
+/* El texto de la reseña */
+.resenia-comentario {
+    color: #E0E0E0;            /* Gris clarito */
+    font-size: 0.9375rem;      /* 15px */
+    line-height: 1.5;          /* Mejor lectura */
+    margin: 0;
+    background-color: #0c0c0c; /* Negro Sportify Secundario (burbuja) */
+    padding: 0.875rem;         /* 14px */
+    border-radius: 0.375rem;   /* 6px */
+    border-left: 0.1875rem solid #5BB031; /* Un detalle verde al costado del texto */
+    font-style: italic;        /* Cursiva para que parezca una cita */
+}

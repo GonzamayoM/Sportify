@@ -23,6 +23,8 @@ import ReseniaComponente from "@/components/ReseniaComponente.jsx";
 import ListarClasesRealesEliminadas from "../pages/ListarClasesRealesEliminadas.jsx";
 import UsuariosXClase from "@/components/UsuariosXClaseComponent.jsx";
 import ListarMembresias from "../pages/ListarMembresias.jsx";
+import EstadisticasPage from "../pages/EstadisticasPage.jsx";
+
 
 const AppRoutes = () => {
     return (
@@ -51,6 +53,7 @@ const AppRoutes = () => {
           <Route path="/listar-clasesRealesEliminadas" element={<ListarClasesRealesEliminadas />} />
           <Route path="/listar-datos-usuarios-x-clase/:idClase" element={<UsuariosXClase />} />
           <Route path="/membresias" element={<ListarMembresias />} />
+          <Route path="/estadisticas" element={<EstadisticasPage/>}/>
       </Routes>
     );
   }; 

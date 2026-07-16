@@ -135,13 +135,13 @@ header div{
     background-color: var(--sportify-negro-secundario);
     z-index: 3;
     opacity: 0;
-    width: 14rem;
+    width: 19rem;
     position: absolute;
     display: flex;
     flex-direction: column;
-    bottom: -8.85rem;
-    right: -75%;
-    padding: 1rem;
+    bottom: -10.19rem;
+    right: -120%;
+    padding: 1rem 0;
     row-gap: 0.4rem;
     transition: 0.3s all ease-in-out;
     pointer-events: none;

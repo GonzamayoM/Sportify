@@ -48,9 +48,9 @@
   background: #336518;
   padding: 1.875rem; /* 30px */
   border-radius: 0.375rem; /* 6px */
-  box-shadow: 0 0.25rem 0.625rem rgba(0, 0, 0, 0.1); /* 0 4px 10px */
+  box-shadow: 0 0.25rem 0.625rem rgba(0, 0, 0, 0.1); 
   width: 100%;
-  max-width: 28.125rem; /* 450px */
+  max-width: 28.125rem;
   box-sizing: border-box;
 }
 
@@ -64,10 +64,10 @@
 .editar-clase input,
 .editar-clase select {
   width: 100%;
-  padding: 0.75rem 0.9375rem; /* 12px 15px */
-  border: 0.0625rem solid #d1d5db; /* 1px */
-  border-radius: 0.5rem; /* 8px */
-  font-size: 1.25rem; /* 20px */
+  padding: 0.75rem 0.9375rem; 
+  border: 0.0625rem solid #d1d5db; 
+  border-radius: 0.5rem; 
+  font-size: 1.25rem; 
   color: #374151;
   background-color: #f9fafb;
   box-sizing: border-box;
@@ -75,12 +75,31 @@
   outline: none;
 }
 
+/* Pone gris automáticamente a cualquier input de solo lectura */
+.editar-clase input[readonly] {
+  background-color: #d1d5db;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+/* Quita el efecto azul cuando haces clic por error en un campo gris */
+.editar-clase input[readonly]:focus {
+  border-color: #d1d5db;
+  box-shadow: none;
+}
 /* Efecto visual cuando el usuario hace clic en un input */
 .editar-clase input:focus,
 .editar-clase select:focus {
   border-color: #3b82f6;
   background-color: #ffffff;
   box-shadow: 0 0 0 0.1875rem rgba(59, 130, 246, 0.2); /* 0 0 0 3px */
+}
+.texto{
+  font-size: 1.25rem;
+  color: #ffffff; /* O el color que resalte en tu fondo */
+  font-weight: bold;
+  padding: 0.75rem 0.9375rem;
+  display: block; /* Para que ocupe el mismo espacio que ocupaba el input */
 }
 
 /* Estilo del botón */

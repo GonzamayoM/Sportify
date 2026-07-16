@@ -97,6 +97,8 @@ builder.Services.AddScoped<PagarRestoRepo>();
 builder.Services.AddScoped<PagarSeniaRepo>();
 builder.Services.AddScoped<PagarConTarjetaRepo>();
 builder.Services.AddScoped<PagarRestoPaymentService>();
+builder.Services.AddScoped<PagarCompletoService>();
+builder.Services.AddScoped<ClaseHistorialJob>();
 builder.Services.AddScoped<AvanzarListaService>();
 builder.Services.AddScoped<AcreditadosRepo>();
 builder.Services.AddScoped<MembresiaService>();

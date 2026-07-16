@@ -334,16 +334,28 @@ public class TurnoController : ControllerBase
             if (!await _acreditadosRepo.HasUsuarioCupon(user.Id))
                 return BadRequest("No tienes ningun cupon!");
             
-            // Verifico que si se utiliza el cupon para confirmaar la lista de espera entonces nada mas seteo el cupon
-            if (await _turnoRepo.IsNextUsuario(idClaseReal, user.Id))
+            // Verifico si se utiliza el cupon para confirmaar la lista de espera
+            if (await _turnoRepo.IsUsuarioEnlistado(idClaseReal, user.Id))
             {
-                await _turnoRepo.SetEstadoCupon(idClaseReal, user.Id);
+                // Si esta primero entonces nada mas seteo el cupon y mando el correo
+                if (await _turnoRepo.IsNextUsuario(idClaseReal, user.Id))
+                {
+                    await _turnoRepo.SetEstadoCupon(idClaseReal, user.Id);
+                    await _emailService.MandarMensajeTurnoConfirmadoConCupon(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
+            
+                }
+                else
+                    // Si no retorno error
+                    return BadRequest("No sos el siguiente en la posicion!");
             }
             // Si no se incremento el cupo (significa que hay ya maximo inscriptos) entonces debe de anotarse a la lista de espera, no reservar turno
-            else if (!await _turnoRepo.ReservarConCupon(idClaseReal, user.Id))
-                return BadRequest("La clase ya se encuentra llena");
+            else
+            {
+                if (!await _turnoRepo.ReservarConCupon(idClaseReal, user.Id))
+                    return BadRequest("La clase ya se encuentra llena");
 
-            await _emailService.MandarMensajeTurnoReservadoConCupon(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
+                await _emailService.MandarMensajeTurnoReservadoConCupon(user.Email, user.Nombre, user.Apellido, await _claseRepo.GetClase(idClaseReal));
+            }
             
             return Created();
         }
@@ -516,7 +528,5 @@ public class TurnoController : ControllerBase
             return StatusCode(500, e.Message);
         }
     }
-    
-
     
 }

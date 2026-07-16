@@ -2,7 +2,7 @@
 import {toast, Zoom} from 'react-toastify';
 import "../assets/styles/ProximasClasesComponent.css"
 import "../assets/styles/CronogramaPage.css"
-import {cancelarTurno, salirLista, tieneCupon, getConsecuencia} from "../services/apiService.jsx";
+import {cancelarTurno, salirLista, tieneCupon, getConsecuencia, getHasRecargo} from "../services/apiService.jsx";
 import cancelar from "../assets/img/cancelar.svg";
 import confirmar from "../assets/img/confirmar-asistencia.svg";
 import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
@@ -15,6 +15,7 @@ export default function ProximasClasesComponent({proximas, setProximas, anotados
 
     const [estasSeguro, setEstasSeguro] = useState(false);
     const [hasCupon, setHasCupon] = useState(false);
+    const [recargo, setRecargo] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const claseId = useRef(-1);
     const precio = useRef(1000000);
@@ -95,6 +96,11 @@ export default function ProximasClasesComponent({proximas, setProximas, anotados
     
     async function handleConfirmar(idClaseReal, p){
         try {
+
+            const response = await getHasRecargo();
+            setRecargo(response.data);
+            
+            
             claseId.current = idClaseReal;
             precio.current = p;
             let cupon = await tieneCupon();
@@ -136,6 +142,9 @@ export default function ProximasClasesComponent({proximas, setProximas, anotados
                         operacion={4}
                         selectedIds={[claseId.current]}
                         pagoTodo={1}
+                        semanaInicio={0}
+                        fechaInicio={0}
+                        tieneRecargo={recargo}
                     />
                 )
             }
