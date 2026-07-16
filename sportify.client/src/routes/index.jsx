@@ -21,12 +21,9 @@ import FormularioCrearProfesor from "../pages/FormularioCrearProfesor.jsx";
 import ClasesProfesor from "../pages/ClasesProfesor.jsx";
 import ReseniaComponente from "@/components/ReseniaComponente.jsx";
 import ListarClasesRealesEliminadas from "../pages/ListarClasesRealesEliminadas.jsx";
-<<<<<<< Updated upstream
 import UsuariosXClase from "@/components/UsuariosXClaseComponent.jsx";
 import CajaResenia from "@/components/CajaReseniaComponente.jsx";
-=======
 import EstadisticasPage from "../pages/EstadisticasPage.jsx";
->>>>>>> Stashed changes
 
 
 const AppRoutes = () => {
@@ -54,11 +51,8 @@ const AppRoutes = () => {
           <Route path="/clases-profesor" element={<ClasesProfesor/>}/>
           <Route path="/resenias/nueva/:claseId" element={<ReseniaComponente />} />  
           <Route path="/listar-clasesRealesEliminadas" element={<ListarClasesRealesEliminadas />} />
-<<<<<<< Updated upstream
           <Route path="/listar-datos-usuarios-x-clase/:idClase" element={<UsuariosXClase />} />
-=======
           <Route path="/estadisticas" element={<EstadisticasPage/>}/>
->>>>>>> Stashed changes
       </Routes>
     );
   }; 

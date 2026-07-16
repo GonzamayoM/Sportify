@@ -261,13 +261,11 @@ export const getQrImage = (url) => api.get("/Qr/generar", {
 // Controller: Resenia
 export const crearResenia = (reseniaData) => api.post("/Resenia/resenia", reseniaData);
 
-<<<<<<< Updated upstream
 // Controller: ClaseController
 export const getUsuariosXClase = async (idClase) => {
     const response = await api.get('/Clase/usuariosXClase', { params: { idClase } });
     return response.data;
 }
-=======
 // Estadisticas
 export const getStatsGanancias = (fechaDesde, fechaHasta) => api.get("/api/Stats/stats-ganancias", {
     params: {
@@ -297,4 +295,3 @@ export const getStatsActividades = (fechaDesde, fechaHasta, actividad) => api.ge
         actividad
     }
 });
->>>>>>> Stashed changes
