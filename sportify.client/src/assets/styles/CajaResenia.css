@@ -5,12 +5,11 @@
 .caja-resenia {
     font-family: 'Rubik', sans-serif;
     background-color: #1F1F1F; /* Fondo Negro Sportify */
-    padding: 1.875rem;         /* 30px */
+    padding: 1.3rem;         /* 30px */
     border-radius: 0.75rem;    /* 12px */
-    max-width: 25rem;          /* 400px */
-    margin: 2rem auto;
+    width: 20rem; 
     color: #FFFFFF;
-    
+
     /* El truco del "Pop-out": Sombra dura y profunda + borde sutil */
     box-shadow: 0 0.625rem 2.5rem rgba(0, 0, 0, 0.8); 
     border: 0.0625rem solid #333333; /* 1px */

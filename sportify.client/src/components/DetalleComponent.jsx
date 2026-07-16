@@ -1,10 +1,11 @@
 ﻿import React, { useRef, useState, useEffect } from 'react';
 import {useNavigate} from 'react-router-dom';
-import {tieneCupon, hasMembresiaVigente, getClaseReal, getProfesores, agregarEspera, reservarTurno, reservarMembresia, getClasesReales, reservarTurnoCupon} from "@/services/apiService.jsx";
-import { hasCuposMembresia, getPrecioMembresia, iniciarReservaMembresia, getHasRecargo } from "@/services/apiService.jsx";
+import {getResenias, tieneCupon, hasMembresiaVigente, getClaseReal, getProfesores, agregarEspera, reservarTurno, getClasesReales, reservarTurnoCupon} from "@/services/apiService.jsx";
+import {hasCuposMembresia, getPrecioMembresia, iniciarReservaMembresia, getHasRecargo } from "@/services/apiService.jsx";
 import "../assets/styles/DetalleComponent.css";
 import PopupComponent from "../components/PopupComponent";
 import PopUpCuponComponent from "../components/PopUpCuponComponent.jsx";
+import CajaReseniaComponente from "@/components/CajaReseniaComponente.jsx";
 import { getClasesRealesMesAct } from '../services/apiService.jsx';
 import EstasSeguroComponent from "../components/EstasSeguroComponent.jsx";
 import {toast, Zoom} from 'react-toastify';
@@ -21,6 +22,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [estasSeguro, setEstasSeguro] = useState(false);
     const [showRes, setShowRes] = useState(false);
     const [recargo, setRecargo] = useState(false);
+    const [resenias, setResenias] = useState([]);
     const [semanaInicio, setSemanaInicio] = useState(0);
 
     const precioMembresia = useRef(0);
@@ -216,8 +218,9 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     // Funcion llamada para cargar las reseñas de la calse
     async function handleResenias(){
         try {
-            
-            setShowRes(true)
+            let res = await getResenias(clase.claseCronogramaId);
+            setResenias(res.data);
+            setShowRes(true);
         }
         catch (error) {
             console.log(error.response.data);
@@ -272,15 +275,26 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                     <button className="atras" onClick={onClose}>
                         Atras
                     </button>
-                    <button className="atras" onClick={() => handleResenias()}>
-                        Ver Reseñas
+                    <button className="atras" onClick={showRes ? () => setShowRes(false) : () => handleResenias()}>
+                        {showRes ? "Cerrar Reseñas" : "Ver Reseñas"}
                     </button>
                 </div>
                 
             </div>
             {!isOpen && showRes && (
-                <div>
-                    
+                <div className={"resenia-container"}>
+                    {resenias.length === 0 ? (<span>¡No hay reseñas para esta clase!</span>) : (
+                        
+                        <ul className={"resenia-lista"}>
+                            {
+                                resenias.map((resenia) => (
+                                    <li className={"resenia-lista-item"}>
+                                        <CajaReseniaComponente key={resenia.id} reseniaCompleta={resenia}/>
+                                    </li>
+                                ))
+                            }
+                        </ul>
+                        )}
                 </div>
             )}
             {isOpen && hasCupon ? (

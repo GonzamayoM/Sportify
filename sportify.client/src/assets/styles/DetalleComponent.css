@@ -57,7 +57,7 @@
     background-color: #336518;
     color: #ffffff;
     border: none;
-    padding: 0.75rem 2.5rem;
+    padding: 0.75rem 2rem;
     font-size: 1rem;
     font-weight: bold;
     border-radius: 0.5rem;
@@ -151,4 +151,30 @@
 @keyframes scaleUp {
     from { transform: scale(0.8); opacity: 0; }
     to { transform: scale(1); opacity: 1; }
+}
+
+.resenia-container{
+    position: absolute;
+    right: 7%;
+    background-color: var(--sportify-negro-secundario);
+    padding: 1rem 0;
+    width: 20rem;
+    border-radius: 0.5rem;
+}
+
+.resenia-lista{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 0;
+    height: 100%;
+    margin-block: unset;
+    padding-inline: unset;
+    list-style-type: none;
+    overflow-y: auto;
+}
+
+.resenia-lista-item{
+    list-style: none;
+    transform: scale(0.8);
 }

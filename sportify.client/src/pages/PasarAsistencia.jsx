@@ -38,36 +38,41 @@ export default function PasarAsistencia(){
                 return;
             }
         }
-        try{
-            await chequeoYaAsistio();
+        
+        const noSeQueEsEsto = async () => {
+            try{
+                await chequeoYaAsistio();
 
-            const params = new URLSearchParams();
-            params.append('idClase',claseId);
+                const params = new URLSearchParams();
+                params.append('idClase',claseId);
 
-            if (await validateCompleto(params)){
-                await marcarAsistencia();
+                if (await validateCompleto(params)){
+                    await marcarAsistencia();
+                    return;
+                }
+                else{
+                    if(await validateSeniado(params)){
+                        // dar posibilidad de pagar resto
+                        setCasoRechazo(1);
+                        return;
+                    }
+                    else if(await validateReservado(params)){
+                        // dar posibilidad de renovar membresia
+                        setCasoRechazo(2);
+                        return;
+                    }else{
+                        setError("El usuario no esta inscriptio a la clase");
+                        return;
+                    }
+                }
+            }catch{
+                console.error("Error al marcar la asistencia:", error.response.data.message);
+                setError(error.response.data.message);
                 return;
             }
-            else{
-                if(await validateSeniado(params)){
-                    // dar posibilidad de pagar resto
-                    setCasoRechazo(1);
-                    return;
-                }
-                else if(await validateReservado(params)){
-                    // dar posibilidad de renovar membresia
-                    setCasoRechazo(2);
-                    return;
-                }else{
-                    setError("El usuario no esta inscriptio a la clase");
-                    return;
-                }
-            }
-        }catch{
-            console.error("Error al marcar la asistencia:", error.response.data.message);
-            setError(error.response.data.message);
-            return;
         }
+        
+        noSeQueEsEsto();
     },[])
 
     const getMontoResto = async () => {

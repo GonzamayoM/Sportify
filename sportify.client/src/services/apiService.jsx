@@ -57,6 +57,8 @@ export const confirmarTurno = (idClaseReal) => api.put(`/turno/confirmar/${idCla
 // Obtener consecuencia de cancelar turno
 export const getConsecuencia = (idClaseReal) => api.get(`/turno/cancelar/${idClaseReal}`)
 
+// Obtener reseñas
+export const getResenias = (idClaseCronograma) => api.get(`/resenia/clase-cronograma/${idClaseCronograma}`)
 
 
 // 1. OBTENER PROFESORES
