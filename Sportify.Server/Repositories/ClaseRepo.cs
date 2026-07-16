@@ -287,11 +287,11 @@ public class ClaseRepo
        
     }
     
-    public void AgregarClaseReal(ClaseReal claseReal)
+    public int AgregarClaseReal(ClaseReal claseReal)
     {
-        _context.ClaseReales.Add(claseReal);
+        int aux = _context.ClaseReales.Add(claseReal).Entity.Id;
         _context.SaveChanges();
-        
+        return aux;
     }
     
     public List<ClaseReal> getClasesReales(int id)

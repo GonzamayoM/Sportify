@@ -127,5 +127,21 @@ public class AnotadosRepo
 
         await _context.SaveChangesAsync();
     }
+
+    public async Task CreateAllNoAsistido(int idClaseReal)
+    {
+        await _context.Anotados.Where(a =>
+                a.ClaseRealId == idClaseReal &&
+                a.EstadoInscripcion >= EstadoInscripcion.completo &&
+                !a.Cancelado &&
+                !_context.ClaseHistorial.Any(h=> h.ClaseRealId == idClaseReal && h.UsuarioId == a.UsuarioId))
+            .ForEachAsync(a => _context.ClaseHistorial.AddAsync(
+                new ClaseHistorial
+                {
+                    Asistio = false,
+                    ClaseRealId = idClaseReal,
+                    UsuarioId = a.UsuarioId ,
+                }));
+    }
     
 }

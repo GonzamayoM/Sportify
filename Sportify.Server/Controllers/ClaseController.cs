@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
+using Quartz;
 using Sportify.Server.Controllers.DTOs;
 
 namespace Sportify.Server.Controllers;
@@ -26,11 +27,12 @@ public class ClaseController : ControllerBase
     private readonly UsuarioRepo _usuariorepo;
     private readonly EmailService _email;
     private readonly UserManager<Usuario> _userManager;
+    private readonly ISchedulerFactory _scheduler;
 
     private readonly UsuariosXClaseRepo _usuariosXClaseRepo;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController(ClaseRepo claseRepo, UsuarioRepo usuariorepo, EmailService email, AnotadosRepo anotadosRepo, UserManager<Usuario> userManager, UsuariosXClaseRepo usuariosXClaseRepo)
+    public ClaseController(ISchedulerFactory scheduler, ClaseRepo claseRepo, UsuarioRepo usuariorepo, EmailService email, AnotadosRepo anotadosRepo, UserManager<Usuario> userManager, UsuariosXClaseRepo usuariosXClaseRepo)
     {
         _claseRepo = claseRepo;
         _usuariorepo = usuariorepo;
@@ -38,6 +40,7 @@ public class ClaseController : ControllerBase
         _anotadosRepo = anotadosRepo;
         _userManager = userManager;
         _usuariosXClaseRepo = usuariosXClaseRepo;
+        _scheduler = scheduler;
     }
 
     [Route("cronograma")]
@@ -238,7 +241,11 @@ public class ClaseController : ControllerBase
 
                 }
                 Console.WriteLine("wachoooooo");
+                
+                _scheduler.GetScheduler().Result
+                    .UnscheduleJob(new TriggerKey("ClaseHistorial" + clasere.Id, "ClaseHistorialService"));
             }
+            
             _claseRepo.EliminarClaseCronograma(id);
             return Ok(new { mensaje = "Clase eliminada exitosamente" });
         }
@@ -359,6 +366,10 @@ public class ClaseController : ControllerBase
 
             }
             _claseRepo.CancelarClaseReal(clase);
+            
+            _scheduler.GetScheduler().Result
+                .UnscheduleJob(new TriggerKey("ClaseHistorial" + id, "ClaseHistorialService"));
+            
             return Ok(new { mensaje = "Clase cancelada exitosamente" });
         }
         catch (Exception ex)
@@ -456,7 +467,21 @@ public class ClaseController : ControllerBase
             var claseincompatibles = ClasesActivas.Where(c => c.Fecha == claseReal.Fecha && c.UsuarioId == claseReal.UsuarioId).ToList();
             if (claseincompatibles == null || claseincompatibles.Count() == 0)
             {
-                _claseRepo.AgregarClaseReal(claseReal);
+                int idClaseReal = _claseRepo.AgregarClaseReal(claseReal);
+                
+                
+                var builder = JobBuilder.Create<AvanzarListaJob>()
+                    .WithIdentity("ClaseHistorial" + idClaseReal, "ClaseHistorialService")
+                    .UsingJobData("idClaseReal", idClaseReal)
+                    .Build();
+
+                var trigger = TriggerBuilder.Create()
+                    .WithIdentity("ClaseHistorial" + idClaseReal, "ClaseHistorialService")
+                    .StartAt(claseReal.Fecha.AddMinutes(90))
+                    .Build();
+
+                _scheduler.GetScheduler().Result.ScheduleJob(builder, trigger);
+                
                 return true;
             }
             return false;
