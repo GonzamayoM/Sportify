@@ -22,6 +22,7 @@ import ClasesProfesor from "../pages/ClasesProfesor.jsx";
 import ReseniaComponente from "@/components/ReseniaComponente.jsx";
 import ListarClasesRealesEliminadas from "../pages/ListarClasesRealesEliminadas.jsx";
 import UsuariosXClase from "@/components/UsuariosXClaseComponent.jsx";
+import CajaResenia from "@/components/CajaReseniaComponente.jsx";
 
 
 const AppRoutes = () => {

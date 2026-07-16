@@ -89,7 +89,7 @@
     animation: fadeIn 0.3s ease-out;
 }
 
-
+.reseniar-btn,
 .boton-espera,
 .boton-reservar,
 .boton-reservar-membresia {
@@ -141,6 +141,7 @@
     background-color: #336518;
     color: #ffffff;
 }
+
 
 @keyframes fadeIn {
     from { opacity: 0; }

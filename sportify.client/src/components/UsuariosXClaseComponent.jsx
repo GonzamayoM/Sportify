@@ -1,5 +1,4 @@
 import { useEffect, useState, localStorage } from "react";
-import { crearResenia } from "../services/apiService";
 import { useParams, useNavigate, data } from "react-router-dom";
 import { getUsuariosXClase } from "../services/apiService";
 import "../assets/styles/UsuariosXClase.css";
@@ -43,7 +42,7 @@ function UsuariosXClase() {
     if (usuarios.length === 0) return (
         <div className="usuarios-clase-container">
             <p className="estado-mensaje">No hay usuarios anotados en esta clase.</p>
-        <button 
+            <button 
                 className='boton-volver' 
                 onClick={() => {
                   
