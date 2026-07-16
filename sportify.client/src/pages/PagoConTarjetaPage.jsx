@@ -352,6 +352,8 @@ export default function PagoConTarjetaPage() {
                     <strong>{mensaje}</strong>
             </div>
             <section>
+                {data.tieneRecargo && <h2>Tienes un recargo aplicado</h2>}
+                <h1 className="subtitle">Vas a pagar: {precioPagar}</h1>
                 <h1 className="subtitle">Ingresa los datos de la tarjeta</h1>
                 <form onSubmit={handleTarjeta} className="obtener-tarjeta">
                     <article className='numeroTarjeta'>   

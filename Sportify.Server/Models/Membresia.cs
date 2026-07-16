@@ -18,4 +18,5 @@ public class Membresia{
     
     public DateTime Vencimiento { get; set; }
     public DateTime FechaInicio { get; set; }
+
 }

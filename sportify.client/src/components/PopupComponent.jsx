@@ -56,7 +56,8 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
                     from: location.pathname,
                     operacion,
                     pagoTodo,
-                    fechaInicio
+                    fechaInicio,
+                    tieneRecargo
                 },
             });
         }
