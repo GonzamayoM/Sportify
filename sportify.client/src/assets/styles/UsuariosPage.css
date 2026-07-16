@@ -13,6 +13,7 @@
     color: #2e7505;
     padding: 1.5rem 1.5rem 1rem 1.5rem;
     text-shadow: 2px 2px 2px rgba(4, 235, 16, 0.404);
+    font-size: 2rem;
 }
 
 .tabla-container {
@@ -36,6 +37,7 @@
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 2px 4px 12px rgba(4, 235, 16, 0.404);
+    font-size: 1.2rem;
 }
 
 .tabla-usuarios th,
@@ -61,6 +63,49 @@
     background-color: #052b037c;
     box-shadow: 1px 1px 8px rgba(4, 235, 16, 0.404);
 }
+
+.delete-button, .select-user-button {
+    padding: 5px 6px;
+    border: none;
+    margin: 1rem;
+    font-size: 1.2rem;
+    border-radius: 8px;
+    cursor: pointer;
+    background-color: #e7e7e7;
+}
+
+.delete-button {
+    background-color: transparent;
+    color: #bdbdbe;
+    font-size: 1.2rem;
+    padding: 6px;
+    margin: 0;
+}
+
+.delete-button:hover {
+    background-color: #bdbdbe2d;
+    border-radius: 3px;
+}
+
+td:last-child {
+    text-align: center;
+}
+
+.pregunta-eliminar {
+    color: #bdbdbe;
+    font-size: 1.3rem;
+}
+
+.eliminar-buttons {
+    gap: 0.5rem;
+}
+
+.cancelar-button, .confirmar-button {
+    padding: 5px 6px;
+    margin: 3px;
+}
+
+
 
 
 

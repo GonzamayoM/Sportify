@@ -102,7 +102,7 @@ export default function StatsActividadesComponent() {
                 a => a.hombres === 0 && a.mujeres === 0 && a.otros === 0
             ) && (
                 <div className="actividades-chart-container">
-                    <ResponsiveContainer width="100%" height={350}>
+                    <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={actividades}>
 
                             <CartesianGrid strokeDasharray="3 3" />

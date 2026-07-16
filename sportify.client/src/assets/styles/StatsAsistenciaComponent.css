@@ -1,0 +1,66 @@
+
+.estadisticas-asistencias {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.grafico-asistencias {
+    flex: 1 1 480px;
+    min-width: 310px;
+    background: rgba(255,255,255,.08);
+    border-radius: 15px;
+    padding: 20px;
+    box-sizing: border-box;
+    box-shadow: 0 3px 9px rgba(218, 218, 218, 0.288);
+}
+
+.actividad-card,
+.no-stats-message-asistencias {
+    flex: 1 1 320px;
+    max-width: 360px;
+    min-width: 280px;
+
+    background: #3b3b3b;
+    border-radius: 12px;
+    padding: 1.5rem;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.recharts-responsive-container-asistencias {
+    max-width: 260px;
+}
+
+.tooltip-asistencias {
+    background: #2b2b2b;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #5a5a5a;
+    box-shadow: 0 4px 10px rgba(0,0,0,.35);
+}
+
+.tooltip-asistencias p {
+    margin: 3px 0;
+    font-size: .95rem;
+}
+
+@media (max-width: 900px) {
+    .estadisticas-asistencia {
+        gap: 1.5rem;
+    }
+
+    .actividad-card,
+    .no-stats-message-asistencias {
+        flex: 1 1 100%;
+        max-width: 500px;
+    }
+}

@@ -10,6 +10,7 @@
     color: white;
     font-size: 1.9rem;
     text-align: center;
+    margin: 10px;
 }
 
 .filtro-container{
@@ -71,10 +72,15 @@
     box-shadow: 0 3px 12px rgba(0,0,0,.2);
 }
 
-.no-stats-message{
+.no-stats-message, .p-stat{
     color: white;
     font-size: 1.1rem;
     text-align: center;
+}
+
+.p-stat{
+    margin: 10px;
+    font-size: 1.3rem;
 }
 
 @media (max-width: 768px){

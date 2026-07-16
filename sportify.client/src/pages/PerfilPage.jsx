@@ -375,6 +375,10 @@ export default function PerfilPage() {
                 { acreditacionData && (
                     <section className="acreditacion-data-container">
                         <div className="penalizaciones-container">
+                            <p className="p-acreditacion">Cantidad de cupones:</p>
+                            <span className="span-acreditacion">{acreditacionData.cupones}</span>
+                        </div>
+                        <div className="penalizaciones-container">
                             <p className="p-acreditacion">Cantidad de penalizaciones:</p>
                             <span className="span-acreditacion">{acreditacionData.penalizaciones}</span>
                         </div>

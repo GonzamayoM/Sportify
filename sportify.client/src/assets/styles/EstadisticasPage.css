@@ -3,7 +3,7 @@
     padding: 2rem;
     background-color: #252525;
     color:#cacaca;
-    height: 100vh;
+    min-height: 100vh;
 }
 
 .estadisticas-titulo{

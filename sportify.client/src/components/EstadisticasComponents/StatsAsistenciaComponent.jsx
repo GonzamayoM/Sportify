@@ -5,6 +5,8 @@ import { toast } from 'react-toastify';
 import { getStatsAsistencia } from "../../services/apiService";
 import { formatearFecha } from "../../utils/FormatearFecha";
 
+import "../../assets/styles/StatsAsistenciaComponent.css";
+
 export default function StatsAsistenciaComponent() {
     
     const[asistencias, setAsistencias] = useState([]);
@@ -29,7 +31,7 @@ export default function StatsAsistenciaComponent() {
         const porcentaje = (dato.value * 100 / total).toFixed(1);
 
         return (
-            <div className="tooltip">
+            <div className="tooltip-asistencias">
 
                 <p>{dato.name}</p>
 
@@ -86,7 +88,7 @@ export default function StatsAsistenciaComponent() {
     }
 
     return (
-        <div className="grafico">
+        <div className="grafico-asistencias">
             <h2 className="titulo-stat">Asistencias y Cancelaciones</h2>
             <p className="p-stat">Estadisticas de Asistencias y Cancelaciones en actividades</p>
             <div className="filtro-container">
@@ -118,12 +120,12 @@ export default function StatsAsistenciaComponent() {
             
             
             {buscado && asistencias.length === 0 && (
-                <div className="no-stats-message">
+                <div className="no-stats-message-asistencias">
                     <p>No hay datos de asistencias y cancelaciones en el rango de fechas seleccionado.</p>
                 </div>
             )}
             {buscado && asistencias.length > 0 && (
-                <div className="estadisticas-asistencia">
+                <div className="estadisticas-asistencias">
 
                     {asistencias.map((actividad) => {
 
@@ -144,14 +146,14 @@ export default function StatsAsistenciaComponent() {
 
                         return (
                             actividad.asistencias === 0 && actividad.cancelaciones === 0 ? (
-                                <div className="no-stats-message" key={actividad.actividad}>
+                                <div className="no-stats-message-asistencias" key={actividad.actividad}>
                                     <h3>{actividad.actividad}</h3>
                                     <p>No hay datos de asistencias y cancelaciones en el rango de fechas seleccionado.</p>
                                 </div>
                             ) : (
                             <div className="actividad-card" key={actividad.actividad}>
 
-                                <ResponsiveContainer width={250} height={250}>
+                                <ResponsiveContainer className="recharts-responsive-container-asistencias" width="100%" height={250}>
                                     <PieChart>
 
                                         <Pie
