@@ -12,5 +12,7 @@ namespace Sportify.Server.ViewModel.User
 
         public string Apellido { get; set; }
 
+        public string Rol { get; set; }
+
     }
 }
