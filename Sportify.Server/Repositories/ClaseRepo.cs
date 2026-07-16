@@ -48,7 +48,7 @@ public class ClaseRepo
 
     public async Task<ClaseCronogramaDTO[][]> GetClaseCronogramas(String? actividad, bool soloDisponibles)
     {
-        DateTime limite = DateTime.Now.AddHours(167);
+        DateTime limite = DateTime.Now.AddHours(168);
         var cult = CultureInfo.GetCultureInfo("es-ES");
         
         var query = _context.ClaseReales
