@@ -141,6 +141,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             const responseWeek = await hasCuposMembresia(params);
             console.log(responseWeek.data);
             setSemanaInicio(responseWeek.data);
+            console.log("semanaInicio: " + responseWeek.data);
 
             const responsePrice = await getPrecioMembresia(params);
             console.log(responsePrice.data);

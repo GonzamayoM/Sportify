@@ -319,15 +319,16 @@ public class ClaseRepo
     {
         return await _context.ClaseReales.AnyAsync(cr => idsClaseReal.Contains(cr.Id) && 
                                                     !cr.Cancelado && 
-                                                    cr.Fecha.Date == fechaClaseInicial &&
+                                                    cr.Fecha == fechaClaseInicial &&
                                                     cr.Inscriptos >= cr.Cupo);
     }
     public async Task<bool> isSemanaSiguienteOcupada(int[] idsClaseReal, DateTime fechaClaseInicial)
     {
-        DateTime sigSemana = fechaClaseInicial.AddDays(7).Date;
+        DateTime sigSemana = fechaClaseInicial.AddDays(7);
+        Console.WriteLine("sem " + sigSemana);
         return await _context.ClaseReales.AnyAsync(cr => idsClaseReal.Contains(cr.Id) &&
-                                                    !cr.Cancelado && 
-                                                    cr.Fecha.Date == sigSemana &&
+                                                    !cr.Cancelado &&
+                                                    cr.Fecha == sigSemana &&
                                                     cr.Inscriptos >= cr.Cupo);
     }
     

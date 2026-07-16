@@ -71,6 +71,8 @@ public class TurnoController : ControllerBase
                 return Unauthorized();
             }
 
+            Console.WriteLine("fecha clase : Mes: " + fechaClaseInicial.Month + " dia: " + fechaClaseInicial.Day + " año: " + fechaClaseInicial.Year);
+
             int semana = 1; // 1 = semana de la clase ; 2 = semana siguiente pues la primera esta ocupada
             // chequeo que todas las clases de la semana actual tengan cupo 
             if (await _claseRepo.isSemanaActualOcupada(idClasesReales, fechaClaseInicial))
@@ -101,6 +103,8 @@ public class TurnoController : ControllerBase
             {
                 return Unauthorized();
             }
+
+            Console.WriteLine("fecha clase ini1111111111111111111cial: Mes: " + fechaClaseInicial.Month + " dia: " + fechaClaseInicial.Day + " año: " + fechaClaseInicial.Year);
 
             double precio;
             // chequeo si el user tiene penalizacion 
