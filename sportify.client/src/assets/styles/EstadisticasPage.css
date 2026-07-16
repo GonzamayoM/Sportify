@@ -51,7 +51,7 @@
 .estadisticas-container .grafico{
     flex: 1 1 480px;
     max-width: 700px;
-    min-width: 340px;
+    min-width: 310px;
     background: rgba(255,255,255,.08);
     border-radius: 15px;
     padding: 20px;
