@@ -17,6 +17,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
     const [hasCupon, setHasCupon] = useState(false);
     const [hasMembresia, setHasMembresia] = useState(false);
     const [estasSeguro, setEstasSeguro] = useState(false);
+    const [showRes, setShowRes] = useState(false);
 
     // lo podria haacer mejor, pero... -gonza
     const operacion = useRef(-1);
@@ -161,6 +162,19 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
         }
     }
     
+    // Funcion llamada para cargar las reseñas de la calse
+    async function handleResenias(){
+        try {
+            
+            setShowRes(true)
+        }
+        catch (error) {
+            console.log(error.response.data);
+            setMensaje("Hubo un problema al cargar las reseñas: " + error.response.data);
+            setMostrarmen(true);
+        }
+    }
+    
     if (!clase) return null;
 
     return (
@@ -203,8 +217,21 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
                 }
                 {!hasMembresia && <button className='boton-reservar-membresia' onClick={() => handleMembresia()}>Comprar Membresia</button>}
 
+                <div className="cartel-atras">
+                    <button className="atras" onClick={onClose}>
+                        Atras
+                    </button>
+                    <button className="atras" onClick={() => handleResenias()}>
+                        Ver Reseñas
+                    </button>
+                </div>
                 
             </div>
+            {!isOpen && showRes && (
+                <div>
+                    
+                </div>
+            )}
             {isOpen && hasCupon ? (
                 <PopUpCuponComponent
                     open={isOpen}
