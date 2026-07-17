@@ -9,10 +9,8 @@ public class Resenia
 
     [ForeignKey(nameof(UsuarioId))]
     public Usuario? Usuario { get; set; }
-
-    public string Nombre { get; set; } = "";
     public string Comentario { get; set; } = "";
     public double Puntaje { get; set; }
-
     public int IdClaseCronograma { get; set; }
+    public DateTime Fecha { get; set; } 
 }
