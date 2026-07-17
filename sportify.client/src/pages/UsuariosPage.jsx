@@ -126,7 +126,9 @@ export default function UsuariosPage() {
                                         <th>Apellido</th>
                                         <th>Email</th>
                                         <th>Rol</th>
-                                        <th className="ultimo-th">Eliminar</th>
+                                        { filtroUser === "activo" && (
+                                            <th className="ultimo-th">Eliminar</th>
+                                        )}
                                     </tr>
                                 </thead>
 

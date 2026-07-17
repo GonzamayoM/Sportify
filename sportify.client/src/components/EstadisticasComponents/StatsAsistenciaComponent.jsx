@@ -93,7 +93,7 @@ export default function StatsAsistenciaComponent() {
             <p className="p-stat">Estadisticas de Asistencias y Cancelaciones en actividades</p>
             <div className="filtro-container">
                 <div className="fecha-container">
-                    <label>Desde</label>
+                    <label>Fecha de inicio</label>
                     <input
                         type="date"
                         value={fechaDesde}
@@ -104,7 +104,7 @@ export default function StatsAsistenciaComponent() {
                 </div>
 
                 <div className="fecha-container">
-                    <label>Hasta</label>
+                    <label>Fecha de fin</label>
                     <input
                         type="date"
                         value={fechaHasta}
@@ -115,7 +115,7 @@ export default function StatsAsistenciaComponent() {
                     />
                 </div>
 
-                <button className="mostrar-button" onClick={mostrarEstadisticasAsistencia}>Mostrar</button>
+                <button className="mostrar-button" disabled={!fechaDesde || !fechaHasta} onClick={mostrarEstadisticasAsistencia}>Mostrar</button>
             </div>
             
             

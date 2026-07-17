@@ -103,6 +103,7 @@ td:last-child {
 .cancelar-button, .confirmar-button {
     padding: 5px 6px;
     margin: 3px;
+    cursor: pointer;
 }
 
 

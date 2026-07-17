@@ -71,7 +71,7 @@ export default function StatsUsuariosComponent() {
             <p className="p-stat">Estadisticas de cantidad de Nuevas Membresias Adquiridas</p>
             <div className="filtro-container">
                 <div className="fecha-container">
-                    <label>Desde</label>
+                    <label>Fecha de inicio</label>
                     <input
                         type="date"
                         value={fechaDesde}
@@ -82,7 +82,7 @@ export default function StatsUsuariosComponent() {
                 </div>
 
                 <div className="fecha-container">
-                    <label>Hasta</label>
+                    <label>Fecha de fin</label>
                     <input
                         type="date"
                         value={fechaHasta}
@@ -93,7 +93,7 @@ export default function StatsUsuariosComponent() {
                     />
                 </div>
 
-                <button className="mostrar-button" onClick={mostrarEstadisticas}>Mostrar</button>
+                <button className="mostrar-button" disabled={!fechaDesde || !fechaHasta} onClick={mostrarEstadisticas}>Mostrar</button>
             </div>
 
             
