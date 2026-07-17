@@ -354,19 +354,17 @@ public class ClaseRepo
                                     .SumAsync();
     } 
 
-    public async Task<double> calcularPrecioMesCompletoRenovacion(int[] idsClaseReal, int userId)
+    public async Task<double> calcularPrecioMesCompletoRenovacion(int[] idsClaseReal)
     {
-        return await _context.ClaseReales.Where(cr=>idsClaseReal.Contains(cr.Id) && !cr.Cancelado &&
-                                            !_context.Anotados.Any(a => a.ClaseRealId == cr.Id && a.UsuarioId == userId))
+        return await _context.ClaseReales.Where(cr=>idsClaseReal.Contains(cr.Id) && !cr.Cancelado)
                                     .Select(cr=>cr.Precio)
                                     .SumAsync();
     } 
-    public async Task<double> calcularPrecioDesdeFechaActualRenovacion(int[] idsClaseReal, int userId)
+    public async Task<double> calcularPrecioDesdeFechaActualRenovacion(int[] idsClaseReal)
     {
         return await _context.ClaseReales.Where(cr=>idsClaseReal.Contains(cr.Id) &&
                                           cr.Fecha >= DateTime.Today &&
-                                          !cr.Cancelado && 
-                                          !_context.Anotados.Any(a => a.ClaseRealId == cr.Id && a.UsuarioId == userId))
+                                          !cr.Cancelado)
                                     .Select(cr=>cr.Precio)
                                     .SumAsync();
     } 

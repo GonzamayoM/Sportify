@@ -145,12 +145,12 @@ public class TurnoController : ControllerBase
             if (await _acreditadosRepo.HasPenalizacion(user.Id))
             {
                 // calculo precio para todo el mes
-                precio = await _claseRepo.calcularPrecioMesCompletoRenovacion(idClasesReales, user.Id);
+                precio = await _claseRepo.calcularPrecioMesCompletoRenovacion(idClasesReales);
             }
             else
             {
                 // calculo precio desde la fecha actual 
-                precio = await _claseRepo.calcularPrecioDesdeFechaActualRenovacion(idClasesReales, user.Id);
+                precio = await _claseRepo.calcularPrecioDesdeFechaActualRenovacion(idClasesReales);
             }
             return Ok(precio);
         }catch (Exception e)
