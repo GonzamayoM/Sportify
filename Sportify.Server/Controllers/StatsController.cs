@@ -27,17 +27,22 @@ namespace Sportify.server.controllers
         {
             try
             {
+                Console.WriteLine($"fechaDesde: {fechaDesde}, fechaHasta: {fechaHasta}");
+
                 var anotados = await _context.Anotados
                     .Include(a => a.Clase)
                     .Where(a =>
                         a.Clase != null &&
                         a.Clase.Fecha >= fechaDesde &&
                         a.Clase.Fecha <= fechaHasta &&
+                        !a.Clase.Cancelado &&
                         (
                             a.EstadoInscripcion == EstadoInscripcion.seniado ||
                             a.EstadoInscripcion == EstadoInscripcion.completo
                         ))
                     .ToListAsync();
+
+                    Console.WriteLine($"anotados count: {anotados.Count}");
 
                 var ganancias = anotados
                     .GroupBy(a => a.Clase!.Fecha.Date)

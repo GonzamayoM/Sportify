@@ -3,6 +3,7 @@ import { formatearFecha } from "../utils/FormatearFecha";
 import { toast } from 'react-toastify';
 import {getHistorial} from "../services/apiService";
 import '../assets/styles/HistorialComponent.css';
+import { useNavigate } from 'react-router';
 
 export default function HistorialClases() {
 
@@ -13,6 +14,7 @@ export default function HistorialClases() {
     let generalError = "";
     const notify = () => toast.error(`${generalError}`, {theme:"colored"});
 
+    const navigate = useNavigate();
 
     useEffect(() => {
         traerHistorial();
@@ -50,7 +52,7 @@ export default function HistorialClases() {
 
                     <select
                         value={filtro}
-                        onChange={(e) => setFiltro(e.target.value)}
+                        onChange={(e) => {setFiltro(e.target.value); setClaseSeleccionada(null)}}
                         className="historial-select"
                     >
                         
@@ -85,6 +87,12 @@ export default function HistorialClases() {
                                                 onClick={() => setClaseSeleccionada(clase)}
                                             >
                                                 Ver detalle
+                                            </button>
+                                            <button
+                                                className="detalle-button"
+                                                onClick={() => {navigate(`/resenias/nueva/${clase.id}`)}}
+                                            >
+                                                Reseñar
                                             </button>
                                         </div>
                                     </article>

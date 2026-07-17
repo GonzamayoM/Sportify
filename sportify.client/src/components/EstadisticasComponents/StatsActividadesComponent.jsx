@@ -65,7 +65,7 @@ export default function StatsActividadesComponent() {
                 </select>
 
                 <div className="fecha-container">
-                    <label>Desde</label>
+                    <label>Fecha de inicio</label>
                     <input
                         type="date"
                         value={fechaDesde}
@@ -76,7 +76,7 @@ export default function StatsActividadesComponent() {
                 </div>
                 
                 <div className="fecha-container">
-                    <label>Hasta</label>
+                    <label>Fecha de fin</label>
                     <input
                         type="date"
                         value={fechaHasta}
@@ -87,7 +87,7 @@ export default function StatsActividadesComponent() {
                     />
                 </div>
 
-                <button className="mostrar-button" onClick={getActividades}>Mostrar</button>
+                <button className="mostrar-button" disabled={!fechaDesde || !fechaHasta} onClick={getActividades}>Mostrar</button>
             </div>
             
             {buscado && actividades.every(
@@ -102,7 +102,7 @@ export default function StatsActividadesComponent() {
                 a => a.hombres === 0 && a.mujeres === 0 && a.otros === 0
             ) && (
                 <div className="actividades-chart-container">
-                    <ResponsiveContainer width="100%" height={350}>
+                    <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={actividades}>
 
                             <CartesianGrid strokeDasharray="3 3" />

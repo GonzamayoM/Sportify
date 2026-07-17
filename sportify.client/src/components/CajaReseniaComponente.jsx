@@ -4,12 +4,13 @@ import { useParams, useNavigate } from "react-router-dom";
 import "../assets/styles/CajaReseniaMostrar.css";
 
 function CajaResenia({reseniaCompleta}) {
-    const {puntaje, comentario, nombreUsuario, apellido} = reseniaCompleta;
+    const {nombreUsuario, apellidoUsuario, comentario, puntaje, fecha, } = reseniaCompleta;
     
     return (
         <div className="caja-resenia">
             <div className="resenia-header">
-                <span className="resenia-usuario">{nombreUsuario} {apellido}</span>
+                <span className="fecha-resenia">{new Date(fecha).toLocaleDateString()}</span>
+                <span className="resenia-usuario">{nombreUsuario} {apellidoUsuario}</span>
             </div>
             <div className="resenia-puntaje">
                 {[1,2,3,4,5].map((num) => (

@@ -64,3 +64,14 @@
     border-left: 0.1875rem solid #5BB031; /* Un detalle verde al costado del texto */
     font-style: italic;        /* Cursiva para que parezca una cita */
 }
+
+/*Fecha*/
+.fecha-resenia {
+    display: block;
+    color: #888888;            /* Gris apagado, no compite con el verde del usuario */
+    font-size: 0.75rem;        /* 12px */
+    font-weight: 400;
+    letter-spacing: 0.0313rem;
+    text-transform: uppercase;
+    margin-bottom: 0.1875rem;  /* 3px - separación mínima con el nombre */
+}

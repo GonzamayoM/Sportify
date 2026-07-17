@@ -103,6 +103,7 @@ export default function UsuariosPage() {
 
                     <select
                         value={filtroUser}
+                        className="select-user-button"
                         onChange={(e) => {console.log(e.target.value); setFiltroUser(e.target.value)}}
                     >
                         
@@ -111,46 +112,57 @@ export default function UsuariosPage() {
                     </select>
 
                     <div className="tabla-overflow-container">
-                        <table className="tabla-usuarios">
+                        {usuarios.length === 0 && (
+                            <div className="no-stats-message">
+                                <p>No hay usuarios {filtroUser === "activo"?"activos":"eliminados"}</p>
+                            </div>
+                        )}
+                        {usuarios.length > 0 && (
+                            <table className="tabla-usuarios">
 
-                            <thead className="tabla-header">
-                                <tr className="tabla-fila-header">
-                                    <th>Nombre</th>
-                                    <th>Apellido</th>
-                                    <th>Email</th>
-                                    <th>Rol</th>
-                                </tr>
-                            </thead>
-
-                            <tbody className="tabla-body">
-
-                                {usuarios.map((usuario) => (
-                                    <tr key={usuario.id} className="tabla-fila">
-
-                                        <td>{usuario.nombre}</td>
-
-                                        <td>{usuario.apellido}</td>
-
-                                        <td>{usuario.email}</td>
-                                        
-                                        <td>{usuario.rol}</td>
-
+                                <thead className="tabla-header">
+                                    <tr className="tabla-fila-header">
+                                        <th>Nombre</th>
+                                        <th>Apellido</th>
+                                        <th>Email</th>
+                                        <th>Rol</th>
                                         { filtroUser === "activo" && (
-                                            <td>
-                                                <button className="delete-button" onClick={() => {
-                                                    setUserEliminar(usuario.id);
-                                                    setModalConfirmacion(true);
-                                                    }}>
-                                                    <RiDeleteBin6Line />
-                                            </button>
-                                        </td>
+                                            <th className="ultimo-th">Eliminar</th>
                                         )}
                                     </tr>
-                                ))}
+                                </thead>
 
-                            </tbody>
+                                <tbody className="tabla-body">
 
-                        </table>
+                                    {usuarios.map((usuario) => (
+                                        <tr key={usuario.id} className="tabla-fila">
+
+                                            <td>{usuario.nombre}</td>
+
+                                            <td>{usuario.apellido}</td>
+
+                                            <td>{usuario.email}</td>
+                                            
+                                            <td>{usuario.rol}</td>
+
+                                            { filtroUser === "activo" && (
+                                                <td className="td-delete">
+                                                    <button className="delete-button" onClick={() => {
+                                                        setUserEliminar(usuario.id);
+                                                        setModalConfirmacion(true);
+                                                        }}>
+                                                        <RiDeleteBin6Line />
+                                                    </button>
+                                                </td>
+                                            )}
+                                        </tr>
+                                    ))}
+
+                                </tbody>
+
+                            </table>
+                        )}
+                        
                     </div>
 
                     
@@ -163,16 +175,19 @@ export default function UsuariosPage() {
                 <div className="modal-overlay-editar-perfil" onClick={() => setModalConfirmacion(false)}>
                     <div className="modal-content-editar-perfil" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-content-delete">
-                            <p>¿Estás seguro de que quieres eliminar este usuario?</p>
-                            <button className="confirmar-button" onClick={() => eliminarUsuario()} >
-                                Confirmar
-                            </button>
-                            <button className="cancelar-button" onClick={() => {
-                                setUserEliminar(null);
-                                setModalConfirmacion(false);
-                                }}>
-                                Cancelar
-                            </button>
+                            <p className="pregunta-eliminar">¿Estás seguro de que quieres eliminar este usuario?</p>
+                            <div className="eliminar-buttons">
+                                <button className="confirmar-button" onClick={() => eliminarUsuario()} >
+                                    Confirmar
+                                </button>
+                                <button className="cancelar-button" onClick={() => {
+                                    setUserEliminar(null);
+                                    setModalConfirmacion(false);
+                                    }}>
+                                    Cancelar
+                                </button>
+                            </div>
+                            
                         </div>
                     </div>
                 </div>

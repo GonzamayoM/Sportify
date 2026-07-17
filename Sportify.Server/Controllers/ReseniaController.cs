@@ -82,7 +82,7 @@ public class ReseniaController : ControllerBase
             IdClaseCronograma = dto.IdClaseCronograma,
             Comentario = dto.Comentario,
             Puntaje = dto.Puntaje,
-            Nombre = usuario.Nombre + " " + usuario.Apellido
+            Fecha = DateTime.Now
         };
 
         _context.Resenias.Add(resenia);
@@ -111,9 +111,11 @@ public class ReseniaController : ControllerBase
             .Select(r => new ReseniaResponseDto
             {
                 Id = r.Id,
-                NombreUsuario = r.Nombre,
+                NombreUsuario = r.Usuario.Nombre,
+                ApellidoUsuario = r.Usuario.Apellido,
                 Comentario = r.Comentario,
-                Puntaje = r.Puntaje
+                Puntaje = r.Puntaje,
+                Fecha = r.Fecha
             })
             .ToListAsync();
 

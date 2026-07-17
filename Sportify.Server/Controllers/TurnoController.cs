@@ -62,7 +62,7 @@ public class TurnoController : ControllerBase
     }
     
     [HttpGet("hasCuposMembresia")]
-    public async Task<IActionResult> hasCuposMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial)
+    public async Task<IActionResult> hasCuposMembresia([FromQuery] String nombreActividad, [FromQuery] DateTime fechaClaseInicial)
     {
         try{
             var user = await _userManager.GetUserAsync(User);        
@@ -71,12 +71,14 @@ public class TurnoController : ControllerBase
                 return Unauthorized();
             }
 
+            Console.WriteLine("fecha clase : Mes: " + fechaClaseInicial.Month + " dia: " + fechaClaseInicial.Day + " año: " + fechaClaseInicial.Year);
+
             int semana = 1; // 1 = semana de la clase ; 2 = semana siguiente pues la primera esta ocupada
             // chequeo que todas las clases de la semana actual tengan cupo 
-            if (await _claseRepo.isSemanaActualOcupada(idClasesReales, fechaClaseInicial))
+            if (await _claseRepo.isSemanaActualOcupada(nombreActividad, fechaClaseInicial))
             {
                 // si no, cheque que la semana siguiente hay cupo
-                if (await _claseRepo.isSemanaSiguienteOcupada(idClasesReales, fechaClaseInicial))
+                if (await _claseRepo.isSemanaSiguienteOcupada(nombreActividad, fechaClaseInicial))
                 {
                     // si no, no se puede reservar la membresia
                     return BadRequest(new { message = "No es posible reservar la membresia debido a la falta de cupos" });   
@@ -93,26 +95,33 @@ public class TurnoController : ControllerBase
     }
 
     [HttpGet("getPrecioMembresia")]
-    public async Task<IActionResult> getPrecioMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial)
+    public async Task<IActionResult> getPrecioMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial, [FromQuery] int semanaInicial)
     {
         try{
-            var user = await _userManager.GetUserAsync(User);        
+            var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
                 return Unauthorized();
             }
+
+            if (semanaInicial == 2)
+            {
+                fechaClaseInicial = fechaClaseInicial.AddDays(7);
+            }
+
+            Console.WriteLine("fecha clase ini1111111111111111111cial: Mes: " + fechaClaseInicial.Month + " dia: " + fechaClaseInicial.Day + " año: " + fechaClaseInicial.Year);
 
             double precio;
             // chequeo si el user tiene penalizacion 
             if (await _acreditadosRepo.HasPenalizacion(user.Id))
             {
                 // calculo precio para todo el mes
-                precio = await _claseRepo.calcularPrecioMesCompleto(idClasesReales, fechaClaseInicial);
+                precio = await _claseRepo.calcularPrecioMesCompleto(idClasesReales, fechaClaseInicial, user.Id);
             }
             else
             {
                 // calculo precio desde la fecha de la clase inicial 
-                precio = await _claseRepo.calcularPrecioDesdeFechaInicial(idClasesReales, fechaClaseInicial);
+                precio = await _claseRepo.calcularPrecioDesdeFechaInicial(idClasesReales, fechaClaseInicial, user.Id);
             }
             return Ok(precio);
         }catch (Exception e)
@@ -121,6 +130,12 @@ public class TurnoController : ControllerBase
             return StatusCode(500, new { message = e.Message });
         }
     }
+
+    [HttpGet("isVencimientoMayorSigMes")]
+    public async Task<IActionResult> isVencimientoMayorSigMes([FromQuery] DateTime vencimiento){
+        return Ok(vencimiento.Month > DateTime.Today.AddMonths(1).Month);
+    }
+
     [HttpGet("getPrecioMembresiaRenovada")]
     public async Task<IActionResult> getPrecioMembresiaRenovada([FromQuery] int[] idClasesReales)
     {
@@ -187,12 +202,21 @@ public class TurnoController : ControllerBase
                 return Unauthorized();
             }
 
-            await _membresiaService.crearMembresia(dto.idClasesReales, dto.fechaClaseInicial, user.Id);
+            Membresia mem = await _membresiaService.crearMembresia(dto.idClasesReales, dto.fechaClaseInicial, user.Id);
+
+            // obtengo las clases reales
+            List<ClaseReal> clasesReales = new List<ClaseReal>();
+            foreach (int id in dto.idClasesReales){
+                clasesReales.Add(await _claseRepo.GetClase(id));
+            }
 
             // aca va lo de reservar el siguiente mes
             if (! await _membresiaService.reservarMesSiguiente(user.Id, dto.idClasesReales[0])){
-                return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+                _emailService.MandarMensajeMembresiaComprada(user.Email, user.Nombre, user.Apellido, clasesReales, mem);
+                return Ok(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
             }
+
+            _emailService.MandarMensajeMembresiaComprada(user.Email, user.Nombre, user.Apellido, clasesReales, mem);
 
             return Ok();
         }catch(Exception e)
@@ -230,14 +254,21 @@ public class TurnoController : ControllerBase
             {
                 return Unauthorized();
             }
+            // obtengo la membresia
+            Membresia mem = await _membresiaService.renovarMembresia(idClasesReales, user.Id);
 
-            await _membresiaService.renovarMembresia(idClasesReales, user.Id);
+            // obtengo las clases reales
+            List<ClaseReal> clasesReales = new List<ClaseReal>();
+            foreach (int id in idClasesReales){
+                clasesReales.Add(await _claseRepo.GetClase(id));
+            }
 
             // aca va lo de reservar el siguiente mes
             if (! await _membresiaService.reservarMesSiguiente(user.Id, idClasesReales[0])){
-                return Unauthorized(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
+                _emailService.MandarMensajeMembresiaRenovada(user.Email, user.Nombre, user.Apellido, clasesReales,mem,false);
+                return Ok(new { message = "Solo se puede reservar 1 mes por delante del mes actual" });
             }
-
+            _emailService.MandarMensajeMembresiaRenovada(user.Email, user.Nombre, user.Apellido, clasesReales,mem,true);
             return Ok();
         }catch(Exception e)
         {

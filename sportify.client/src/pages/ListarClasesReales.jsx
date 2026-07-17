@@ -154,7 +154,7 @@ const diasAMostrar = [diaFiltro];
                                                 <span className="inscriptos">Inscriptos: {clases.inscriptos}</span>
                                                {!pasadasFiltro && (
                                                     <>
-                                                        <button className='boton-editar' onClick={() => navigate(`/editar-claseReal/${clases.id}`)}>EDITAR</button>
+                                                        <button className='boton-editar' onClick={() => navigate(`/editar-claseReal/${clases.id}`)}>EDITAR PROFESOR</button>
                                                         <button className='boton-eliminar' onClick={() => { setClaseABorrar(clases.id); setMostrarCartel(true); }}>CANCELAR CLASE </button>
                                                     </>
                                                 )}

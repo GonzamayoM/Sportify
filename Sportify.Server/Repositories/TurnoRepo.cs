@@ -415,4 +415,9 @@ public class TurnoRepo
             .ExecuteUpdateAsync(s=> s
                 .SetProperty(a=> a.EstadoInscripcion, EstadoInscripcion.cupon));
     }
+    public List<Anotado> TieneListadeespera(int id)
+    {
+        return _context.Anotados.Where(a => a.ClaseRealId == id && a.EstadoInscripcion == EstadoInscripcion.enlistado && !a.Cancelado).OrderBy( a => a.Posicion ).ToList();
+    }
+
 }

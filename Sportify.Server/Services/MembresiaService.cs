@@ -18,22 +18,26 @@ public class MembresiaService
         _turnoRepo = turnoRepo;
     }
 
-    public async Task crearMembresia(int[] idClasesReales, DateTime fechaClaseInicial, int userId)
+    public async Task<Membresia> crearMembresia(int[] idClasesReales, DateTime fechaClaseInicial, int userId)
     {
         // obtengo el cronogramaId de la primer id de idClasesReales
         int idCrono = await _claseRepo.getIdClaseCronograma(idClasesReales[0]);
-        await _anotadosRepo.crearMembresia(userId, idCrono, fechaClaseInicial);
+        Membresia mem = await _anotadosRepo.crearMembresia(userId, idCrono, fechaClaseInicial);
 
         await _anotadosRepo.marcarClasesComoCompletas(idClasesReales, userId);
+
+        return mem;
     }
 
-    public async Task renovarMembresia(int[] idClasesReales, int userId)
+    public async Task<Membresia> renovarMembresia(int[] idClasesReales, int userId)
     {
         // obtengo el cronogramaId de la primer id de idClasesReales
         int idCrono = await _claseRepo.getIdClaseCronograma(idClasesReales[0]);
-        await _anotadosRepo.renovarMembresia(userId, idCrono);
+        Membresia mem = await _anotadosRepo.renovarMembresia(userId, idCrono);
 
         await _anotadosRepo.marcarClasesComoCompletas(idClasesReales, userId);
+
+        return mem;
     }
 
     public async Task<bool> verificarMembresia(int[] idClasesReales, int userId)

@@ -10,6 +10,7 @@
     color: white;
     font-size: 1.9rem;
     text-align: center;
+    margin: 10px;
 }
 
 .filtro-container{
@@ -51,10 +52,14 @@
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    background: #0a660a;
-    color: rgb(174, 177, 174);
+    background: #16a016;
+    color: rgb(36, 36, 36);
     font-weight: bold;
     transition: .2s;
+}
+
+.mostrar-button:disabled {
+    cursor: auto;
 }
 
 .mostrar-button:hover{
@@ -71,10 +76,15 @@
     box-shadow: 0 3px 12px rgba(0,0,0,.2);
 }
 
-.no-stats-message{
+.no-stats-message, .p-stat{
     color: white;
     font-size: 1.1rem;
     text-align: center;
+}
+
+.p-stat{
+    margin: 10px;
+    font-size: 1.3rem;
 }
 
 @media (max-width: 768px){

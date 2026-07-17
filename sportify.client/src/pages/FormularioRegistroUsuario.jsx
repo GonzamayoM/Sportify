@@ -251,7 +251,8 @@ const FormularioRegistroUsuario = () => {
                         <input 
                             type={mostrarContraseña.contraseña ? "text" : "password"} 
                             id="contraseña" 
-                            name="contraseña" 
+                            name="contraseña"
+                            placeholder='Debe tener como minimo 6 caracteres' 
                             value={formData.contraseña} 
                             onChange={handleChange}
                             style={{ width: '100%', paddingRight: '40px' }} // Espacio para que el ojo no pise el texto

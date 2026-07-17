@@ -15,7 +15,19 @@ export default function StatsGananciasComponent() {
     const [buscado, setBuscado] = useState(false);
 
     // Bloquear fechas futuras
-    const hoy = new Date().toISOString().split("T")[0];
+    //const fecha = new Date();
+    //fecha.setDate(fecha.getDate() + 7);
+
+    //const hoyMas7 = fecha.toISOString().split("T")[0];
+
+    const fecha = new Date();
+    const primeroMesSiguiente = new Date(
+        fecha.getFullYear(),
+        fecha.getMonth() + 1,
+        1
+    );
+
+    const maxFecha = primeroMesSiguiente.toISOString().split("T")[0];
 
     let generalError = "";
     const notify = () => toast.error(`${generalError}`, {theme:"colored"});
@@ -35,6 +47,7 @@ export default function StatsGananciasComponent() {
                 setGanancias(datos);
                 setBuscado(true);
                 console.log(datos);
+                console.log(maxFecha);
             } else {
                 console.log(responseGanancias);
                 generalError = "Ocurrio un error al cargar las ganancias.";
@@ -62,7 +75,7 @@ export default function StatsGananciasComponent() {
         }
 
         if (fechaDesde > fechaHasta) {
-            generalError = "La fecha desde no puede ser mayor que la fecha hasta.";
+            generalError = "La fecha de inicio no puede ser mayor que la fecha de fin.";
             notify();
             return;
         }
@@ -75,29 +88,29 @@ export default function StatsGananciasComponent() {
             <p className="p-stat">Estadisticas de ganancias por dia</p>
             <div className="filtro-container">
                 <div className="fecha-container">
-                    <label>Desde</label>
+                    <label>Fecha de inicio</label>
                     <input
                         type="date"
                         value={fechaDesde}
-                        max={fechaHasta || hoy}
+                        max={fechaHasta || maxFecha}
                         onKeyDown={(e) => e.preventDefault()}
                         onChange={(e) => setFechaDesde(e.target.value)}
                     />
                 </div>
 
                 <div className="fecha-container">
-                    <label>Hasta</label>
+                    <label>Fecha de fin</label>
                     <input
                         type="date"
                         value={fechaHasta}
                         min={fechaDesde}
-                        max={hoy}
+                        max={maxFecha}
                         onKeyDown={(e) => e.preventDefault()}
                         onChange={(e) => setFechaHasta(e.target.value)}
                     />
                 </div>
 
-                <button className="mostrar-button" onClick={mostrarEstadisticas}>
+                <button className="mostrar-button" disabled={!fechaDesde || !fechaHasta} onClick={mostrarEstadisticas}>
                     Mostrar
                 </button>
             </div>

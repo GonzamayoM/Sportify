@@ -115,6 +115,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             const params = new URLSearchParams();
             params.append("idClaseCrono", clase.claseCronogramaId);
             params.append("fechaClaseInicial", clase.fecha);
+            params.append("semanaInicial", semanaInicio)
             const response = await getClasesRealesMesAct(params);
 
             return response.data;
@@ -132,17 +133,26 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
 
     const handleMembresia = async () => {
         try{
-            clasesrealesMesAct.current = await cargarClasesMesAct();
-
+            // obtengo la semana de inicio
             const params = new URLSearchParams();
-            clasesrealesMesAct.current.forEach(id => params.append("idClasesReales", id));
+            params.append("nombreActividad", clase.nombreActividad);
             params.append("fechaClaseInicial", clase.fecha);
 
             const responseWeek = await hasCuposMembresia(params);
             console.log(responseWeek.data);
             setSemanaInicio(responseWeek.data);
+            console.log("semanaInicio: " + responseWeek.data);
 
-            const responsePrice = await getPrecioMembresia(params);
+            // obtengo las clases del mes de la clase de inicio
+            clasesrealesMesAct.current = await cargarClasesMesAct();
+
+            // obtengo el precio
+            const params2 = new URLSearchParams();
+            clasesrealesMesAct.current.forEach(id => params2.append("idClasesReales", id));
+            params2.append("fechaClaseInicial", clase.fecha);
+            params2.append("semanaInicial", responseWeek.data);
+
+            const responsePrice = await getPrecioMembresia(params2);
             console.log(responsePrice.data);
             precioMembresia.current = responsePrice.data;
 
