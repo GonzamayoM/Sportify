@@ -16,6 +16,7 @@ public class UsuariosXClaseRepo
         _context = context;
     }
 
+    /*
     public List<UsuariosXClaseDto> GetUsuariosXClase(int claseRealId)
     {
          var anotados = _context.Anotados
@@ -39,6 +40,19 @@ public class UsuariosXClaseRepo
                 Asistio = historial?.Asistio ?? false,
             };
         }).ToList();
+    }*/
+    
+    public List<UsuariosXClaseDto> GetUsuariosXClase(int claseRealId)
+    {
+        return _context.ClaseHistorial
+            .Where(h => h.ClaseRealId == claseRealId)
+            .Select(h=> new UsuariosXClaseDto
+            {
+                UsuarioId = h.UsuarioId,
+                Nombre = h.Usuario.Nombre,
+                Apellido = h.Usuario.Apellido,
+                Asistio = h.Asistio,
+            })
+            .ToList();
     }
-
 }
