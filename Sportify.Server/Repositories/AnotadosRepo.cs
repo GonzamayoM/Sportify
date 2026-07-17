@@ -52,6 +52,16 @@ public class AnotadosRepo
         }
         return usuarios;
     }
+    public List<int> getSeniados2(int idclase)
+    {
+        List<Anotado> historial = _context.Anotados.Where(c => c.ClaseRealId == idclase  && !c.Cancelado).ToList();
+        List<int> usuarios = new List<int>();
+        foreach (Anotado histo in historial)
+        {
+            usuarios.Add(histo.UsuarioId);
+        }
+        return usuarios;
+    }
     
     public void cancelarTurno(int id, int idclase)
     {

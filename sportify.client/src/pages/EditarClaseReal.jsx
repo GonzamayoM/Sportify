@@ -11,7 +11,7 @@ export default function EditarClaseReal() {
     const [Clase, setClase] = useState(null); // Iniciamos en null
     const [anotados, setAnotados] = useState([]);
     const [cargando, setCargando] = useState(true); 
-    
+    const [esError, setEsError] = useState(false);
     const navigate = useNavigate(); 
     const { id } = useParams();
     const horasDisponibles = [
@@ -42,6 +42,7 @@ export default function EditarClaseReal() {
                 setClase(datosclase);
 
             } catch (error) {
+                setEsError(true);
                 console.error("Error al cargar la API:", error);
                 setMensaje('Error al cargar la información.');
             } finally {
@@ -59,6 +60,7 @@ export default function EditarClaseReal() {
             return datosAnotados;
         }
         catch(error){
+            setEsError(true);
             setMensaje('Error en cargar anotados');
             return;
         }
@@ -87,6 +89,7 @@ export default function EditarClaseReal() {
             };
 
             const respuesta = await editarClaseReal(claseParaEnviar); 
+            setEsError(false);
             setMensaje(respuesta.mensaje || "Clase editada con éxito");
             
             setTimeout(() => {
@@ -94,6 +97,7 @@ export default function EditarClaseReal() {
             }, 1500);
 
         } catch (error) {
+            setEsError(true);
             setMensaje(error.response?.data?.mensaje || "Error al editar la clase");
         }
     }
@@ -110,8 +114,8 @@ export default function EditarClaseReal() {
         <div className="editar-clase-page">
             <h1 className='sportify'> Sportify </h1>
             
-            {mensaje && (
-                <div className="mensaje-editar" style={{color: 'red', marginBottom: '10px'}}>
+           {mensaje && (
+                <div className={`mensaje ${esError ? 'error' : 'exito'}`}>
                     <strong>{mensaje}</strong>
                 </div>
             )}

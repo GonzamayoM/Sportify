@@ -199,11 +199,13 @@ public class ClaseController : ControllerBase
     {
         try
         {
+            Console.WriteLine("arranque aca");
             ClaseCronograma clase = _claseRepo.ObtenerClaseCronogramaPorId(id);
             if (clase == null)
             {
                 return NotFound(new { mensaje = "No se encontró la clase a eliminar." });
             }
+             Console.WriteLine(" paso 2");
             List<ClaseReal> clasesreales = _claseRepo.getClasesReales(clase.Id);
             foreach (ClaseReal clasere in clasesreales)
             {
@@ -230,7 +232,8 @@ public class ClaseController : ControllerBase
                         }
                     }
                 }
-                usuarios = _anotadosRepo.getSeniados(clasere.Id);
+                 Console.WriteLine(" paso 3");
+                usuarios = _anotadosRepo.getSeniados2(clasere.Id);
                 Console.WriteLine($"llegueeeee");
                 foreach (int idu in usuarios)
 
@@ -249,6 +252,7 @@ public class ClaseController : ControllerBase
                 _scheduler.GetScheduler().Result
                     .UnscheduleJob(new TriggerKey("ClaseHistorial" + clasere.Id, "ClaseHistorialService"));
             }
+            Console.WriteLine("es acaaaa");
             
             _claseRepo.EliminarClaseCronograma(id);
             return Ok(new { mensaje = "Clase eliminada exitosamente" });
@@ -361,7 +365,7 @@ public class ClaseController : ControllerBase
                     }
                 }
             }
-            usuarios = _anotadosRepo.getSeniados(clase.Id);
+            usuarios = _anotadosRepo.getSeniados2(clase.Id);
             foreach (int idu in usuarios)
             {
                 if (verificarMembresia(idu, clase.ClaseCronogramaId))

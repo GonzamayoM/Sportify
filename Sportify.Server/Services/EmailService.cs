@@ -705,7 +705,7 @@ public class EmailService
         
         bodyBuilder.HtmlBody = $@"
             <h1>Hola {Nombre} {Apellido}, tu clase fue Cancelada!</h1>
-            <p>tu clase de {actividad} la fecha de {fecha} fue Cancelada, se le devolvera el dinero correspondiente a la clase!.</p>
+            <p>tu clase de {actividad} la fecha de {fecha} fue Cancelada, se le devolvera el dinero correspondiente a la clase, por favor pase por la sucursal!.</p>
             <img src=""cid:{image.ContentId}"" alt='Sportify Logo' width='200' />
         ";
 
