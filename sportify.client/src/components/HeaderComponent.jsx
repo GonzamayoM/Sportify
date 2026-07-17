@@ -48,48 +48,63 @@ function Header(){
 		else if (rol === "admin")
 			return(<>
 				<div className={"div-relativo"}>
-					<button className={"header-sportify-button"} onClick={() => {
-						setActive(!active)
-					}}>
+					<button 
+						onBlur={()=> setActive(false)} className={"header-sportify-button"}
+						onClick={() => setActive(!active)}>
 						Clases <TiArrowSortedDown />
 					</button>
 
-					<div className={"header-sportify-clases-container" + (active ? " enabled" : "")}>
+					<div onFocus={()=> setActive(true)} className={"header-sportify-clases-container" + (active ? " enabled" : "")}>
 
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
-							to={"/CrearClase"}>
+							to={"/CrearClase"}
+							onClick={()=>setActive(false)}
+						>
 							Crear Clases
 						</NavLink>
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
-							to={"/listar-clases"}>
+							to={"/listar-clases"}
+							onClick={()=>setActive(false)}
+						>
 							Clases Cronogramas
 						</NavLink>
 
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
-							to={"/listar-clasesReales"}>
+							to={"/listar-clasesReales"}
+							onClick={()=>setActive(false)}
+						>
 							Clases Individuales
 						</NavLink>
 
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
-							to={"listar-eliminadas"}>
+							to={"listar-eliminadas"}
+							onClick={()=>setActive(false)}
+						>
 							Clases Cronogramas Eliminadas
 						</NavLink>
 						<NavLink
 							className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"}
-							to={"listar-clasesRealesEliminadas"}>
+							to={"listar-clasesRealesEliminadas"}
+							onClick={()=>setActive(false)}
+						>
 							Clases Individuales Eliminadas
 						</NavLink>
 					</div>
 				</div>
-				
+
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/registro-profe"}>
+					Crear Profesor
+				</NavLink>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/usuarios"}>
 					Usuarios
 				</NavLink>
-				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/registro-profe"}>Crear Profesor</NavLink>
+				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/estadisticas"}>
+					Estadisticas
+				</NavLink>
 				<NavLink className={({isActive}) => isActive ? "header-sportify-button header-sportify-button-active" : "header-sportify-button"} to={"/logout"}>
 					Cerrar Sesion
 				</NavLink>
