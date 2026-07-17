@@ -68,7 +68,7 @@ const FormularioRegistroUsuario = () => {
         const allowedExtensions = ['.pdf', '.png', '.jpg'];
         const fileExtension = selectedFile.name.substring(selectedFile.name.lastIndexOf('.')).toLowerCase();
         if (!allowedExtensions.includes(fileExtension)) {
-            setMensaje('Archivo no permitido. Solo se permiten PDF, PNG y JPG.');
+            //setMensaje('Archivo no permitido. Solo se permiten PDF, PNG y JPG.');
             setArchivoInvalido(true);
             return;
         }

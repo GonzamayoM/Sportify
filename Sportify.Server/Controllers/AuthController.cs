@@ -180,6 +180,8 @@ namespace Sportify.Controllers
 
             if (user == null)
                 return BadRequest(new { message = "La contraseña o el correo ingresado son incorrectos" });
+            if(user.Eliminado)
+                return BadRequest(new { message = "Usted es un usuario eliminado"});
 
             var passwordCheck = await _userManager.CheckPasswordAsync(user, request.Contrasenia);
 

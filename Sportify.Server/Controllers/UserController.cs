@@ -339,6 +339,7 @@ namespace Sportify.server.controllers
                         .Where(c => c.UsuarioId == id)
                         .ToListAsync();
 
+
                     if (clasesCronogramas.Any() || clasesReales.Any())
                     {
                         return BadRequest(new { mensaje = "No se puede eliminar el profesor, primero no debe tener clases asignadas" });
@@ -369,13 +370,19 @@ namespace Sportify.server.controllers
 
                 if( usuario.Rol == Rol.usuario || usuario.Rol == Rol.membresia)
                 {
+                    var ahora = DateTime.Now;
+                    var anotadosClase = await _context.Anotados
+                        .Where(a => a.UsuarioId == id &&
+                                    a.Clase.Fecha > ahora)
+                        .Select(a => a.Clase)
+                        .ToListAsync();
+                    foreach(var clase in anotadosClase)
+                    {
+                        clase.Inscriptos--;
+                    }
                     await _context.Resenias.Where(r => r.UsuarioId == id).ExecuteDeleteAsync();
 
-                    await _context.Anotados.Where(a => a.UsuarioId == id).ExecuteDeleteAsync();
-
                     await _context.Membresias.Where(m => m.UsuarioId == id).ExecuteDeleteAsync();
-
-                    await _context.ClaseHistorial.Where(h => h.UsuarioId == id).ExecuteDeleteAsync();
 
                     await _context.Acreditaciones.Where(a => a.UsuarioId == id).ExecuteDeleteAsync();
                     // no hice nada en refresh tokens
