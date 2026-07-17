@@ -176,7 +176,7 @@ export const getClasesPasadasprof = async () => {
 
 
 export const isVencimientoMayorSigMes = (params) => api.get("/Turno/isVencimientoMayorSigMes", {params});
-export const getMembresias = (params) => api.get("/Turno/getMembresias", {params});
+export const getMembresias = () => api.get("/Turno/getMembresias");
 export const hasCuposMembresia = (params) => api.get("/Turno/hasCuposMembresia", {params});
 export const getPrecioMembresia = (params) => api.get("/Turno/getPrecioMembresia", {params});
 export const getPrecioMembresiaRenovada = (params) => api.get("/Turno/getPrecioMembresiaRenovada", {params});

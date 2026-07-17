@@ -123,8 +123,8 @@ export default function ListarClases() {
                                 <span className="fecha">fecha de clases: {membresia.claseCronograma.dia} - {membresia.claseCronograma.hora}</span>
                                 <span className="fecha">Fecha de inicio: {membresia.fechaInicio}</span>
                                 <span className="fecha">Vencimiento: {formatearVencimiento(membresia.vencimiento)}</span>
-                                {checkVencimiento(membresia) && <button className='boton-editar' onClick={() => handleVerReservadas(membresia.claseCronogramaId)}>Ver clases reservadas</button>}
-                                {checkVencimiento(membresia) && <button className='boton-editar' onClick={() => handleRenovar(membresia.claseCronogramaId)}>RENOVAR</button>}
+                                {checkVencimiento(membresia) == false && <button className='boton-editar' onClick={() => handleVerReservadas(membresia.claseCronogramaId)}>Ver clases reservadas</button>}
+                                {checkVencimiento(membresia) == false && <button className='boton-editar' onClick={() => handleRenovar(membresia.claseCronogramaId)}>RENOVAR</button>}
                             </div>
                         </article>
                     )
