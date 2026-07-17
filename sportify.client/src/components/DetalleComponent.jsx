@@ -155,6 +155,8 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             const responsePrice = await getPrecioMembresia(params2);
             console.log(responsePrice.data);
             precioMembresia.current = responsePrice.data;
+        
+            setRecargo(await getRecargo());
 
             operacion.current = 5; // 5 = pago de membresia
 

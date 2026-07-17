@@ -352,8 +352,10 @@ export default function PagoConTarjetaPage() {
                     <strong>{mensaje}</strong>
             </div>
             <section>
-                {data.tieneRecargo && <h2>Tienes un recargo aplicado</h2>}
-                <h1 className="subtitle">Vas a pagar: {data.monto}</h1>
+                {(data.tieneRecargo && data.operacion < 5) && <h2>Tienes un recargo del 25%</h2>}
+                {(data.tieneRecargo && data.operacion >= 5) && <h2>Se van a tomar en cuenta las clases perdidas</h2>}
+                {(data.tieneRecargo && data.operacion < 5) && <h1 className="subtitle">Vas a pagar: {data.monto * 1.25}</h1>}
+                {((data.tieneRecargo && data.operacion >= 5)|| data.tieneRecargo == false) && <h1 className="subtitle">Vas a pagar: {data.monto}</h1>}
                 <h1 className="subtitle">Ingresa los datos de la tarjeta</h1>
                 <form onSubmit={handleTarjeta} className="obtener-tarjeta">
                     <article className='numeroTarjeta'>   

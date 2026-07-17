@@ -83,8 +83,10 @@ export default function PopupComponent({open, onClose, onPay,monto, operacion, s
                 {semanaInicio === 1 && <h2>Compra de membresía desde la semana actual</h2>}
                 {semanaInicio === 2 && <h2>Compra de membresía desde la semana sigiente por falta de cupos en la semana actual</h2>}
                 <h2>Selecciona un metodo de pago</h2>
-                {tieneRecargo && <h3>Tienes un recargo del 25%</h3>}
-                <h3>Total a pagar: ${monto}</h3>
+                {(tieneRecargo && operacion < 5) && <h3>Tienes un recargo del 25%</h3>}
+                {(tieneRecargo && operacion >= 5) && <h3>Se van a tomar en cuenta las clases perdidas</h3>}
+                {(tieneRecargo && operacion < 5) && <h3>Total a pagar: ${monto*1.25}</h3>}
+                {(tieneRecargo && operacion >= 5) && <h3>Total a pagar: ${monto}</h3>}
                 <article>
                     <button className='boton' onClick={irAPagoConMp}>
                         Mercado pago
