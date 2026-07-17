@@ -700,6 +700,18 @@ public class ClaseController : ControllerBase
             return BadRequest(new { mensaje = ex.Message });
         }
     }
+
+    [HttpGet("getClasesRealesConListaDeIds")]
+    public async Task<IActionResult> getClasesRealesConListaDeIds([FromQuery] List<int> ids)
+    {
+        List<ClaseReal> clases = new List<ClaseReal>();
+        foreach(int id in ids)
+        {
+            clases.Add(_claseRepo.ObtenerClaseRealPorId(id));
+        }
+        return Ok(clases);
+    }
+
     public Boolean verificarMembresia(int id, int cronoid)
     {
         return _anotadosRepo.verificarMembresia(id, cronoid);
