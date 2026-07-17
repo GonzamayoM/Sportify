@@ -33,7 +33,7 @@ public class AnotadosRepo
     }
     public List<int> getInscriptos(int idclase)
     {
-        List<Anotado> historial = _context.Anotados.Where(c => c.ClaseRealId == idclase && (c.EstadoInscripcion == EstadoInscripcion.completo || c.EstadoInscripcion == EstadoInscripcion.cupon) && !c.Cancelado).ToList();
+        List<Anotado> historial = _context.Anotados.Where(c => c.ClaseRealId == idclase && (c.EstadoInscripcion == EstadoInscripcion.completo || c.EstadoInscripcion == EstadoInscripcion.cupon || c.EstadoInscripcion == EstadoInscripcion.seniado) && !c.Cancelado).ToList();
         List<int> usuarios = new List<int>();
         foreach (Anotado histo in historial)
         {
