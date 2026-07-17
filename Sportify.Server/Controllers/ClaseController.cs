@@ -30,9 +30,11 @@ public class ClaseController : ControllerBase
     private readonly ISchedulerFactory _scheduler;
 
     private readonly UsuariosXClaseRepo _usuariosXClaseRepo;
+    private readonly TurnoRepo _turnoRepo;
+    private readonly AvanzarListaService _avanzarListaEsperaService;
 
     // Inyecta los servicios en el constructor (segun gonza)
-    public ClaseController(ISchedulerFactory scheduler, ClaseRepo claseRepo, UsuarioRepo usuariorepo, EmailService email, AnotadosRepo anotadosRepo, UserManager<Usuario> userManager, UsuariosXClaseRepo usuariosXClaseRepo)
+    public ClaseController(ISchedulerFactory scheduler, ClaseRepo claseRepo, UsuarioRepo usuariorepo, EmailService email, AnotadosRepo anotadosRepo, UserManager<Usuario> userManager, UsuariosXClaseRepo usuariosXClaseRepo, TurnoRepo turnoRepo, AvanzarListaService avanzarListaEsperaService)
     {
         _claseRepo = claseRepo;
         _usuariorepo = usuariorepo;
@@ -41,6 +43,8 @@ public class ClaseController : ControllerBase
         _userManager = userManager;
         _usuariosXClaseRepo = usuariosXClaseRepo;
         _scheduler = scheduler;
+        _turnoRepo= turnoRepo;
+        _avanzarListaEsperaService= avanzarListaEsperaService;
     }
 
     [Route("cronograma")]
@@ -261,6 +265,7 @@ public class ClaseController : ControllerBase
     {
         try
         {
+            Console.WriteLine("holaaa");
             var clases = _claseRepo.ClasesCronogramaActivas();
             var claseincompatibles = clases.Where(c => c.Dia == claseCronograma.Dia && c.Hora == claseCronograma.Hora && c.UsuarioId == claseCronograma.UsuarioId).ToList();
             if ((claseincompatibles != null && claseincompatibles.Count() > 1) || (claseincompatibles != null && claseincompatibles.Count() > 0 && claseincompatibles.First().Id != claseCronograma.Id))
@@ -280,6 +285,8 @@ public class ClaseController : ControllerBase
                     return BadRequest(new { mensaje = "el cupo ingresado supera el limite del gimnasio, cupo permitido : " + (30 - (cupos)) });
                 }
             }
+        Console.WriteLine("entrando");
+        await EditarClaseReal(claseCronograma);
             ClaseCronograma claseantigua = _claseRepo.ObtenerClaseCronogramaPorId(claseCronograma.Id);
             if (claseantigua.UsuarioId != claseCronograma.UsuarioId)
             {
@@ -297,7 +304,7 @@ public class ClaseController : ControllerBase
             List<ClaseReal> clasesreales = _claseRepo.getClasesReales(claseCronograma.Id);
             foreach (ClaseReal clase in clasesreales)
             {
-                Console.WriteLine("modificada1: " + clase.Id);
+                //Console.WriteLine("modificada1: " + clase.Id);
                 var usuarios = _anotadosRepo.getInscriptos(clase.Id);
                 foreach (int id in usuarios)
                 {
@@ -312,7 +319,6 @@ public class ClaseController : ControllerBase
                     }
                 }
             }
-            await this.EditarClaseReal(claseCronograma);
             return Ok(new { mensaje = "Clase editada exitosamente" });
         }
         catch (Exception ex)
@@ -379,71 +385,52 @@ public class ClaseController : ControllerBase
         }
     }
 
-    public async Task<IActionResult> EditarClaseReal(ClaseCronograma cronograma)
+    public async Task EditarClaseReal(ClaseCronograma cronograma)
+{
+    try
     {
-        try
+        Console.WriteLine("llegue?");
+        List<ClaseReal> clases = _claseRepo.getClasesOrdenadas(cronograma.Id);
+        Console.WriteLine("afuera del foreach");
+        foreach (ClaseReal unaclase in clases)
         {
-            /*DayOfWeek? diaObjetivo = ObtenerDayOfWeek(cronograma.Dia);
-                if (diaObjetivo == null)
-                {
-                    return BadRequest(new { mensaje = "Día de la semana no válido" });
-                }
-            DateTime hoy = DateTime.Now;
-            int añoActual = hoy.Year;
-            int mesActual = hoy.Month;
-            int ultimoDiaMes = DateTime.DaysInMonth(añoActual, mesActual);
-            int posicion=0;
-            List<ClaseReal> clases= _claseRepo.getClasesOrdenadas(cronograma.Id);
-            for (int dia = hoy.Day; dia <= ultimoDiaMes; dia++)
+            Console.WriteLine("entre al foreach");
+            if (unaclase.Cupo < cronograma.Cupo)
             {
-                DateTime fechaEvaluar = new DateTime(añoActual, mesActual, dia);
-                if (fechaEvaluar.DayOfWeek == diaObjetivo.Value)
+                List<Anotado> cantidadInscriptos = _turnoRepo.TieneListadeespera(unaclase.Id);
+                if (cantidadInscriptos.Count > 0)
                 {
-                    DateTime fechaYHoraClase = new DateTime(añoActual, mesActual, dia, cronograma.Hora.Hour, cronograma.Hora.Minute, 0);
-                    ClaseReal nuevaClase = new ClaseReal(cronograma.NombreActividad,cronograma.Descripcion,cronograma.Precio,cronograma.Cupo,cronograma.UsuarioId,fechaYHoraClase,cronograma.Id);
-                    nuevaClase.Inscriptos = clases[posicion].Inscriptos;
-                    if (clases.Count > posicion && clases[posicion].Cancelado != true){
-                        nuevaClase.Id = clases[posicion].Id;
-
-                            if (clases[posicion].Cupo < nuevaClase.Cupo)
-                            {
-
-                                List<Anotado> cantidadInscriptos = _turnoRepo.TieneListadeespera(nuevaClase.Id);
-
-                                if (cantidadInscriptos.Count > 0)
-                                {
-                                    int posusuarioEspera = 0;
-                                    for (int i = 0; (i < cantidadInscriptos.Count) && (i < (nuevaClase.Cupo - clases[posicion].Cupo)); i++)
-                                    {
-                                        await _avanzarListaEsperaService.Execute(nuevaClase.Id, cantidadInscriptos[posusuarioEspera].UsuarioId);
-                                        _anotadosRepo.cancelarTurno(cantidadInscriptos[posusuarioEspera].UsuarioId, nuevaClase.Id);
-                                        nuevaClase.Inscriptos++;
-                                        posusuarioEspera++;
-                                    }
-                                }
-                        }
-                        _claseRepo.EditarClaseReal(nuevaClase);
+                    Console.WriteLine("hay en lista de espera");
+                    int cuposanteriores = unaclase.Cupo;
+                    unaclase.Cupo = cronograma.Cupo; 
+                    int posusuarioEspera = 0;
+                    
+                    for (int i = 0; (i < cantidadInscriptos.Count) && (i < ( unaclase.Cupo - cuposanteriores)); i++)
+                    {
+                        Console.WriteLine("estoy con los inscriptos");
+                        await _avanzarListaEsperaService.Execute( cantidadInscriptos[posusuarioEspera].UsuarioId,unaclase.Id);
+                        unaclase.Inscriptos++;
+                        posusuarioEspera++;
                     }
-                    posicion++;
+                    unaclase.SigListaPos+= posusuarioEspera; 
                 }
-            }*/
-            List<ClaseReal> clasesaEditar = _claseRepo.getClasesOrdenadas(cronograma.Id);
-            foreach (ClaseReal clasereal in clasesaEditar)
-            {
-                clasereal.Cupo = cronograma.Cupo;
-                clasereal.Descripcion = cronograma.Descripcion;
-                clasereal.UsuarioId = cronograma.UsuarioId;
-                clasereal.Precio = cronograma.Precio;
-                _claseRepo.EditarClaseReal(clasereal);
             }
-            return Ok(new { mensaje = "Clase editada exitosamente" });
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex.Message);
-            return BadRequest(new { mensaje = ex.Message });
+            
+            
+            unaclase.Cupo = cronograma.Cupo;
+            unaclase.Descripcion = cronograma.Descripcion;
+            unaclase.UsuarioId = cronograma.UsuarioId;
+            unaclase.Precio = cronograma.Precio;
+            
+            _claseRepo.EditarClaseReal(unaclase); 
         }
     }
+    catch (Exception ex)
+    {
+        Console.WriteLine("Error en EditarClaseReal: " + ex.Message);
+        throw; 
+    }
+}
 
     private DayOfWeek? ObtenerDayOfWeek(Dia dia)
     {
@@ -631,22 +618,22 @@ public class ClaseController : ControllerBase
         }
     }
     [HttpGet("getAnotados")]
-    public ActionResult<List<int>> getAnotados([FromQuery] int id)
+    public ActionResult<int> getAnotados([FromQuery] int id)
     {
         List<ClaseReal> clases = _claseRepo.getClasesReales(id);
         int max = 0;
         List<int> list = new List<int>();
         foreach (ClaseReal clase in clases)
         {
-            List<int> aux = _anotadosRepo.getInscriptos(clase.Id);
-            if (aux.Count() > max)
+            //List<int> aux = _anotadosRepo.getInscriptos(clase.Id);
+            int aux= clase.Inscriptos;
+            if (aux > max)
             {
-                max = aux.Count();
-                list = aux;
+                max = aux;
             }
 
         }
-        return list;
+        return max;
     }
     [HttpPut("editarReal")]
     public async Task<IActionResult> EditarReal([FromBody] ClaseReal claseReal)
