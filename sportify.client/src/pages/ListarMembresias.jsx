@@ -85,6 +85,22 @@ export default function ListarClases() {
         }
     };
 
+    const checkVencimiento = (membresia) => {
+        if (!membresia?.vencimiento) return false;
+
+        const fechaVencimiento = new Date(membresia.vencimiento);
+        if (Number.isNaN(fechaVencimiento.getTime())) return false;
+
+        const hoy = new Date();
+        const anioMesSiguiente = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear();
+        const mesSiguiente = (hoy.getMonth() + 1) % 12;
+
+        return (
+            fechaVencimiento.getFullYear() > anioMesSiguiente ||
+            (fechaVencimiento.getFullYear() === anioMesSiguiente && fechaVencimiento.getMonth() > mesSiguiente)
+        );
+    };
+
     const onClickVolver = async () => {
         navigate("../", {replace: true});
     };
@@ -104,9 +120,11 @@ export default function ListarClases() {
                             <div className='claseinfo'>
                                 <span className="actividad">actividad: {membresia.claseCronograma.nombreActividad} </span>
                                 <span className="profesor">Profe:  {profe ? profe.nombre+" "+profe.apellido : "Sin asignar"}</span>
-                                <span className="fecha">fecha: {membresia.claseCronograma.dia} - {membresia.claseCronograma.hora}</span>
+                                <span className="fecha">fecha de clases: {membresia.claseCronograma.dia} - {membresia.claseCronograma.hora}</span>
+                                <span className="fecha">Fecha de inicio: {membresia.fechaInicio}</span>
                                 <span className="fecha">Vencimiento: {formatearVencimiento(membresia.vencimiento)}</span>
-                                <button className='boton-editar' onClick={() => handleRenovar(membresia.claseCronogramaId)}>RENOVAR</button>
+                                {checkVencimiento(membresia) && <button className='boton-editar' onClick={() => handleVerReservadas(membresia.claseCronogramaId)}>Ver clases reservadas</button>}
+                                {checkVencimiento(membresia) && <button className='boton-editar' onClick={() => handleRenovar(membresia.claseCronogramaId)}>RENOVAR</button>}
                             </div>
                         </article>
                     )

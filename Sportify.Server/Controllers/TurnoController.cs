@@ -130,6 +130,12 @@ public class TurnoController : ControllerBase
             return StatusCode(500, new { message = e.Message });
         }
     }
+
+    [HttpGet("isVencimientoMayorSigMes")]
+    public async Task<IActionResult> isVencimientoMayorSigMes([FromQuery] DateTime vencimiento){
+        return Ok(vencimiento.Month > DateTime.Today.AddMonths(1).Month);
+    }
+
     [HttpGet("getPrecioMembresiaRenovada")]
     public async Task<IActionResult> getPrecioMembresiaRenovada([FromQuery] int[] idClasesReales)
     {
