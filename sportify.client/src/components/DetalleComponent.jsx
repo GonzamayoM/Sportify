@@ -134,6 +134,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
         try{
             clasesrealesMesAct.current = await cargarClasesMesAct();
 
+            // obtengo la semana de inicio
             const params = new URLSearchParams();
             clasesrealesMesAct.current.forEach(id => params.append("idClasesReales", id));
             params.append("fechaClaseInicial", clase.fecha);
@@ -142,6 +143,9 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             console.log(responseWeek.data);
             setSemanaInicio(responseWeek.data);
             console.log("semanaInicio: " + responseWeek.data);
+
+            // obtengo el precio
+            params.append("semanaInicial", responseWeek.data);
 
             const responsePrice = await getPrecioMembresia(params);
             console.log(responsePrice.data);

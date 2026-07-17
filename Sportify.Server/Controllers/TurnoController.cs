@@ -95,13 +95,18 @@ public class TurnoController : ControllerBase
     }
 
     [HttpGet("getPrecioMembresia")]
-    public async Task<IActionResult> getPrecioMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial)
+    public async Task<IActionResult> getPrecioMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial, [FromQuery] int semanaInicial)
     {
         try{
-            var user = await _userManager.GetUserAsync(User);        
+            var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
                 return Unauthorized();
+            }
+
+            if (semanaInicial == 2)
+            {
+                fechaClaseInicial = fechaClaseInicial.AddDays(7);
             }
 
             Console.WriteLine("fecha clase ini1111111111111111111cial: Mes: " + fechaClaseInicial.Month + " dia: " + fechaClaseInicial.Day + " año: " + fechaClaseInicial.Year);
