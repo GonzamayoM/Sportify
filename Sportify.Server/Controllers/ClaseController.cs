@@ -551,7 +551,7 @@ public class ClaseController : ControllerBase
         }
     } 
     [HttpGet("clasesRealesMesAct")]
-    public async Task<ActionResult<List<int>>> getClasesRealesMesAct([FromQuery] int idClaseCrono, [FromQuery] DateTime fechaClaseInicial)
+    public async Task<ActionResult<List<int>>> getClasesRealesMesAct([FromQuery] int idClaseCrono, [FromQuery] DateTime fechaClaseInicial, [FromQuery] int semanaInicial)
     {
         try {
             var user = await _userManager.GetUserAsync(User);        
@@ -559,6 +559,12 @@ public class ClaseController : ControllerBase
             {
                 return Unauthorized();
             }
+
+            if (semanaInicial == 2)
+            {
+                fechaClaseInicial = fechaClaseInicial.AddDays(7);
+            }
+
             return Ok(_claseRepo.getClasesRealesMesActual(idClaseCrono, fechaClaseInicial));
         }
         catch (Exception ex)

@@ -62,7 +62,7 @@ public class TurnoController : ControllerBase
     }
     
     [HttpGet("hasCuposMembresia")]
-    public async Task<IActionResult> hasCuposMembresia([FromQuery] int[] idClasesReales, [FromQuery] DateTime fechaClaseInicial)
+    public async Task<IActionResult> hasCuposMembresia([FromQuery] String nombreActividad, [FromQuery] DateTime fechaClaseInicial)
     {
         try{
             var user = await _userManager.GetUserAsync(User);        
@@ -75,10 +75,10 @@ public class TurnoController : ControllerBase
 
             int semana = 1; // 1 = semana de la clase ; 2 = semana siguiente pues la primera esta ocupada
             // chequeo que todas las clases de la semana actual tengan cupo 
-            if (await _claseRepo.isSemanaActualOcupada(idClasesReales, fechaClaseInicial))
+            if (await _claseRepo.isSemanaActualOcupada(nombreActividad, fechaClaseInicial))
             {
                 // si no, cheque que la semana siguiente hay cupo
-                if (await _claseRepo.isSemanaSiguienteOcupada(idClasesReales, fechaClaseInicial))
+                if (await _claseRepo.isSemanaSiguienteOcupada(nombreActividad, fechaClaseInicial))
                 {
                     // si no, no se puede reservar la membresia
                     return BadRequest(new { message = "No es posible reservar la membresia debido a la falta de cupos" });   
@@ -116,12 +116,12 @@ public class TurnoController : ControllerBase
             if (await _acreditadosRepo.HasPenalizacion(user.Id))
             {
                 // calculo precio para todo el mes
-                precio = await _claseRepo.calcularPrecioMesCompleto(idClasesReales, fechaClaseInicial);
+                precio = await _claseRepo.calcularPrecioMesCompleto(idClasesReales, fechaClaseInicial, user.Id);
             }
             else
             {
                 // calculo precio desde la fecha de la clase inicial 
-                precio = await _claseRepo.calcularPrecioDesdeFechaInicial(idClasesReales, fechaClaseInicial);
+                precio = await _claseRepo.calcularPrecioDesdeFechaInicial(idClasesReales, fechaClaseInicial, user.Id);
             }
             return Ok(precio);
         }catch (Exception e)
@@ -145,12 +145,12 @@ public class TurnoController : ControllerBase
             if (await _acreditadosRepo.HasPenalizacion(user.Id))
             {
                 // calculo precio para todo el mes
-                precio = await _claseRepo.calcularPrecioMesCompletoRenovacion(idClasesReales);
+                precio = await _claseRepo.calcularPrecioMesCompletoRenovacion(idClasesReales, user.Id);
             }
             else
             {
                 // calculo precio desde la fecha actual 
-                precio = await _claseRepo.calcularPrecioDesdeFechaActualRenovacion(idClasesReales);
+                precio = await _claseRepo.calcularPrecioDesdeFechaActualRenovacion(idClasesReales, user.Id);
             }
             return Ok(precio);
         }catch (Exception e)
