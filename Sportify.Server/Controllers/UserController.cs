@@ -247,10 +247,11 @@ namespace Sportify.server.controllers
                             .ThenInclude(c => c.ClaseCronograma)
                         .Where(a =>
                             a.UsuarioId == usuario.Id &&
+                            !a.Cancelado &&
                             a.Clase != null &&
                             !a.Clase.Cancelado &&
                             a.Clase.Fecha > DateTime.Now)
-                        .OrderByDescending(h => h.Clase!.Fecha)
+                        .OrderBy(h => h.Clase!.Fecha)
                         .Select(h => new ClaseHistorialVM
                         {
                             Id = h.Id,
@@ -273,7 +274,7 @@ namespace Sportify.server.controllers
                             h.Clase != null &&
                             !h.Clase.Cancelado &&
                             h.Clase.Fecha <= DateTime.Now)
-                        .OrderByDescending(h => h.Clase!.Fecha)
+                        .OrderBy(h => h.Clase!.Fecha)
                         .Select(h => new ClaseHistorialVM
                         {
                             Id = h.Id,

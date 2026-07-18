@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { getHasRecargo, getClaseCronogramaId, validateCompleto, validateReservado, validateSeniado, validateYaAsistio, setAsistencia, getPrecioAPagarResto, getClasesRealesRenovar, getPrecioMembresiaRenovada } from '../services/apiService';

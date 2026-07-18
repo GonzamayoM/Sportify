@@ -78,7 +78,7 @@ export default function EditarClase() {
 
     const handleEditarclase = async (e) => {
         e.preventDefault();
-        const inscriptosActuales = await cargarAnotados();
+        const inscriptosActuales = await cargarAnotados(); 
     
         if (!Clase.nombreActividad || !Clase.descripcion || !Clase.dia || !Clase.hora || !Clase.usuarioId) {
             setEsError(true);
@@ -95,9 +95,9 @@ export default function EditarClase() {
             setMensaje('El cupo no puede ser negativo ni cero.');
             return;
         }
-        if (Clase.cupo < + inscriptosActuales.length ){
+        if (Clase.cupo < + inscriptosActuales){
             setEsError(true);
-            setMensaje('El cupo no puede ser menor a los anotados : ' + + inscriptosActuales.length);
+            setMensaje('El cupo no puede ser menor a los anotados : ' + + inscriptosActuales);
             return;
         }
 
@@ -113,7 +113,7 @@ export default function EditarClase() {
                 ...Clase,
                 hora: Clase.hora + ":00"
             };
-
+            console.log("Clase para enviar:", claseParaEnviar); // Log para verificar los datos antes de enviarlos
             const respuesta = await editarClase(claseParaEnviar); 
             setEsError(false);
             setMensaje(respuesta.mensaje || "Clase editada con éxito");
