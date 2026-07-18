@@ -293,7 +293,7 @@ export default function CartelDetalle({ claseId, onClose, onRefresh, isAnotado }
             </div>
             {!isOpen && showRes && (
                 <div className={"resenia-container"}>
-                    {resenias.length === 0 ? (<span>¡No hay reseñas para esta clase!</span>) : (
+                    {resenias.length === 0 ? (<span className={"resenia-vacias-span"}>¡No hay reseñas para esta clase!</span>) : (
                         
                         <ul className={"resenia-lista"}>
                             {

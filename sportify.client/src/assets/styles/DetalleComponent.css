@@ -159,7 +159,13 @@
     background-color: var(--sportify-negro-secundario);
     padding: 1rem 0;
     width: 20rem;
+    display: flex;
+    justify-content: center;
     border-radius: 0.5rem;
+}
+
+.resenia-vacias-span{
+    color: white;
 }
 
 .resenia-lista{
