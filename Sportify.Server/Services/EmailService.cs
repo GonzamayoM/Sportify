@@ -739,9 +739,10 @@ public class EmailService
 
     public async Task MandarMensajeMembresiaComprada(string toEmail, string nombre, string apellido, List<ClaseReal> clases, Membresia membresia)
     {
+        Console.WriteLine("entre a membresia comprada");
         var diaEnEspañol = clases.First().Fecha.ToString("dddd", new CultureInfo("es-ES"));
         var mesEnEspañol = clases.First().Fecha.ToString("MMMM", new CultureInfo("es-ES"));
-
+        Console.WriteLine("pase lo de las fechas");
         var email = new MimeMessage();
         email.From.Add(MailboxAddress.Parse(_configuration["EmailSettings:SenderEmail"])); 
         email.To.Add(MailboxAddress.Parse(toEmail)); 
@@ -752,16 +753,16 @@ public class EmailService
         var image = bodyBuilder.LinkedResources.Add(rutaLogo);
         image.ContentId = MimeUtils.GenerateMessageId();
 
-        
+        Console.WriteLine("llegue al body esto deberia estar en el body: {membresia.Vencimiento}");
         bodyBuilder.HtmlBody = $@"
             <h1>Hola {nombre} {apellido}!</h1>
-            <p>Has comprado la membresia de la actividad: {membresia.ClaseCronograma.NombreActividad}.</p>
+            <p>Has comprado la membresia exitosamente.</p>
             <p>Tu membresia sera vigente durante el mes: {mesEnEspañol} en los dias: {diaEnEspañol} y para el horario: {clases.First().Fecha.Hour} </p>
             <p>Tu membresia vencera en la siguiente fecha: {membresia.Vencimiento}</p>
             <p>Este mensaje es automatico. Por favor no responder.</p>
             <center><img src="" cid:{image.ContentId}"" alt='Sportify Logo' width='200' ></center>
         ";
-
+        Console.WriteLine("pase el body");
         email.Body = bodyBuilder.ToMessageBody();
 
         using var smtp = new SmtpClient();
@@ -773,6 +774,7 @@ public class EmailService
         await smtp.SendAsync(email);
         
         await smtp.DisconnectAsync(true);
+        Console.WriteLine("termine");
     }
     public async Task MandarMensajeMembresiaRenovada(string toEmail, string nombre, string apellido, List<ClaseReal> clases, Membresia membresia, bool reservoSigMes)
     {
@@ -797,7 +799,7 @@ public class EmailService
         }
         bodyBuilder.HtmlBody = $@"
             <h1>Hola {nombre} {apellido}!</h1>
-            <p>Has renovado la membresia de la actividad: {membresia.ClaseCronograma.NombreActividad}.</p>
+            <p>Has renovado la membresia exitosamente.</p>
             <p>Tu membresia ahora sera vigente en el mes actual y durante el mes: {mesEnEspañol} en los dias: {diaEnEspañol} y para el horario: {clases.First().Fecha.Hour} </p>
             <p>Tu membresia ahora vencera en la siguiente fecha: {membresia.Vencimiento}</p>
             <p>{mensaje}</p>

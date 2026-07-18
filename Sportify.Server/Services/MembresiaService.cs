@@ -53,7 +53,7 @@ public class MembresiaService
 
         // solo se puede reservar el mes siguiente si el usuario esta en el mes anterior al mes que quiere reservar
         // el mes a reservar siempre va a ser el mes de vencimiento de la membresia
-        if (DateTime.Today == vencimiento.AddDays(-1))
+        if (!(DateTime.Today.Month == vencimiento.AddDays(-1).Month))
         {
             return false;
         }
