@@ -1,10 +1,12 @@
 import {useState, useEffect} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getProfesores, getMembresias, getClasesRealesRenovar, getPrecioMembresiaRenovada } from '../services/apiService';
+import { getClasesRealesConListaDeIds } from '../services/apiService';
 import '../assets/styles/ListarClases.css';
 import '../assets/styles/PagarConTarjetaPage.css'
 import '../assets/styles/PagarRestoPage.css'
 import PopupComponent from "../components/PopupComponent";
+import PopUpMostrarReservadasComponent from "../components/PopUpMostrarReservadasComponent";
 import {toast, Zoom} from 'react-toastify';
 
 
@@ -15,10 +17,12 @@ export default function ListarClases() {
     const [mensaje , setMensaje]= useState('');
     const navigate= useNavigate();
     const [isOpen, setIsOpen] = useState(false);
+    const [isOpenReservadas, setIsOpenReservadas] = useState(false);
     const [mostrarCartel, setMostrarCartel] = useState(false); 
 
     const [costoRenovar, setCostoRenovar] = useState(0);
     const [idClasesRenovar, setidClasesRenovar] = useState([]);
+    const [reservadas, setReservadas] = useState([]);
 
     const formatearVencimiento = (vencimiento) => {
         if (!vencimiento) return 'Sin fecha';
@@ -85,6 +89,37 @@ export default function ListarClases() {
         }
     };
 
+    const handleVerReservadas = async (claseCronogramaId) => {
+        try{
+            console.log("entre");
+            const params = new URLSearchParams();
+            params.append('idClaseCrono',claseCronogramaId);
+            const responseClases = await getClasesRealesRenovar(params);
+            console.log("pase el primer metodo");
+            const params2 = new URLSearchParams();
+            responseClases.data.forEach(id=>params2.append('ids',id));
+            const responseClasesReales = await getClasesRealesConListaDeIds(params2);
+            console.log("pase segundo metodo");
+            setReservadas(responseClasesReales.data);
+
+            setIsOpenReservadas(true);
+            console.log("abri el pop up");
+        }
+        catch(error){
+            toast.error(error.response?.data, {
+                position: "top-center",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: true,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "colored",
+                transition: Zoom,
+            });
+        }
+    };
+
     const checkVencimiento = (membresia) => {
         if (!membresia?.vencimiento) return false;
 
@@ -118,11 +153,11 @@ export default function ListarClases() {
                     return(
                         <article key={membresia.id} className='contendor-clase'>
                             <div className='claseinfo'>
-                                <span className="actividad">actividad: {membresia.claseCronograma.nombreActividad} </span>
+                                <span className="actividad">Membresia: {membresia.claseCronograma.nombreActividad} </span>
                                 <span className="profesor">Profe:  {profe ? profe.nombre+" "+profe.apellido : "Sin asignar"}</span>
-                                <span className="fecha">fecha de clases: {membresia.claseCronograma.dia} - {membresia.claseCronograma.hora}</span>
-                                <span className="fecha">Fecha de inicio: {membresia.fechaInicio}</span>
-                                <span className="fecha">Vencimiento: {formatearVencimiento(membresia.vencimiento)}</span>
+                                <span className="fecha">fecha de clases: Los dias {membresia.claseCronograma.dia} - a las {membresia.claseCronograma.hora}</span>
+                                <span className="fecha">Fecha de inicio de membresia: {formatearVencimiento(membresia.fechaInicio)}</span>
+                                <span className="fecha">Vencimiento de membresia: {formatearVencimiento(membresia.vencimiento)}</span>
                                 {checkVencimiento(membresia) == false && <button className='boton-editar' onClick={() => handleVerReservadas(membresia.claseCronogramaId)}>Ver clases reservadas</button>}
                                 {checkVencimiento(membresia) == false && <button className='boton-editar' onClick={() => handleRenovar(membresia.claseCronogramaId)}>RENOVAR</button>}
                             </div>
@@ -142,6 +177,11 @@ export default function ListarClases() {
                 semanaInicio={0}
                 fechaInicio={null}
                 tieneRecargo={false}
+            />
+            <PopUpMostrarReservadasComponent
+                open={isOpenReservadas}
+                onClose={() => setIsOpenReservadas(false)}
+                clases={reservadas}
             />
         </div>
     );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { getHasRecargo, getClaseCronogramaId, validateCompleto, validateReservado, validateSeniado, validateYaAsistio, setAsistencia, getPrecioAPagarResto, getClasesRealesRenovar, getPrecioMembresiaRenovada } from '../services/apiService';
 import PopupComponent from "../components/PopupComponent";
 import '../assets/styles/PagarConTarjetaPage.css'
@@ -14,39 +15,23 @@ export default function PasarAsistencia(){
     const [selectedIds, setSelectedIds] = useState([]);
     const [casoRechazo, setCasoRechazo] = useState(0);
     const [recargo, setRecargo] = useState(false);
+    const navigate = useNavigate();
 
-    useEffect = (()=>{
-        // para ver si el user ya esta marcado como asistido
-        const chequeoYaAsistio = async () => {
-            try{
-                const params = new URLSearchParams();
-                params.append('idClase',claseId);
-
-                await validateYaAsistio(params);
-            }catch(error){
-                console.error("Error al validar asistencia:", error.response.data.message);
-                setError(error.response.data.message);
-                return;
-            }
-        }
-        const marcarAsistencia = async () => {
-            try{
-                await setAsistencia(claseId);
-            }catch(error){
-                console.error("Error al marcar la asistencia:", error.response.data.message);
-                setError(error.response.data.message);
-                return;
-            }
-        }
+    useEffect (()=>{
+        
         const ejecutar = async () => {
             try{
-                await chequeoYaAsistio();
+                const paramsAsistio = new URLSearchParams();
+                paramsAsistio.append('idClase',claseId);
+                await validateYaAsistio(paramsAsistio);
 
+                console.log("no deberia de salir esto");
                 const params = new URLSearchParams();
                 params.append('idClase',claseId);
 
                 if (await validateCompleto(params)){
-                    await marcarAsistencia();
+                    console.log("no deberia de salir esto2");
+                    await setAsistencia(claseId);
                     return;
                 }
                 else{
@@ -64,15 +49,13 @@ export default function PasarAsistencia(){
                         return;
                     }
                 }
-            }catch{
-                console.error("Error al marcar la asistencia:", error.response.data.message);
-                setError(error.response.data.message);
+            }catch(error){
+                console.error("Error al marcar la asistencia:", error.response?.data?.message);
+                setError(error.response?.data?.message);
                 return;
             }
-            ejecutar();
         }
-        
-        noSeQueEsEsto();
+        ejecutar();
     },[])
 
     const getMontoResto = async () => {
@@ -144,7 +127,12 @@ export default function PasarAsistencia(){
     };
 
     if (error) {
-        return <p>{error}</p>;
+        return (
+            <>
+                <p>{error}</p>
+                <button className='boton-secundario' onClick={onClickVolver}>Volver</button>
+            </>
+        );
     }
 
     if (casoRechazo == 1){
