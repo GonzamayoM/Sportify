@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getProfesores, getReales, cancelarClase } from '../services/apiService';
+import { getProfesores, getReales, cancelarClase, getClasesPasadas } from '../services/apiService';
 import '../assets/styles/ListarClasesReales.css';
 import EstasSeguroComponent from "@/components/EstasSeguroComponent.jsx";
 
 export default function ListarClases() {
     const [clasesReales, setClasesReales] = useState([]);
+     const [clasesRealesPasadas, setClasesRealesPasadas] = useState([]);
     const [mensaje, setMensaje] = useState('');
     const navigate = useNavigate();
     const [Profesores, setProfesores] = useState([]);
@@ -13,13 +14,15 @@ export default function ListarClases() {
     const [claseABorrar, setClaseABorrar] = useState(null);
     const [isOpen, setIsOpen] = useState(false);
     const [claseIdSeleccionada, setClaseIdSeleccionada] = useState(0);
-  
+    const [pasadasFiltro, setPasadasFiltro] = useState(false);
     const [diaFiltro, setDiaFiltro] = useState('Lunes'); 
 
     const CargarClases = async () => {
         try {
             const data = await getReales();
             setClasesReales(data);
+            const pasadas = await getClasesPasadas();
+            setClasesRealesPasadas(pasadas);
         } catch (error) {
             setMensaje("No se pudieron cargar las clases");
             return;
@@ -55,7 +58,9 @@ export default function ListarClases() {
     const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
     const ordenDias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-    const clasesAgrupadas = clasesReales.reduce((acc, clase) => {
+    const listaActiva = pasadasFiltro ? clasesRealesPasadas : clasesReales;
+
+    const clasesAgrupadas = listaActiva.reduce((acc, clase) => {
         const numeros = clase.fecha.match(/\d+/g); 
         let year, month, day;
         
@@ -81,6 +86,15 @@ const diasAMostrar = [diaFiltro];
         <div className='main2'>
             
             <div className="filtros-container">
+                <label htmlFor="filtro-estado">Mostrar: </label>
+                <select 
+                    id="filtro-estado" 
+                    value={pasadasFiltro ? "pasadas" : "futuras"} 
+                    onChange={(e) => setPasadasFiltro(e.target.value === "pasadas")}
+                >
+                    <option value="futuras">Clases Próximas</option>
+                    <option value="pasadas">Clases Pasadas</option>
+                </select>
                 <label htmlFor="filtro-dia">Filtrar por día: </label>
                 <select 
                     id="filtro-dia" 
@@ -96,8 +110,8 @@ const diasAMostrar = [diaFiltro];
             <section className='contenedor'>
                 {mostrarCartel && (
                     <EstasSeguroComponent
-                        advertencia={"¿Estás seguro de que deseas eliminar esta clase?"}
-                        confirmar={"Sí, eliminar"}
+                        advertencia={"¿Estás seguro de que deseas cancelar esta clase?"}
+                        confirmar={"Sí, Cancelar"}
                         onCancelar={() => {
                             setMostrarCartel(false);
                             setClaseABorrar(null);
@@ -115,7 +129,7 @@ const diasAMostrar = [diaFiltro];
                         const clasesDelDia = clasesAgrupadas[dia];
 
                         if (!clasesDelDia || clasesDelDia.length === 0) return(
-                             <div className="mensaje-vacio">
+                             <div key={dia} className="mensaje-vacio">
                         <h1>No hay clases cargadas en este dia </h1>
                     </div>
                         );
@@ -137,9 +151,16 @@ const diasAMostrar = [diaFiltro];
                                                 <span className="fecha">Fecha: {fechaLimpia}</span>
                                                 <span className="cupo">Cupos: {clases.cupo}</span>
                                                 <span className="precio">Precio: {clases.precio}</span>
-                                                <button className='boton-editar' onClick={() => navigate(`/editar-claseReal/${clases.id}`)}>EDITAR</button>
-                                                <button className='boton-eliminar' onClick={() => { setClaseABorrar(clases.id); setMostrarCartel(true); }}>CANCELAR CLASE </button>
-                                                <button className= 'boton-listar-usuarios' onClick={() => navigate(`/listar-datos-usuarios-x-clase/${clases.id}`)}>ANOTADOS</button>
+                                                <span className="inscriptos">Inscriptos: {clases.inscriptos}</span>
+                                               {!pasadasFiltro && (
+                                                    <>
+                                                        <button className='boton-editar' onClick={() => navigate(`/editar-claseReal/${clases.id}`)}>EDITAR</button>
+                                                        <button className='boton-eliminar' onClick={() => { setClaseABorrar(clases.id); setMostrarCartel(true); }}>CANCELAR CLASE </button>
+                                                    </>
+                                                )}
+                                                {pasadasFiltro && (
+                                                    <button className= 'boton-listar-usuarios' onClick={() => navigate(`/listar-datos-usuarios-x-clase/${clases.id}`)}>ANOTADOS</button>
+                                                )}
                                             </div>
                                         </article>
                                     );

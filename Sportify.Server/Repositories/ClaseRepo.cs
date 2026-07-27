@@ -292,4 +292,8 @@ public class ClaseRepo
     {
         return _context.ClaseReales.Where(c => c.Cancelado).ToList();
     }
+    public List<ClaseReal> ClasesPasadas()
+    {
+         return _context.ClaseReales.Where(c => c.Fecha.CompareTo(DateTime.Now) < 0 && c.Cancelado==false).ToList();
+    }      
 }

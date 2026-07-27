@@ -148,6 +148,14 @@ export const getRealesProfesor = async () => {
     const response = await api.get('/clase/realesProfesor');
     return response.data;
 }
+export const getClasesPasadas = async () => {
+    const response = await api.get('/clase/getclasespasadas');
+    return response.data;
+}
+export const getClasesPasadasprof = async () => {
+    const response = await api.get('/clase/getclasespasadasprof');
+    return response.data;
+}
 
 
 // Funcionalidades para perfil del profe

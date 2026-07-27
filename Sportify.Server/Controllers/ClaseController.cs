@@ -608,6 +608,21 @@ public class ClaseController : ControllerBase
         return _anotadosRepo.verificarMembresia(id, cronoid);
     }
 
+    [HttpGet("getclasespasadas")]
+    public List<ClaseReal> clasesPasadas()
+    {
+       List<ClaseReal> clases=  _claseRepo.ClasesPasadas();
+       return clases.OrderBy(c => c.Fecha).ToList();
+    }
+     [HttpGet("getclasespasadasprof")]
+    public List<ClaseReal> clasesPasadasprof()
+    {
+       List<ClaseReal> clases=  _claseRepo.ClasesPasadas();
+       var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        int userId = int.Parse(userIdString);
+       clases=clases.Where(c => c.UsuarioId == userId).ToList();
+       return clases.OrderBy(c => c.Fecha).ToList();
+    }
     [HttpGet("usuariosXClase")]
     public List<UsuariosXClaseDto> getUsuariosXClase([FromQuery] int idclase)
     {
