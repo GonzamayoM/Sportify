@@ -220,7 +220,7 @@ public class ClaseRepo
     
     public ClaseReal ObtenerClaseRealPorId(int id)
     {
-        return _context.ClaseReales.FirstOrDefault(c => c.Id == id && !c.Cancelado && c.Fecha.CompareTo(DateTime.Now) >= 0);
+        return _context.ClaseReales.FirstOrDefault(c => c.Id == id && !c.Cancelado );
      }
     
     public void EditarClaseReal(ClaseReal claseReal)
@@ -256,9 +256,7 @@ public class ClaseRepo
     {
         
        DateTime ahora = DateTime.Now;
-    DateTime limiteInferior = ahora.AddHours(-1); 
-    DateTime limiteSuperior = ahora.AddHours(1);  
-
+    DateTime limiteInferior = ahora.AddHours(-0.5);  
     var clases = _context.ClaseReales
         .Where(c => !c.Cancelado && c.Fecha >= limiteInferior )
         .ToList();
@@ -295,5 +293,10 @@ public class ClaseRepo
     public List<ClaseReal> ClasesPasadas()
     {
          return _context.ClaseReales.Where(c => c.Fecha.CompareTo(DateTime.Now) < 0 && c.Cancelado==false).ToList();
+    }    
+     public List<ClaseReal> ClasesPasadasprof()
+    {
+        DateTime haceMediaHora = DateTime.Now.AddMinutes(-30);
+         return _context.ClaseReales.Where(c => c.Fecha < haceMediaHora && c.Cancelado==false).ToList();
     }      
 }

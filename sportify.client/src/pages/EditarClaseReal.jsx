@@ -117,30 +117,29 @@ export default function EditarClaseReal() {
             )}
 
             <form onSubmit={handleEditarclase} className ="editar-clase">
-                <article name="nombreActividad" value={Clase.nombreActividad} readOnly>
-                    <input type="text" value={Clase.nombreActividad} readOnly name="nombreActividad" />
+                <article name="nombreActividad" value={Clase.nombreActividad} >
+                    <span className="texto">Actividad: {Clase.nombreActividad}</span>
                 </article>
 
                 <article className='descripcion'>   
-                    <input type="text" placeholder="Descripción" value={Clase.descripcion} readOnly name="descripcion" />
+                    <span className="texto">Descripción: {Clase.descripcion}</span>
                 </article> 
 
                 <article className='precio'>
-                    <input type="number" placeholder="Precio" value={Clase.precio} readOnly name="precio" />
+                    <span className="texto">Precio: {Clase.precio}</span>
                 </article>
 
                 <article className='cupo'readOnly>
-                    <input type="number" placeholder="Cupo" value={Clase.cupo} readOnly name="cupo" />
+                    <span className="texto">Cupo: {Clase.cupo}</span>
                 </article>
 
                 <article className='fecha'>
-                <input 
-                  type="text" 
-                     value={Clase.fecha ? Clase.fecha.replace('T', ' ').slice(0, 16) : ''} 
-                    readOnly 
-                    name="fecha" 
-                    />
+                <span
+                  className="texto">
+                    Fecha :{Clase.fecha ? Clase.fecha.replace('T', ' ').slice(0, 16) : ''} 
+                    </span>
                     </article>
+                <span className="texto">Profesores: </span>
                 <select name="usuarioId" value={Clase.usuarioId} onChange={handleactualizar} >
                     <option value="" disabled>Seleccione un Profesor</option>
                     {Profesores.length === 0 && (
